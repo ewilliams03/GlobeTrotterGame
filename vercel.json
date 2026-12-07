@@ -4,6 +4,60 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "globetrottergame.com"
+        }
+      ],
+      "destination": "https://playtrotle.com/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.globetrottergame.com"
+        }
+      ],
+      "destination": "https://playtrotle.com/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.dailyworldquiz.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|Slurp|facebookexternalhit|WhatsApp|Embedly|Google-).*"
+        }
+      ],
+      "destination": "https://playtrotle.com/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "dailyworldquiz.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|Slurp|facebookexternalhit|WhatsApp|Embedly|Google-).*"
+        }
+      ],
+      "destination": "https://playtrotle.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
