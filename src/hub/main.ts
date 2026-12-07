@@ -78,7 +78,7 @@ function renderReport() {
     box.dataset.band = bandOf(total.grade);
     letter.textContent = total.grade;
     letter.setAttribute('aria-label', `Overall grade ${total.grade}`);
-    sub.textContent = played === GAMES.length ? `All six games done: ${total.pct}% overall. Come back tomorrow for a new trip.` : `${played} of ${GAMES.length} games played, ${total.pct}% so far.`;
+    sub.textContent = played === GAMES.length ? `All ${GAMES.length} games done: ${total.pct}% overall. Come back tomorrow for a new trip.` : `${played} of ${GAMES.length} games played, ${total.pct}% so far.`;
   } else {
     delete box.dataset.band;
     letter.textContent = '–';

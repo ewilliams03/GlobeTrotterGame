@@ -14,7 +14,7 @@ import {
   sameOrigin, json, readJson, rp, passkeyHostOk, hits, COOKIE, CHAL_COOKIE,
 } from './_lib/auth.js';
 
-const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge']);
+const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CODE_TTL = 600;
 const MAX_TRIES = 5;

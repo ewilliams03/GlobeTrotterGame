@@ -170,6 +170,9 @@ const BASE: Record<GameId, number> = {
   'mystery-passport': 68,
   'outline-sketch': 60,
   'flag-forge': 65,
+  'flag-dash': 60,
+  'country-craft': 80,
+  'countrygories': 60,
 };
 const SD = 18;
 const WEIGHT = 50;

@@ -1,0 +1,138 @@
+/* Shared by the timed typing games (Flag Dash, Countrygories): the country box and the clock. */
+
+.guess {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.guess[hidden] { display: none; }
+.combo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.combo input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line), var(--shadow-1);
+  color: var(--ink);
+  font: 600 1.05rem var(--font-body);
+  transition: box-shadow 150ms ease;
+}
+.combo input::placeholder { color: var(--ink-3); font-weight: 500; }
+.combo input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--ink), var(--shadow-1); }
+.combo input:disabled { opacity: 0.55; }
+.combo-list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line), var(--shadow-2);
+  transform-origin: bottom center;
+  animation: combo-pop 140ms var(--ease-out);
+}
+.combo-list[hidden] { display: none; }
+.combo-list li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.combo-list li[aria-selected='true'] { background: var(--paper-3); }
+@keyframes combo-pop {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+}
+.guess.is-wrong .combo { animation: combo-shake 320ms var(--ease-out); }
+@keyframes combo-shake {
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* ---------- The clock: a draining bar plus the seconds left ---------- */
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.clock-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.clock-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--route-1);
+  transform-origin: left center;
+  will-change: transform;
+}
+.clock.is-low .clock-fill { background: var(--signal); }
+.clock-text {
+  min-width: 3.2ch;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+}
+.clock.is-low .clock-text { color: var(--signal); }
+
+/* ---------- Before the clock starts ---------- */
+.ready {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(20px, 5vw, 40px) 8px;
+  text-align: center;
+}
+.ready[hidden] { display: none; }
+.ready-title {
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 4.4vw, 1.75rem);
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.ready-sub { color: var(--ink-2); max-width: 40ch; }
+.ready .btn { min-width: 180px; }
+
+/* Points that float up from the box when an answer lands */
+.pop-pts {
+  position: absolute;
+  right: 18px;
+  top: -6px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--route-1);
+  pointer-events: none;
+  animation: pts-float 700ms var(--ease-out) forwards;
+}
+@keyframes pts-float {
+  from { opacity: 0; transform: translateY(6px); }
+  25% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-22px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combo-list, .guess.is-wrong .combo, .pop-pts { animation: none; }
+}

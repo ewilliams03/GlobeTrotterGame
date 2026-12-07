@@ -8,7 +8,7 @@ import { pipeline, dayKey, TTL } from './_lib/redis.js';
 //   FEEDBACK_FROM   optional sender; defaults to Resend's test sender, which can only
 //                   deliver to the email address the Resend account was created with
 
-const GAMES = new Set(['', 'general', 'globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge']);
+const GAMES = new Set(['', 'general', 'globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const GAME_NAMES = {
   general: 'The site in general',
   'globe-links': 'Globe Links',
@@ -17,6 +17,9 @@ const GAME_NAMES = {
   'mystery-passport': 'Mystery Passport',
   'outline-sketch': 'Outline Drop',
   'flag-forge': 'Flag Forge',
+  'flag-dash': 'Flag Dash',
+  'country-craft': 'Country Craft',
+  countrygories: 'Countrygories',
 };
 const MIN_FILL_MS = 3000; // humans take a few seconds to type; instant posts are bots
 const MAX_MESSAGE = 2000;

@@ -46,11 +46,23 @@ Edit `src/games/outline-sketch/outline.json` (3 country codes per day, plus each
 
 Edit `src/games/flag-forge/flags.json`. Only use flags the builder can reproduce exactly (layout `plain/h2/h3/v2/v3/nordic`, colours from its 8-colour palette, one centred symbol). Add the country's spec, its "Flag of …" Wikipedia article in `sources`, and a 3-country day.
 
+## Flag Dash
+
+No data file: each day shuffles all 194 countries from `src/data/world.ts` with the day as the seed. Flags come from the `flag-icons` package.
+
+## Country Craft data
+
+`node scripts/fetch-country-stats.mjs` refreshes `src/games/country-craft/stats.json` from the World Bank (size, people, economy, military, renewable power, tourism, life expectancy) and the World Happiness Report table on Wikipedia. Run it by hand about once a year and check the diff. The build picks 8 countries a day from those with all 8 stats and works out the best possible build.
+
+## Add Countrygories topics
+
+Edit `src/games/countrygories/topics.json`. Each topic needs an `id`, a `title`, the full `answers` list of country codes, and a `sourceUrl` (plus an optional `note`). Points come from `tiers`: countries in tier 1 (famous) score 1, tier 2 score 2, tier 4 (obscure) score 4, and anyone else scores 3. Each day uses 3 topics.
+
 ## Before going live
 
 - [x] Turn off test mode: set `TEST_MODE = false` in `src/shared/testing.ts` (removes the "Reset today's game" buttons).
 - [x] Fill in `[OPERATOR NAME]` and `[CONTACT EMAIL]` in `privacy.html` and `terms.html` (the build warns until you do).
-- [ ] Get a trademark check on "Trotle" and the six game names.
+- [ ] Get a trademark check on "Trotle" and the nine game names.
 - [x] Deploy to Vercel (static, no settings needed; `vercel.json` sets the security headers).
 - [x] In Vercel, add a Production environment variable `SITE_URL=https://playtrotle.com`. The build then adds the sitemap, canonical links and social preview tags.
 - [ ] Redirect the `*.vercel.app` address to your domain (Vercel → Domains) so Google sees one copy of the site.

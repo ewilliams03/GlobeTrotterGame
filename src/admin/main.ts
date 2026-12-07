@@ -12,6 +12,9 @@ const GAME_NAMES: Record<string, string> = {
   'mystery-passport': 'Mystery Passport',
   'outline-sketch': 'Outline Drop',
   'flag-forge': 'Flag Forge',
+  'flag-dash': 'Flag Dash',
+  'country-craft': 'Country Craft',
+  countrygories: 'Countrygories',
 };
 const PAGE_NAMES: Record<string, string> = { '/': 'Home', '/about': 'About', '/account': 'Account', '/privacy': 'Privacy', '/terms': 'Terms', other: 'Other' };
 const GRADE_BANDS = ['A', 'B', 'C', 'D', 'F'] as const;

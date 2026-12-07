@@ -3,7 +3,7 @@
 register: brand (hub, about, privacy) · product (game screens)
 
 ## Product purpose
-A free hub of short, daily geography games. Each game takes a few minutes and teaches something surprising about countries, cultures and the planet. Six games are planned: Globe Links (live), Fact or Fib (live), Rank the World (live), Mystery Passport (live), Outline Sketch (live), Flag Forge (live).
+A free hub of short, daily geography games. Each game takes a few minutes and teaches something surprising about countries, cultures and the planet. Nine games are live: Globe Links, Fact or Fib, Rank the World, Mystery Passport, Outline Drop, Flag Forge, Flag Dash, Country Craft and Countrygories.
 
 ## Users
 Curious people of every age (students, commuters, trivia fans) playing on their phone or laptop in a spare few minutes, often once a day. They play for the small win and the "huh, I didn't know that" moment.

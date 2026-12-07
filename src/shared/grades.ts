@@ -11,6 +11,9 @@ export const GAMES = [
   { id: 'mystery-passport', name: 'Mystery Passport' },
   { id: 'outline-sketch', name: 'Outline Drop' },
   { id: 'flag-forge', name: 'Flag Forge' },
+  { id: 'flag-dash', name: 'Flag Dash' },
+  { id: 'country-craft', name: 'Country Craft' },
+  { id: 'countrygories', name: 'Countrygories' },
 ] as const;
 export type GameId = (typeof GAMES)[number]['id'];
 
@@ -127,5 +130,10 @@ export function showGrade(game: GameId, pct: number, key: string) {
   result.querySelector('.save-offer')?.remove();
   // Today's standing, saved history and the save offer load separately so the grade never waits.
   const card = box;
-  void import('./score-extras').then((m) => m.enhance(card, game, p, key)).catch(() => {});
+  // If the grade is drawn again before the extras load, only the latest drawing gets them.
+  const gen = String(Number(card.dataset.gen ?? 0) + 1);
+  card.dataset.gen = gen;
+  void import('./score-extras')
+    .then((m) => (card.dataset.gen === gen ? m.enhance(card, game, p, key) : undefined))
+    .catch(() => {});
 }

@@ -49,7 +49,126 @@ export function buildBanks(root) {
         flags: codes.map((code) => ({ code, name: names[code], spec: ff.flags[code], sourceUrl: `https://en.wikipedia.org/wiki/${ff.sources[code]}` })),
       }));
     })(),
+
+    'country-craft': buildCraftDays(root),
+
+    'countrygories': buildTopicDays(root),
   };
+}
+
+/* ---------- Shared: a seeded shuffle so the build gives the same days every time ---------- */
+function prng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffled(items, rand) {
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/* ---------- Country Craft: 8 countries a day, every one with a figure in all 8 categories ---------- */
+export const CRAFT_ORDER = ['size', 'people', 'economy', 'military', 'happiness', 'green', 'tourism', 'health'];
+const CRAFT_DAYS = 70;
+let craftCache = null;
+function buildCraftDays(root) {
+  if (craftCache) return craftCache;
+  const { categories } = json(root, 'src/games/country-craft/stats.json');
+  // Rank 1 is the highest value; tied countries share a rank.
+  const ranks = {};
+  for (const id of CRAFT_ORDER) {
+    const vals = categories[id].values;
+    ranks[id] = Object.fromEntries(Object.entries(vals).map(([c, v]) => [c, 1 + Object.values(vals).filter((x) => x > v).length]));
+  }
+  const n = (id) => Object.keys(categories[id].values).length;
+  const points = (id, c) => Math.round((100 * (n(id) - ranks[id][c])) / (n(id) - 1));
+  const pool = Object.keys(categories.size.values).filter((c) => CRAFT_ORDER.every((id) => c in categories[id].values)).sort();
+  // Walk through the pool in a fresh order each cycle, so a country doesn't return for a couple of weeks.
+  const rand = prng(20261207);
+  const queue = [];
+  while (queue.length < CRAFT_DAYS * 8) queue.push(...shuffled(pool, rand));
+  const days = [];
+  for (let d = 0; d < CRAFT_DAYS; d++) {
+    const countries = queue.slice(d * 8, d * 8 + 8);
+    if (new Set(countries).size < 8) throw new Error(`country-craft day ${d} repeats a country`);
+    // Best possible build: try every way to give the 8 countries one category each (8! = 40,320).
+    let best = -1;
+    let bestPlan = null;
+    const used = new Array(8).fill(false);
+    const plan = [];
+    const walk = (i, total) => {
+      if (i === 8) {
+        if (total > best) {
+          best = total;
+          bestPlan = plan.slice();
+        }
+        return;
+      }
+      for (let k = 0; k < 8; k++) {
+        if (used[k]) continue;
+        used[k] = true;
+        plan[i] = k;
+        walk(i + 1, total + points(CRAFT_ORDER[k], countries[i]));
+        used[k] = false;
+      }
+    };
+    walk(0, 0);
+    days.push({
+      countries,
+      cats: CRAFT_ORDER.map((id) => {
+        const c = categories[id];
+        return { id, title: c.title, blurb: c.blurb, unit: c.unit, years: c.years, sourceUrl: c.sourceUrl, n: n(id) };
+      }),
+      stats: Object.fromEntries(countries.map((c) => [c, Object.fromEntries(CRAFT_ORDER.map((id) => [id, [categories[id].values[c], ranks[id][c]]]))])),
+      best,
+      bestPlan: Object.fromEntries(bestPlan.map((k, i) => [CRAFT_ORDER[k], countries[i]])),
+    });
+  }
+  craftCache = days;
+  return days;
+}
+
+/* ---------- Countrygories: three topics a day, none repeated within four days ---------- */
+const TOPIC_DAYS = 66;
+function buildTopicDays(root) {
+  const { tiers, topics } = json(root, 'src/games/countrygories/topics.json');
+  const tierOf = {};
+  for (const [t, codes] of Object.entries(tiers)) for (const c of codes) tierOf[c] = Number(t);
+  const rand = prng(7121226);
+  // Topics that mostly share answers (NATO and the EU, English and the Commonwealth) don't share a day.
+  const overlap = (a, b) => a.answers.filter((c) => b.answers.includes(c)).length / Math.min(a.answers.length, b.answers.length);
+  const recent = [];
+  const days = [];
+  for (let d = 0; d < TOPIC_DAYS; d++) {
+    const picks = [];
+    for (let r = 0; r < 3; r++) {
+      const fresh = topics.filter((t) => !recent.slice(-12).includes(t.id) && !picks.includes(t));
+      const apart = fresh.filter((t) => picks.every((p) => overlap(p, t) < 0.5));
+      const from = apart.length ? apart : fresh;
+      const pick = from[Math.floor(rand() * from.length)];
+      picks.push(pick);
+      recent.push(pick.id);
+    }
+    days.push({
+      topics: picks.map((t) => ({
+        id: t.id,
+        title: t.title,
+        note: t.note,
+        sourceUrl: t.sourceUrl,
+        answers: Object.fromEntries(t.answers.map((c) => [c, tierOf[c] ?? 3])),
+      })),
+    });
+  }
+  return days;
 }
 
 /* ---------- Outline Sketch: cut each day's map out of Natural Earth 1:50m ---------- */

@@ -191,6 +191,30 @@ ff.days.forEach((codes, d) => {
   });
 });
 
+/* ---------- Countrygories ---------- */
+const cg = JSON.parse(read('src/games/countrygories/topics.json'));
+const tiered = new Set();
+for (const [t, codes] of Object.entries(cg.tiers)) {
+  if (!['1', '2', '4'].includes(t)) errors.push(`countrygories tiers: "${t}" should be 1, 2 or 4 (anything unlisted scores 3)`);
+  for (const c of codes) {
+    if (!worldCodes.has(c)) errors.push(`countrygories tier ${t}: "${c}" not in src/data/world.ts`);
+    if (tiered.has(c)) errors.push(`countrygories tiers: "${c}" is in more than one tier`);
+    tiered.add(c);
+  }
+}
+const cgIds = new Set();
+for (const topic of cg.topics) {
+  const at = `countrygories ${topic.id}`;
+  if (cgIds.has(topic.id)) errors.push(`${at}: id used twice`);
+  cgIds.add(topic.id);
+  if (!topic.title || !/^https:\/\//.test(topic.sourceUrl ?? '')) errors.push(`${at}: needs a title and an https sourceUrl`);
+  if (`${topic.title} ${topic.note ?? ''}`.includes('—')) errors.push(`${at}: avoid em dashes in copy`);
+  if ((topic.answers?.length ?? 0) < 6) errors.push(`${at}: needs at least 6 answers`);
+  if (new Set(topic.answers).size !== topic.answers.length) errors.push(`${at}: an answer appears twice`);
+  for (const c of topic.answers) if (!worldCodes.has(c)) errors.push(`${at}: "${c}" not in src/data/world.ts`);
+}
+if (cg.topics.length < 12) errors.push('countrygories: keep at least 12 topics so days can vary');
+
 if (process.argv.includes('--check-urls')) {
   const urls = [...new Set([
     ...puzzles.flatMap((p) => p.groups.map((g) => g.sourceUrl)),
@@ -215,4 +239,4 @@ if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  ` + errors.join('\n  '));
   process.exit(1);
 }
-console.log(`✓ ${puzzles.length} Globe Links puzzles, ${fofDays.length} Fact or Fib days, ${rank.days.length} Rank the World days and ${passport.days.length} Mystery Passport days, ${outline.days.length} Outline Sketch days and ${ff.days.length} Flag Forge days valid`);
+console.log(`✓ Valid: ${puzzles.length} Globe Links puzzles, ${fofDays.length} Fact or Fib days, ${rank.days.length} Rank the World days, ${passport.days.length} Mystery Passport days, ${outline.days.length} Outline Drop days, ${ff.days.length} Flag Forge days, ${cg.topics.length} Countrygories topics`);

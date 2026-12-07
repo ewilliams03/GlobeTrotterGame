@@ -3,7 +3,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { pipeline, redisReady, dayKey } from './_lib/redis.js';
 
-const GAMES = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge'];
+const GAMES = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories'];
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
     status,

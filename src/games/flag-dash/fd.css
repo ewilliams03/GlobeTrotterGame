@@ -1,0 +1,75 @@
+/* Flag Dash */
+.fd-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+}
+/* The clock shares this row, so the score stays in it on phones too. */
+.fd-top .score { position: static; }
+/* Suggestions open below the box so they never cover the flag being named. */
+.fd .combo-list {
+  top: calc(100% + 8px);
+  bottom: auto;
+  transform-origin: top center;
+}
+.fd-stage {
+  display: grid;
+  place-items: center;
+  min-height: clamp(170px, 34vh, 300px);
+  margin-top: 18px;
+}
+.fd-flag {
+  width: min(100%, 360px);
+  max-height: 32vh;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.14), var(--shadow-2);
+}
+.fd-flag[hidden] { display: none; }
+
+/* Results: every flag met today */
+.fd-recap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 8px;
+}
+.fd-recap li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 600;
+}
+.fd-recap img {
+  width: 44px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.12);
+}
+.fd-mark {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.fd-recap .is-ok .fd-mark { background: color-mix(in oklch, var(--route-1) 18%, var(--paper)); color: var(--ink); }
+.fd-recap .is-missed .fd-mark { background: var(--paper-3); color: var(--ink-2); }
+
+@media (max-width: 520px) {
+  .fd-stage { min-height: 150px; margin-top: 12px; }
+  .fd-flag { max-height: 26vh; }
+}

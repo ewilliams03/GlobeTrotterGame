@@ -1,0 +1,175 @@
+/* Country Craft */
+.cc-head .card-flag,
+.card-flag {
+  width: 72px;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.14);
+}
+.prompt {
+  margin-top: 16px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.cc-cats {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cc-cat {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  min-height: 92px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line), var(--shadow-1);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+button.cc-cat {
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), box-shadow 150ms ease;
+}
+button.cc-cat:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  button.cc-cat:hover { box-shadow: inset 0 0 0 2px var(--ink-3), var(--shadow-1); }
+}
+button.cc-cat:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 2px; }
+.cc-cat-title {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 740;
+  letter-spacing: -0.02em;
+}
+.cc-cat-blurb {
+  font-size: 0.86rem;
+  color: var(--ink-2);
+  line-height: 1.3;
+}
+
+/* A category an earlier country already holds */
+.cc-cat.is-filled {
+  background: var(--paper-3);
+  box-shadow: none;
+}
+.cc-cat.is-filled .cc-cat-blurb { display: none; }
+.cc-slot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.cc-slot img {
+  width: 26px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.12);
+}
+.cc-slot span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-slot-pts { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-2); }
+
+/* After the pick */
+.cc-cat.is-option { opacity: 0.72; }
+.cc-cat.is-mine {
+  box-shadow: inset 0 0 0 2.5px var(--ink), var(--shadow-2);
+  animation: cc-land 320ms var(--ease-out);
+}
+@keyframes cc-land {
+  40% { transform: scale(1.025); }
+}
+.cc-rank {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--level);
+  color: var(--on-route);
+}
+
+/* Results: your build next to the best one */
+.cc-recap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 12px;
+}
+.cc-recap > li {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cc-recap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.cc-recap-head strong { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: -0.02em; }
+.cc-recap-head a { font-size: 0.82rem; font-weight: 600; color: var(--ink-2); text-underline-offset: 2px; }
+.cc-recap-row {
+  display: grid;
+  grid-template-columns: 5.6em auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+.cc-recap-row + .cc-recap-row { border-top: 1px dashed var(--line); }
+.cc-recap-row.is-same { opacity: 0.6; }
+.cc-recap-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.cc-recap-row img {
+  width: 32px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.12);
+}
+.cc-recap-body { display: grid; min-width: 0; }
+.cc-recap-name { font-weight: 650; }
+.cc-recap-fig { font-size: 0.84rem; color: var(--ink-2); }
+.cc-recap .pts {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--level);
+  color: var(--on-route);
+}
+
+@media (max-width: 520px) {
+  .cc-cats { gap: 8px; }
+  .cc-cat { min-height: 84px; padding: 12px; }
+  .cc-cat-title { font-size: 1.02rem; }
+  .cc-cat-blurb { font-size: 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-cat.is-mine { animation: none; }
+}

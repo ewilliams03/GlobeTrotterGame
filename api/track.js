@@ -7,7 +7,7 @@
 import { createHash } from 'node:crypto';
 import { pipeline, redisReady, redisSecret, dayKey, TTL } from './_lib/redis.js';
 
-const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge']);
+const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const PAGES = new Set(['/', '/about', '/account', '/privacy', '/terms', ...[...GAMES].map((g) => `/games/${g}`)]);
 const ok = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
 
