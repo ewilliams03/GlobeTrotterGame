@@ -1,6 +1,6 @@
 # Globetrotter Games
 
-Free daily geography games, built as a fully static site: no server, no database, no tracking.
+Free daily geography games: a static Vite site plus a few Vercel Functions for optional accounts and anonymous counts.
 
 ## Run it
 
@@ -54,12 +54,14 @@ Edit `src/games/flag-forge/flags.json`. Only use flags the builder can reproduce
 - [x] Deploy to Vercel (static, no settings needed; `vercel.json` sets the security headers).
 - [x] In Vercel, add a Production environment variable `SITE_URL=https://www.dailyworldquiz.com`. The build then adds the sitemap, canonical links and social preview tags.
 - [ ] Redirect the `*.vercel.app` address to your domain (Vercel → Domains) so Google sees one copy of the site.
-- [ ] Keep Vercel Web Analytics and Speed Insights **off**, or the "no tracking" promise stops being true.
+- [ ] Keep Vercel Web Analytics and Speed Insights **off** (they'd be third-party tracking the privacy page doesn't cover).
+- [ ] Accounts need `AUTH_SECRET` (32+ random characters, Sensitive) plus the Resend key and a verified sending domain for `dailyworldquiz.com`.
 - [ ] Verify the domain in Google Search Console and submit `/sitemap.xml`.
 - [ ] Grow the Mystery Passport, Outline Drop and Flag Forge banks (6 days each) so they don't repeat after a week.
 
 ## Privacy and safety by design
 
-- No cookies, analytics, ads, accounts or third-party requests (fonts, flags and map data are bundled).
-- Game progress lives only in the player's `localStorage`; the Privacy page has a "Clear my game data" button.
+- No ads or third-party requests (fonts, flags and map data are bundled). Analytics are anonymous counts only.
+- Playing needs no account; game progress lives in `localStorage` (the Privacy page has a "Clear my game data" button).
+- Optional accounts are passwordless (email code or passkey). Emails are AES-256-GCM encrypted and looked up by HMAC; codes and session tokens are stored hashed; the session cookie is `__Host-`, HttpOnly, Secure, SameSite=Lax. See `api/_lib/auth.js`.
 - Strict Content Security Policy (`default-src 'self'`), no `innerHTML`, `noopener` on outbound links.

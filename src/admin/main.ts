@@ -13,10 +13,10 @@ const GAME_NAMES: Record<string, string> = {
   'outline-sketch': 'Outline Drop',
   'flag-forge': 'Flag Forge',
 };
-const PAGE_NAMES: Record<string, string> = { '/': 'Home', '/about': 'About', '/privacy': 'Privacy', '/terms': 'Terms', other: 'Other' };
+const PAGE_NAMES: Record<string, string> = { '/': 'Home', '/about': 'About', '/account': 'Account', '/privacy': 'Privacy', '/terms': 'Terms', other: 'Other' };
 const GRADE_BANDS = ['A', 'B', 'C', 'D', 'F'] as const;
 
-interface Day { day: string; visitors: number; players: number; views: number; secs: number; feedback: number; games: number }
+interface Day { day: string; visitors: number; players: number; views: number; secs: number; feedback: number; games: number; signups?: number; signins?: number }
 interface Game { id: string; finishes: number; avgPct: number | null; avgSecs: number | null; grades: Record<string, number>; puzzles: { puzzle: number; plays: number; avg: number }[] }
 interface Stats {
   range: { from: string; to: string; days: number };
@@ -26,6 +26,7 @@ interface Stats {
   refs: Record<string, number>;
   devices: Record<string, number>;
   games: Game[];
+  accounts?: { total: number; signups: number; signins: number; activeSignedIn: number };
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -163,6 +164,17 @@ function render(s: Stats) {
     kpi('Average score', avgScore === null ? '–' : `${avgScore}%`, 'across all finished games'),
     kpi('Page views', fmt(sum.views), `${fmt(sum.feedback)} recommendations sent`),
   );
+
+  // Accounts: counts only. Who signed up is never shown here.
+  const acc = s.accounts ?? { total: 0, signups: 0, signins: 0, activeSignedIn: 0 };
+  const share = sum.players ? Math.round((Math.min(acc.activeSignedIn, sum.players) / sum.players) * 100) : 0;
+  $('acct-kpis').replaceChildren(
+    kpi('Accounts', fmt(acc.total), 'all time'),
+    kpi('New accounts', fmt(acc.signups), days === 1 ? 'today' : 'in this range'),
+    kpi('Sign-ins', fmt(acc.signins), 'email code or Face ID'),
+    kpi('Signed-in players', fmt(acc.activeSignedIn), sum.players ? `${share}% of people who finished a game` : 'finished a game while signed in'),
+  );
+  columns($('chart-signups'), s.series, (d) => d.signups ?? 0, 'new accounts');
 
   columns($('chart-visitors'), s.series, (d) => d.visitors, 'visitors');
   columns($('chart-games'), s.series, (d) => d.games, 'games finished');

@@ -1,5 +1,5 @@
 // Letter grades, shared by every game and the landing page's report card.
-// Results are kept only in this browser (localStorage), like everything else on the site.
+// Results are kept in this browser (localStorage), and in the player's account if they sign in.
 import { dayKey, dayIndex } from './daily';
 import { track } from './analytics';
 import { load, save, remove } from './storage';
@@ -124,4 +124,8 @@ export function showGrade(game: GameId, pct: number, key: string) {
   );
   info.append(pctLine, scale);
   box.replaceChildren(letter, info);
+  result.querySelector('.save-offer')?.remove();
+  // Today's standing, saved history and the save offer load separately so the grade never waits.
+  const card = box;
+  void import('./score-extras').then((m) => m.enhance(card, game, p, key)).catch(() => {});
 }

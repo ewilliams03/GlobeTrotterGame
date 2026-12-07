@@ -93,6 +93,7 @@ export default defineConfig({
         privacy: resolve(root, 'privacy.html'),
         about: resolve(root, 'about.html'),
         admin: resolve(root, 'admin.html'),
+        account: resolve(root, 'account.html'),
         terms: resolve(root, 'terms.html'),
         notFound: resolve(root, '404.html'),
       },

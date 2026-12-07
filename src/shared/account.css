@@ -1,0 +1,137 @@
+/* ---------- Today's standing and personal history, inside the grade box ---------- */
+.grade-rank {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.grade-rank strong {
+  font-family: var(--font-display);
+  font-weight: 760;
+}
+.grade-mine {
+  margin-top: 2px;
+  font-size: 0.86rem;
+  color: var(--ink-2);
+}
+.grade-mine:empty { display: none; }
+
+/* ---------- The quiet "keep your scores?" offer ---------- */
+.save-offer {
+  margin: -4px 0 18px;
+  border-radius: var(--r-md);
+  background: color-mix(in oklch, var(--paper) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--warm-line);
+}
+.save-offer-head {
+  display: flex;
+  align-items: stretch;
+}
+.save-offer-open {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 4px 12px 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  border-radius: var(--r-md);
+}
+.save-offer-open[aria-expanded='true'] { cursor: default; }
+.save-offer-title { font-weight: 680; font-size: 0.95rem; }
+.save-offer-title::after {
+  content: ' →';
+  color: var(--ink-3);
+  transition: transform 160ms var(--ease-out);
+}
+.save-offer-open[aria-expanded='true'] .save-offer-title::after { content: ''; }
+.save-offer-sub { font-size: 0.85rem; color: var(--ink-2); }
+.save-offer-close {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-radius: var(--r-md);
+}
+.save-offer-open:focus-visible,
+.save-offer-close:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .save-offer-open:not([aria-expanded='true']):hover .save-offer-title { text-decoration: underline; text-underline-offset: 3px; }
+  .save-offer-close:hover { color: var(--ink); }
+}
+.save-offer-body { padding: 0 16px 16px; }
+.save-done { padding: 14px 16px 16px; }
+.save-done-title { font-weight: 680; }
+.save-done-title:focus { outline: none; }
+.save-done-sub { font-size: 0.88rem; color: var(--ink-2); margin-top: 2px; }
+.save-face { margin-top: 12px; min-height: 42px; }
+
+/* ---------- Sign-in form (shared) ---------- */
+.si { display: grid; gap: 10px; }
+.si-step { display: grid; gap: 6px; }
+.si-label { font-weight: 600; font-size: 0.88rem; }
+.si-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.si-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--ink);
+  font: 500 1rem/1.4 var(--font-body); /* 16px+ stops iOS zooming into the field */
+}
+.si-input:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+.si-code {
+  flex: 0 1 11ch;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+.si-row .btn { flex: none; }
+.si-sent { font-size: 0.92rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.si-sent strong { color: var(--ink); }
+.si-alt { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.si-or { font-size: 0.85rem; color: var(--ink-3); }
+.si-face { min-height: 44px; }
+.si-links { display: flex; gap: 4px 18px; flex-wrap: wrap; }
+.si-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 8px 0;
+  color: var(--ink-2);
+  font: 600 0.88rem/1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.si-link:disabled { opacity: 0.5; cursor: default; }
+.si-status { font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
+.si-status:empty { display: none; }
+.si-status[data-kind='error'] { color: color-mix(in oklch, var(--signal) 82%, var(--ink)); }
+.si-status[data-kind='ok'] { color: var(--text-1); }
+.si-note { font-size: 0.8rem; color: var(--ink-3); max-width: 60ch; }
+.si-note a { color: inherit; text-underline-offset: 2px; }
+.si[aria-busy] .si-input { opacity: 0.7; }
+
+@media (forced-colors: active) {
+  .si-input { border: 1px solid CanvasText; }
+  .save-offer { border: 1px solid CanvasText; }
+}
+
+/* Author display rules above would otherwise beat the hidden attribute. */
+.si [hidden],
+.save-offer [hidden] { display: none !important; }

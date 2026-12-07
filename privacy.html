@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#151824" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Privacy · Globetrotter Games</title>
-    <meta name="description" content="Globetrotter Games collects no personal data. No accounts, ads, cookies or tracking; only anonymous counts. Your game stats stay in your own browser." />
+    <meta name="description" content="What Globetrotter Games keeps, why, and how to download or delete it: optional accounts, anonymous counts, and no ads or third-party trackers." />
     <meta property="og:title" content="Privacy · Globetrotter Games" />
-    <meta property="og:description" content="No accounts, ads, cookies or tracking; only anonymous counts. Your game stats stay in your own browser." />
+    <meta property="og:description" content="What Globetrotter Games keeps, why, and how to download or delete it." />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
@@ -37,50 +37,58 @@
 
     <main id="main" class="wrap">
       <article class="prose">
-        <p class="eyebrow">Last updated 7 November 2026</p>
+        <p class="eyebrow">Last updated 7 December 2026</p>
         <h1>Privacy</h1>
-        <p class="lede">Short version: we don't collect any personal data ourselves. There is nothing to sign up for and nothing tracking you. We keep anonymous counts (how many people visited, how many games were finished, average scores) that can't be linked to anyone. The only personal data involved is the basic technical information any website host receives, and anything you choose to send through the recommendations form, all explained below.</p>
+        <p class="lede">Short version: you can play every game without giving us anything. If you choose to make an account to keep your scores, we keep your email address (encrypted) and your daily scores, use them only to run your account, and you can download or delete them at any time. We also keep anonymous counts of how the site is used. There are no ads and no third-party trackers.</p>
 
-        <h2>What we don't do</h2>
-        <ul>
-          <li>No accounts or logins. The only form is the optional recommendations box, described below.</li>
-          <li>No tracking pixels, advertising, profiles or cross-site tracking. We never follow you from one visit, day or website to another.</li>
-          <li>No cookies of any kind, so there's no cookie banner.</li>
-          <li>No third-party scripts, fonts or embeds. Every file the site uses is served from this site.</li>
-        </ul>
-
-        <h2>What stays on your device</h2>
-        <p>To remember today's progress, your streaks and the "Flags only" setting, the games save a small amount of data in your browser's local storage. The globe animation between pages also keeps its position in session storage, which your browser clears when you close the tab. None of this leaves your device and we can't see it. It is strictly necessary for the games to work, so no consent banner is needed. You can delete it at any time:</p>
-        <p><button type="button" class="btn" id="clear-data">Clear my game data</button> <span id="clear-msg" class="clear-msg" role="status"></span></p>
+        <h2>Playing without an account</h2>
+        <p>To remember today's progress, your streaks and the "Flags only" setting, the games save a small amount of data in your browser's local storage. The globe animation between pages also keeps its position in session storage, which your browser clears when you close the tab. This stays on your device unless you sign in (see below). It is strictly necessary for the games to work, so no consent banner is needed. You can delete it at any time:</p>
+        <p><button type="button" class="btn" id="clear-data">Clear my game data on this device</button> <span id="clear-msg" class="clear-msg" role="status"></span></p>
         <p>Clearing your browser's site data does the same thing.</p>
+
+        <h2 id="accounts">Accounts (optional)</h2>
+        <p>You can save your scores with your email address so they're kept across devices and you can see how you compare with your past days. There are no passwords: each time you sign in, we email you a 6-digit code, or you can use Face ID, Touch ID, Windows Hello or a similar passkey on your device. You must be 13 or older to make an account.</p>
+        <p><strong>What we keep:</strong></p>
+        <ul>
+          <li>Your email address, encrypted. We use it only to send sign-in codes; never for marketing or newsletters, and we never sell or share it.</li>
+          <li>Your score for each game you finish while signed in (the date, the game and the percentage), plus scores this browser already remembered when you first sign in.</li>
+          <li>When the account was created and when it was last used.</li>
+          <li>If you turn on Face ID or a similar passkey: the passkey's public key and ID. Your fingerprint, face and the private key never leave your device; we can't see or receive them.</li>
+        </ul>
+        <p><strong>How it's protected:</strong> email addresses are encrypted in our database and looked up by a one-way code, so the database alone doesn't reveal them. Sign-in codes are stored only in scrambled form, expire after 10 minutes, and stop working after 5 wrong tries. Your sign-in is kept in a secure, HttpOnly cookie that scripts on the page can't read, and we store only a scrambled form of it too. To stop abuse, we limit how many codes can be requested, using a scrambled form of your IP address that is kept for at most an hour.</p>
+        <p><strong>Cookies:</strong> signing in sets one cookie (<code>__Host-gg_s</code>) so this device stays signed in. It lasts 180 days from your last visit and is removed when you sign out. Signing in with a passkey also sets a short-lived cookie (<code>__Host-gg_c</code>) for 5 minutes. Both are strictly necessary for the sign-in you asked for, so no consent banner is needed. No cookies are set if you don't sign in.</p>
+        <p><strong>Your control:</strong> on your <a href="/account">account page</a> you can download everything we keep about you, turn off passkey sign-in, sign out, or delete your account. Deleting removes your email, scores, passkeys and sign-ins straight away. To change your email address, contact us.</p>
+        <p><strong>Who handles it:</strong> account data is stored by Upstash, Inc. (our database provider), and sign-in emails are sent by Resend, which receives your email address and the code to deliver it. Both act on our behalf, may process data in the United States, and may not use it for anything else. See <a href="https://upstash.com/trust/privacy.pdf" target="_blank" rel="noopener noreferrer">Upstash's privacy policy</a> and <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend's privacy policy</a>.</p>
+        <p>We keep account data until you delete your account.</p>
 
         <h2>Sharing results</h2>
         <p>The "Share result" button only runs when you press it. It copies a short text summary (coloured dots and a link) to your clipboard or opens your device's share menu. Where it goes next is up to you.</p>
 
         <h2 id="feedback">Recommendations you send</h2>
-        <p>The recommendations form on the home page is optional. If you use it, we receive what you type: which part of the site it's about, your message, and your email address only if you choose to give one so we can reply. Your browser sends it to this site, and our hosting provider (Vercel) passes it to Resend, an email delivery service, which emails it to Ethan Williams. It is not stored on this website or added to any list, and we never use it for marketing. The email stays in our inbox until it's deleted; ask us and we'll delete it. Resend processes the message on our behalf in the United States; see <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend's privacy policy</a>. Please don't include personal details in the message itself, and if you're under 13, leave the email field blank.</p>
+        <p>The recommendations form on the home page is optional. If you use it, we receive what you type: which part of the site it's about, your message, and your email address only if you choose to give one so we can reply. Your browser sends it to this site, and our hosting provider (Vercel) passes it to Resend, an email delivery service, which emails it to Ethan Williams. It is not stored on this website or added to any list, and we never use it for marketing. The email stays in our inbox until it's deleted; ask us and we'll delete it. Please don't include personal details in the message itself, and if you're under 13, leave the email field blank.</p>
 
         <h2 id="counts">Anonymous counts</h2>
-        <p>To know whether the games are working, we count totals: how many people visited today, which pages were viewed, which site sent them (for example "google.com"), whether it was a phone or a computer, how long pages were open, and, for each finished game, the game, the puzzle number, the score and how long it took. There is no cookie, nothing is stored in your browser for this, and no ID is ever created for you.</p>
-        <p>To count each visitor once per day, our server mixes your IP address and browser type with a secret that changes every day, turns that into a scrambled code, and adds it to a counter that can only report how many different codes it has seen. Your IP address is never stored, the counter can't list who was counted, and because the secret changes daily, visits on different days can't be linked. If your browser sends a Do Not Track or Global Privacy Control signal, nothing is counted at all. These counts are kept for about a year and are seen only by the site owner.</p>
+        <p>To know whether the games are working, we count totals: how many people visited today, which pages were viewed, which site sent them (for example "google.com"), whether it was a phone or a computer, how long pages were open, and, for each finished game, the game, the puzzle number, the score and how long it took. Today's spread of scores is also what lets us tell you that you did better than a given share of today's players. These counts don't use cookies or store anything in your browser.</p>
+        <p>To count each visitor once per day, our server mixes your IP address and browser type with a secret that changes every day, turns that into a scrambled code, and adds it to a counter that can only report how many different codes it has seen. Your IP address is never stored, the counter can't list who was counted, and because the secret changes daily, visits on different days can't be linked. When a signed-in player saves a score, their account is added to a separate counter of the same kind, so we know how many players use accounts each day, but the counter can't say who. If your browser sends a Do Not Track or Global Privacy Control signal, page visits and finished games aren't counted (saving scores to your own account still works). These counts are kept for about a year and are seen only by the site owner.</p>
 
         <h2>Hosting</h2>
-        <p>Like every website, this one is served by a hosting provider, Vercel Inc., based in the United States. When your browser requests a page, Vercel's servers necessarily receive standard technical information such as your IP address, browser type and the page requested, and keep short-lived logs to deliver the site and keep it secure. Vercel processes this on our behalf; we don't use it to identify, track or profile visitors. Because Vercel is in the US, this information may be processed outside your country; Vercel relies on recognised safeguards for international transfers, such as the EU Standard Contractual Clauses. See <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel's privacy policy</a> for details.</p>
+        <p>Like every website, this one is served by a hosting provider, Vercel Inc., based in the United States. When your browser requests a page, Vercel's servers necessarily receive standard technical information such as your IP address, browser type and the page requested, and keep short-lived logs to deliver the site and keep it secure. Vercel processes this on our behalf; we don't use it to identify, track or profile visitors. Because Vercel, Upstash and Resend are in the US, information may be processed outside your country; they rely on recognised safeguards for international transfers, such as the EU Standard Contractual Clauses. See <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Vercel's privacy policy</a> for details.</p>
 
         <h2>Who runs this site</h2>
         <p>Globetrotter Games is run by Ethan Williams. For any privacy question or request, email <a href="mailto:ewill154@vols.utk.edu">ewill154@vols.utk.edu</a>.</p>
 
         <h2>Legal basis and your rights</h2>
-        <p>The hosting logs described above are processed on the basis of legitimate interests: delivering the website and keeping it secure. The anonymous counts rely on legitimate interests too: understanding which games people enjoy so we can improve them, using the minimum information possible and none that identifies you. Recommendations are processed because you chose to send them (consent), and you can ask us to delete them at any time. Depending on where you live (for example under the GDPR or UK GDPR), you may have the right to access, correct or erase personal data about you, to object to or restrict its processing, and to complain to your local data protection authority. Because we hold no personal data ourselves, most requests can be answered quickly; contact us at the address above.</p>
+        <p>Account data is processed to provide the account you asked for (performance of a contract), and the security measures around it rely on legitimate interests in keeping accounts safe. The hosting logs and anonymous counts rely on legitimate interests: delivering and securing the website, and understanding which games people enjoy so we can improve them, using the minimum information possible. Recommendations are processed because you chose to send them (consent).</p>
+        <p>Depending on where you live (for example under the GDPR, UK GDPR or US state laws such as California's), you may have the right to access, correct, download or erase personal data about you, to object to or restrict its processing, and to complain to your local data protection authority. Your account page lets you download and delete your data yourself; for anything else, contact us at the address above. We do not sell or share personal information for advertising, and we don't use it for automated decisions about you.</p>
 
         <h2>Links to other sites</h2>
         <p>Each fun fact links to its source, usually Wikipedia. Those sites have their own privacy policies.</p>
 
         <h2>Children</h2>
-        <p>The games are suitable for all ages. We don't ask anyone for personal information to play. The recommendations form asks younger visitors to leave the email field blank, and if we learn a child under 13 has sent us personal information, we delete it.</p>
+        <p>The games are suitable for all ages, and no personal information is needed to play. Accounts are for people 13 and older, and the recommendations form asks younger visitors to leave the email field blank. If we learn that a child under 13 has given us personal information, we delete it.</p>
 
         <h2>Changes</h2>
-        <p>If this ever changes, for example if we add another optional feature that needs data, we will update this page first and ask for your consent where the law requires it.</p>
+        <p>If what we keep changes, we will update this page first, change the date at the top, and ask for your consent where the law requires it.</p>
       </article>
     </main>
 

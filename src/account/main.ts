@@ -1,0 +1,211 @@
+import '../shared/base';
+import './account.css';
+import { signInForm } from '../shared/signin';
+import { me, accountsEnabled, history, signOut, deleteAccount, downloadData, addPasskey, removePasskeys, passkeysAvailable, biometricName, isCancel, type Me, type Score } from '../shared/account';
+import { GAMES, gradeFor, bandOf } from '../shared/grades';
+
+const root = document.getElementById('account')!;
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const button = (text: string, cls = 'btn') => {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  return b;
+};
+const statusLine = () => {
+  const p = el('p', 'si-status');
+  p.setAttribute('role', 'status');
+  return p;
+};
+const fail = (p: HTMLElement, err: unknown) => {
+  p.dataset.kind = 'error';
+  p.textContent = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+};
+
+async function render(fresh = false) {
+  const who = await me(fresh);
+  if (who.signedIn) await signedIn(who);
+  else await signedOut();
+}
+
+async function signedOut() {
+  if (!(await accountsEnabled())) {
+    root.replaceChildren(el('p', 'eyebrow', 'Your account'), el('h1', '', 'Accounts are coming soon'), el('p', 'account-lede', "Soon you'll be able to keep your scores on every device. Until then, everything still works without one, and today's results are kept on this device."));
+    return;
+  }
+  const h1 = el('h1', '', 'Sign in');
+  const lede = el('p', 'account-lede', "Keep your daily scores on every device and see how you're improving. New here? The same two steps create your account.");
+  const form = signInForm({ autofill: true, onDone: () => void render(true) });
+  root.replaceChildren(el('p', 'eyebrow', 'Your account'), h1, lede, form);
+  document.title = 'Sign in · Globetrotter Games';
+}
+
+async function signedIn(who: Me) {
+  document.title = 'Your account · Globetrotter Games';
+  const h1 = el('h1', '', 'Your account');
+  const as = el('p', 'account-lede');
+  as.append('Signed in as ', Object.assign(el('strong'), { textContent: who.email ?? 'you' }), '.');
+
+  /* ---------- Record ---------- */
+  const record = el('section', 'account-section');
+  record.setAttribute('aria-labelledby', 'acct-record');
+  const recH = el('h2', '', 'Your record');
+  recH.id = 'acct-record';
+  record.append(recH, recordTable(await history()));
+
+  /* ---------- Face ID ---------- */
+  const face = el('section', 'account-section');
+  face.setAttribute('aria-labelledby', 'acct-face');
+  const name = biometricName();
+  const faceH = el('h2', '', 'Quick sign-in');
+  faceH.id = 'acct-face';
+  const faceText = el('p', 'account-text');
+  const faceActions = el('div', 'account-actions');
+  const faceMsg = statusLine();
+  const can = await passkeysAvailable();
+  const n = who.passkeys ?? 0;
+  faceText.textContent = n
+    ? `${name} or a passkey is set up for ${n === 1 ? 'one device' : `${n} devices`}. On those, you can sign in without waiting for an email.`
+    : can
+      ? `Sign in with ${name} instead of waiting for an email code.`
+      : 'This device doesn’t offer Face ID, Touch ID or Windows Hello sign-in. Email codes always work.';
+  if (can) {
+    const add = button(n ? `Add ${name} on this device` : `Use ${name}`, n ? 'btn' : 'btn btn-primary');
+    add.addEventListener('click', async () => {
+      add.disabled = true;
+      try {
+        await addPasskey();
+        await render(true);
+      } catch (err) {
+        add.disabled = false;
+        if (!isCancel(err)) fail(faceMsg, err);
+      }
+    });
+    faceActions.append(add);
+  }
+  if (n) {
+    const off = button('Turn off quick sign-in', 'btn btn-ghost');
+    off.addEventListener('click', async () => {
+      off.disabled = true;
+      try {
+        await removePasskeys();
+        await render(true);
+      } catch (err) {
+        off.disabled = false;
+        fail(faceMsg, err);
+      }
+    });
+    faceActions.append(off);
+  }
+  face.append(faceH, faceText, faceActions, faceMsg);
+
+  /* ---------- Data and sign out ---------- */
+  const data = el('section', 'account-section');
+  data.setAttribute('aria-labelledby', 'acct-data');
+  const dataH = el('h2', '', 'Your data');
+  dataH.id = 'acct-data';
+  const dataText = el('p', 'account-text');
+  dataText.append('We keep your email (encrypted), your scores, and when your account was made and last used. ');
+  const pl = el('a', '', 'How we handle it');
+  pl.href = '/privacy#accounts';
+  dataText.append(pl, '.');
+  const dataActions = el('div', 'account-actions');
+  const dataMsg = statusLine();
+  const dl = button('Download my data');
+  dl.addEventListener('click', async () => {
+    dl.disabled = true;
+    try {
+      await downloadData();
+    } catch (err) {
+      fail(dataMsg, err);
+    } finally {
+      dl.disabled = false;
+    }
+  });
+  const out = button('Sign out');
+  out.addEventListener('click', async () => {
+    out.disabled = true;
+    await signOut().catch(() => {});
+    await render(true);
+  });
+  const del = button('Delete account', 'btn btn-ghost account-danger');
+  del.addEventListener('click', () => {
+    const confirmBox = el('div', 'account-confirm');
+    confirmBox.setAttribute('role', 'group');
+    confirmBox.setAttribute('aria-label', 'Confirm deleting your account');
+    const p = el('p', '', 'This deletes your account, your saved scores and any Face ID or passkey sign-in, for good. Scores on this device stay until you clear them.');
+    const yes = button('Delete everything', 'btn account-danger-solid');
+    const no = button('Keep my account', 'btn btn-ghost');
+    no.addEventListener('click', () => {
+      confirmBox.remove();
+      del.hidden = false;
+      del.focus();
+    });
+    yes.addEventListener('click', async () => {
+      yes.disabled = no.disabled = true;
+      try {
+        await deleteAccount();
+        root.replaceChildren(el('p', 'eyebrow', 'Your account'), el('h1', '', 'Account deleted'), el('p', 'account-lede', 'Your account and saved scores are gone. Thanks for playing.'), Object.assign(el('a', 'btn btn-primary', 'Back to the games'), { href: '/' }));
+      } catch (err) {
+        yes.disabled = no.disabled = false;
+        fail(dataMsg, err);
+      }
+    });
+    const row = el('div', 'account-actions');
+    row.append(yes, no);
+    confirmBox.append(p, row);
+    del.hidden = true;
+    data.append(confirmBox);
+    no.focus();
+  });
+  dataActions.append(dl, out, del);
+  data.append(dataH, dataText, dataActions, dataMsg);
+
+  root.replaceChildren(h1, as, record, face, data);
+}
+
+function recordTable(scores: Score[]): HTMLElement {
+  if (!scores.length) {
+    const p = el('p', 'account-text', 'No saved scores yet. Finish any game and it shows up here.');
+    return p;
+  }
+  const days = new Set(scores.map((s) => s.day)).size;
+  const wrap = el('div');
+  const sum = el('p', 'account-text');
+  sum.textContent = `${scores.length} ${scores.length === 1 ? 'game' : 'games'} over ${days} ${days === 1 ? 'day' : 'days'}.`;
+  const list = el('ol', 'account-record');
+  list.setAttribute('role', 'list');
+  for (const g of GAMES) {
+    const mine = scores.filter((s) => s.game === g.id);
+    const li = el('li');
+    const nameEl = el('a', 'account-game', g.name);
+    nameEl.href = `/games/${g.id}`;
+    const meta = el('span', 'account-meta');
+    if (mine.length) {
+      const avg = Math.round(mine.reduce((n, s) => n + s.pct, 0) / mine.length);
+      const best = Math.max(...mine.map((s) => s.pct));
+      meta.textContent = `${mine.length} played · best ${best}%`;
+      const chip = el('span', 'account-chip', gradeFor(avg));
+      chip.dataset.band = bandOf(gradeFor(avg));
+      chip.title = `Average ${avg}%`;
+      chip.setAttribute('aria-label', `Average grade ${gradeFor(avg)}, ${avg}%`);
+      li.append(el('span', 'account-game-wrap'), chip);
+      li.firstElementChild!.append(nameEl, meta);
+    } else {
+      meta.textContent = 'Not played yet';
+      const wrapName = el('span', 'account-game-wrap');
+      wrapName.append(nameEl, meta);
+      li.append(wrapName);
+    }
+    list.append(li);
+  }
+  wrap.append(sum, list);
+  return wrap;
+}
+
+void render();

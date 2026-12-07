@@ -21,6 +21,8 @@ const ICONS: Record<string, { d: string[]; circles?: [number, number, number][] 
   home: { d: ['M4 11.5 12 4.5l8 7', 'M6.5 9.5V19.5h11V9.5', 'M10 19.5v-5h4v5'] },
   report: { d: ['M5.5 4.5h13v15h-13Z', 'M9 9h6M9 12.5h6M9 16h3.5'] },
   info: { d: ['M12 11v5.5', 'M12 7.6v.1'], circles: [[12, 12, 9]] },
+  close: { d: ['M6 6l12 12', 'M18 6 6 18'] },
+  person: { d: ['M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5'], circles: [[12, 8.5, 3.8]] },
   pin: { d: ['M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z'], circles: [[12, 10, 2.3]] },
 };
 

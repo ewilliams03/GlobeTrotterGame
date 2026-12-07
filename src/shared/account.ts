@@ -1,0 +1,260 @@
+// Optional accounts: sign in with a one-time email code (or Face ID / Touch ID / Windows Hello
+// through a passkey) so scores are kept across devices. No passwords exist anywhere.
+// The session lives in an HttpOnly cookie this code can never read; the only thing kept in
+// this browser is a yes/no hint so the header can say "Account" before the server answers.
+import { load, save, remove } from './storage';
+import type { GameId } from './grades';
+
+const HINT = 'acct';
+export const signedInHint = () => load<boolean>(HINT, false) === true;
+function setHint(on: boolean) {
+  if (on) save(HINT, true);
+  else remove(HINT);
+  // Keep the header link and phone tab in step without a reload.
+  document.querySelectorAll<HTMLElement>('.nav-account, .tabbar a[href="/account"] span').forEach((n) => (n.textContent = on ? 'Account' : 'Sign in'));
+}
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+async function api<T>(action: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/account?a=${action}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
+  } catch {
+    throw new ApiError("Couldn't reach the server. Check your connection and try again.", 0);
+  }
+  let data: unknown = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* empty or non-JSON reply */
+  }
+  if (!res.ok) {
+    const msg = (data as { error?: string } | null)?.error;
+    if (res.status === 401) setHint(false);
+    throw new ApiError(msg || 'Something went wrong. Please try again.', res.status);
+  }
+  return data as T;
+}
+
+/* ---------- Who's signed in ---------- */
+export interface Me {
+  signedIn: boolean;
+  email?: string;
+  passkeys?: number;
+  created?: number | null;
+}
+let meCache: Promise<Me> | null = null;
+export function me(fresh = false): Promise<Me> {
+  if (!meCache || fresh) {
+    meCache = api<Me>('me')
+      .then((m) => {
+        setHint(!!m.signedIn);
+        return m;
+      })
+      .catch(() => ({ signedIn: false }) as Me);
+  }
+  return meCache;
+}
+
+/* ---------- Email code ---------- */
+export const startEmail = (email: string) => api<{ ok: boolean; message: string }>('start', { email });
+
+export async function verifyEmail(email: string, code: string) {
+  const r = await api<{ ok: boolean; passkeys: number; newAccount: boolean }>('verify', { email, code });
+  await afterSignIn();
+  return r;
+}
+
+async function afterSignIn() {
+  setHint(true);
+  meCache = null;
+  historyCache = null;
+  await uploadLocalScores();
+}
+
+export async function signOut() {
+  try {
+    await api('logout', {});
+  } finally {
+    setHint(false);
+    meCache = null;
+    historyCache = null;
+  }
+}
+
+export async function deleteAccount() {
+  await api('delete', { confirm: 'DELETE' });
+  setHint(false);
+  meCache = null;
+  historyCache = null;
+}
+
+export async function downloadData() {
+  const data = await api<unknown>('export', {});
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'globetrotter-games-data.json';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- Scores ---------- */
+export interface Score {
+  day: string;
+  game: GameId;
+  pct: number;
+}
+export const saveScores = (scores: Score[]) => api<{ ok: boolean; saved: number }>('save', { scores });
+
+/** Every day's grades this browser remembers, sent up once after signing in. */
+export async function uploadLocalScores() {
+  const scores: Score[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i) ?? '';
+      const m = /^gg:summary:(\d{4}-\d{2}-\d{2})$/.exec(key);
+      if (!m) continue;
+      const s = load<Record<string, { pct?: unknown }>>(`summary:${m[1]}`, {});
+      if (!s || typeof s !== 'object') continue;
+      for (const [game, r] of Object.entries(s)) {
+        if (r && typeof r.pct === 'number' && Number.isFinite(r.pct)) scores.push({ day: m[1], game: game as GameId, pct: Math.round(r.pct) });
+      }
+    }
+  } catch {
+    return;
+  }
+  for (let i = 0; i < scores.length; i += 400) {
+    try {
+      await saveScores(scores.slice(i, i + 400));
+    } catch {
+      return;
+    }
+  }
+  historyCache = null;
+}
+
+let historyCache: Promise<Score[]> | null = null;
+export function history(): Promise<Score[]> {
+  if (!historyCache) historyCache = api<{ scores: Score[] }>('history').then((r) => r.scores ?? []).catch(() => []);
+  return historyCache;
+}
+
+/** Average and best for one game from days before `today` (null until there's at least one). */
+export function pastFor(scores: Score[], game: GameId, today: string) {
+  const past = scores.filter((s) => s.game === game && s.day < today);
+  if (!past.length) return null;
+  return { avg: Math.round(past.reduce((n, s) => n + s.pct, 0) / past.length), best: Math.max(...past.map((s) => s.pct)), days: past.length };
+}
+
+/* ---------- "Better than X% of today's players" ---------- */
+// Until enough people have played, real scores are blended with a typical spread for each game
+// (worth 50 players), so the very first player of the day isn't told they beat 0% or 100%.
+const BASE: Record<GameId, number> = {
+  'globe-links': 70,
+  'fact-or-fib': 62,
+  'rank-the-world': 65,
+  'mystery-passport': 68,
+  'outline-sketch': 60,
+  'flag-forge': 65,
+};
+const SD = 18;
+const WEIGHT = 50;
+
+// Standard normal CDF (Abramowitz-Stegun 7.1.26, plenty accurate for a percentage).
+function phi(z: number) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2);
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496735) * t + 0.254829592) * t * Math.exp(-(z * z) / 2);
+  return z >= 0 ? (1 + y) / 2 : (1 - y) / 2;
+}
+
+interface Daily {
+  hist?: Record<string, number[]>;
+  accounts?: boolean;
+}
+let dailyCache: Promise<Daily> | null = null;
+function daily(): Promise<Daily> {
+  if (!dailyCache) {
+    dailyCache = fetch('/api/account?a=daily', { credentials: 'omit' })
+      .then((r) => (r.ok ? r.json() : {}))
+      .catch(() => ({}));
+  }
+  return dailyCache;
+}
+const dailySpread = () => daily().then((d) => d.hist ?? {});
+/** Whether sign-in is set up on the server (email sending and keys in place). */
+export const accountsEnabled = () => daily().then((d) => d.accounts === true);
+
+/** Share of today's players (1–99) who scored lower, counting ties as half. */
+export async function betterThan(game: GameId, pct: number): Promise<number> {
+  const hist = (await dailySpread())[game];
+  const real = Array.isArray(hist) && hist.length === 21 ? hist.map((n) => (Number.isFinite(n) && n > 0 ? n : 0)) : Array(21).fill(0);
+  const bucket = Math.min(20, Math.floor(pct / 5));
+  const below = real.slice(0, bucket).reduce((a, b) => a + b, 0) + real[bucket] / 2;
+  const total = real.reduce((a, b) => a + b, 0);
+  const base = phi((pct - BASE[game]) / SD);
+  const share = (WEIGHT * base + below) / (WEIGHT + total);
+  return Math.max(1, Math.min(99, Math.round(share * 100)));
+}
+
+/* ---------- Face ID / Touch ID / Windows Hello (passkeys) ---------- */
+export async function passkeysAvailable(): Promise<boolean> {
+  try {
+    return !!window.PublicKeyCredential && (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+  } catch {
+    return false;
+  }
+}
+
+/** What this device calls its built-in sign-in, for button labels. */
+export function biometricName(): string {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'Face ID';
+  if (/Macintosh/.test(ua)) return 'Touch ID';
+  if (/Windows/.test(ua)) return 'Windows Hello';
+  if (/Android/.test(ua)) return 'fingerprint';
+  return 'Face ID';
+}
+
+const webauthn = () => import('@simplewebauthn/browser');
+
+export async function addPasskey() {
+  const { startRegistration } = await webauthn();
+  const optionsJSON = await api<Parameters<typeof startRegistration>[0]['optionsJSON']>('passkeyRegisterOptions', {});
+  const response = await startRegistration({ optionsJSON });
+  const r = await api<{ ok: boolean; passkeys: number }>('passkeyRegister', { response });
+  meCache = null;
+  return r;
+}
+
+export async function removePasskeys() {
+  await api('passkeyRemoveAll', {});
+  meCache = null;
+}
+
+/** Sign in with a passkey. `autofill` waits quietly for the browser's suggestion in the email field. */
+export async function passkeySignIn(autofill = false) {
+  const { startAuthentication, browserSupportsWebAuthnAutofill } = await webauthn();
+  if (autofill && !(await browserSupportsWebAuthnAutofill())) return false;
+  const optionsJSON = await api<Parameters<typeof startAuthentication>[0]['optionsJSON']>('passkeyLoginOptions', {});
+  const response = await startAuthentication({ optionsJSON, useBrowserAutofill: autofill });
+  await api('passkeyLogin', { response });
+  await afterSignIn();
+  return true;
+}
+
+/** A cancelled Face ID prompt isn't an error worth showing. */
+export const isCancel = (e: unknown) => e instanceof Error && (e.name === 'NotAllowedError' || e.name === 'AbortError' || /cancel|abort|not allowed/i.test(e.message));

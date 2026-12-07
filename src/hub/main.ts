@@ -6,7 +6,8 @@ import { getLand, reducedMotion } from '../shared/geo';
 import { COUNTRIES } from '../data/countries';
 import { haptic } from '../shared/haptics';
 import { depart, warm, type Rotation } from '../shared/travel';
-import { GAMES, readToday, overall, bandOf } from '../shared/grades';
+import { GAMES, readToday, overall, bandOf, type GameId, type DayResult } from '../shared/grades';
+import { betterThan, signedInHint, history, pastFor } from '../shared/account';
 import { dayKey } from '../shared/daily';
 import { watchDayChange } from '../shared/session';
 
@@ -22,7 +23,7 @@ if (clock) {
 // On click, not pointerdown: a finger that lands on a card only to scroll the page shouldn't buzz.
 document.querySelectorAll('a.route-link, .hero-actions .btn').forEach((el) => el.addEventListener('click', () => haptic.tap()));
 
-/* ---------- Today's report card (read from this browser only) ---------- */
+/* ---------- Today's report card (this browser's results, compared with today's players and your history) ---------- */
 /** Departures board: each route says whether today's game is done. */
 function renderDepartures(results: ReturnType<typeof readToday>) {
   for (const g of GAMES) {
@@ -44,9 +45,15 @@ function renderReport() {
     ...GAMES.map((g) => {
       const r = results[g.id];
       const li = document.createElement('li');
+      li.dataset.game = g.id;
+      const name = document.createElement('span');
+      name.className = 'report-game';
       const a = document.createElement('a');
       a.href = `/games/${g.id}`;
       a.textContent = g.name;
+      const meta = document.createElement('span');
+      meta.className = 'report-meta';
+      name.append(a, meta);
       const chip = document.createElement('span');
       chip.className = 'report-chip';
       if (r) {
@@ -58,7 +65,7 @@ function renderReport() {
         chip.classList.add('is-empty');
         chip.textContent = 'Not played';
       }
-      li.append(a, chip);
+      li.append(name, chip);
       return li;
     }),
   );
@@ -77,6 +84,51 @@ function renderReport() {
     letter.textContent = '–';
     sub.textContent = 'Play any game today and your grades show up here.';
   }
+  void compare(results, total);
+}
+
+/** "Better than X% of today's players" per game, plus your usual scores when signed in. */
+let compareRun = 0;
+async function compare(results: Partial<Record<GameId, DayResult>>, total: DayResult | null) {
+  const run = ++compareRun;
+  const played = GAMES.filter((g) => results[g.id]);
+  const today = dayKey();
+  const [ranks, past] = await Promise.all([
+    Promise.all(played.map((g) => betterThan(g.id, results[g.id]!.pct))),
+    signedInHint() ? history() : Promise.resolve([]),
+  ]);
+  if (run !== compareRun) return;
+  played.forEach((g, i) => {
+    const meta = document.querySelector<HTMLElement>(`#report-list li[data-game="${g.id}"] .report-meta`);
+    if (!meta) return;
+    const mine = pastFor(past, g.id, today);
+    meta.textContent = `Better than ${ranks[i]}%` + (mine ? ` · your avg ${mine.avg}%` : '');
+  });
+  if (signedInHint()) {
+    for (const g of GAMES) {
+      if (results[g.id]) continue;
+      const mine = pastFor(past, g.id, today);
+      const meta = document.querySelector<HTMLElement>(`#report-list li[data-game="${g.id}"] .report-meta`);
+      if (meta && mine) meta.textContent = `Your avg ${mine.avg}%`;
+    }
+  }
+  const line = document.getElementById('report-compare');
+  if (!line) return;
+  if (!total || !ranks.length) {
+    line.textContent = '';
+    return;
+  }
+  const avgRank = Math.round(ranks.reduce((a, b) => a + b, 0) / ranks.length);
+  const parts = [`Better than ${avgRank}% of today's players`];
+  // Your usual day: the average of each past day's overall score.
+  const byDay = new Map<string, number[]>();
+  for (const s of past) if (s.day < today) byDay.set(s.day, [...(byDay.get(s.day) ?? []), s.pct]);
+  if (byDay.size) {
+    const usual = Math.round([...byDay.values()].reduce((n, d) => n + d.reduce((a, b) => a + b, 0) / d.length, 0) / byDay.size);
+    const diff = total.pct - usual;
+    parts.push(diff > 0 ? `${diff} points above your usual ${usual}%` : diff < 0 ? `${-diff} points below your usual ${usual}%` : `right on your usual ${usual}%`);
+  }
+  line.textContent = parts.join(' · ');
 }
 renderReport();
 // Left open past midnight: start the new day with a fresh report card.

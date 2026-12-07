@@ -18,6 +18,19 @@ document.querySelectorAll<HTMLElement>('[data-year]').forEach((el) => {
   el.textContent = String(new Date().getFullYear());
 });
 
+/* ---------- A quiet "Sign in" / "Account" link at the end of the header nav ---------- */
+import { signedInHint } from './account';
+(() => {
+  const nav = document.querySelector<HTMLElement>('.site-nav');
+  if (!nav || location.pathname.startsWith('/admin')) return;
+  const a = document.createElement('a');
+  a.href = '/account';
+  a.className = 'nav-account';
+  a.textContent = signedInHint() ? 'Account' : 'Sign in';
+  if (location.pathname.replace(/\/$/, '') === '/account') a.setAttribute('aria-current', 'page');
+  nav.append(a);
+})();
+
 /* ---------- Bottom tab bar for phones (and the installed app, which has no browser back button) ---------- */
 import { icon } from './icons';
 (() => {
@@ -26,6 +39,7 @@ import { icon } from './icons';
     ['/', 'Games', 'home', path === '/' || path.startsWith('/games')],
     ['/#report', 'Today', 'report', false],
     ['/about', 'About', 'info', path === '/about'],
+    ['/account', signedInHint() ? 'Account' : 'Sign in', 'person', path === '/account'],
   ];
   const nav = document.createElement('nav');
   nav.className = 'tabbar';

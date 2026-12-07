@@ -20,7 +20,7 @@ Bright, confident, playful but never childish. Feels like modern transit wayfind
 - Copies of other daily games' UI, colours, wording or names (NYT Connections, Wordle and friends)
 
 ## Principles
-1. Zero data collection. No accounts, analytics, ads, cookies or third-party requests. Stats live only in the player's browser.
+1. Minimal, careful data. Playing needs nothing. Optional passwordless accounts keep only an encrypted email and scores; analytics are anonymous counts. No ads, no third-party requests.
 2. Facts are true and sourced. Neutral, respectful wording about every culture.
 3. Every tap feels answered: instant press feedback, crisp motion, nothing sluggish.
 4. Accessible by default: keyboard play, readable contrast, colour never the only signal, reduced motion respected.

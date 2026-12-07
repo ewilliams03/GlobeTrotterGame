@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { pipeline, redisReady, redisSecret, dayKey, TTL } from './_lib/redis.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge']);
-const PAGES = new Set(['/', '/about', '/privacy', '/terms', ...[...GAMES].map((g) => `/games/${g}`)]);
+const PAGES = new Set(['/', '/about', '/account', '/privacy', '/terms', ...[...GAMES].map((g) => `/games/${g}`)]);
 const ok = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
 
 let windowStart = 0;
@@ -70,7 +70,9 @@ export async function POST(request) {
     if (!Number.isFinite(pct) || pct < 0 || pct > 100) return ok();
     const grade = typeof ev.grade === 'string' && /^[A-DF][+-]?$/.test(ev.grade) ? ev.grade : null;
     cmds.push(['PFADD', k('hll:p'), visitor], ['HINCRBY', k('fin'), ev.game, 1], ['HINCRBY', k('pct'), ev.game, pct]);
-    ['hll:p', 'fin', 'pct'].forEach((s) => touch(k(s)));
+    // Score spread in 5-point buckets: powers "better than X% of today's players".
+    cmds.push(['HINCRBY', k(`hist:${ev.game}`), Math.min(20, Math.floor(pct / 5)), 1]);
+    ['hll:p', 'fin', 'pct', `hist:${ev.game}`].forEach((s) => touch(k(s)));
     if (grade) {
       cmds.push(['HINCRBY', k(`grades:${ev.game}`), grade, 1]);
       touch(k(`grades:${ev.game}`));

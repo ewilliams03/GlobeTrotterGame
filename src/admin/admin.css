@@ -143,3 +143,9 @@
 
 .ad-login[hidden], .ad-board[hidden] { display: none; }
 @media (max-width: 640px) { .ad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Accounts card */
+.ad-kpis-sub { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; }
+.ad-kpis-sub .ad-kpi { background: var(--paper); }
+.ad-sub { margin-top: 18px; font-size: 0.92rem; font-weight: 650; color: var(--ink-2); }
+@media (max-width: 760px) { .ad-kpis-sub { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

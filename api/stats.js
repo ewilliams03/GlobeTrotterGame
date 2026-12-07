@@ -118,6 +118,28 @@ export async function GET(request) {
     };
   });
 
+  // Accounts: totals and daily sign-ups / sign-ins / signed-in players (counts only, never who).
+  let accounts = { total: 0, signups: 0, signins: 0, activeSignedIn: 0 };
+  try {
+    const acc = await pipeline([
+      ['SCARD', 'acct:users'],
+      ...uniqDays.flatMap((d) => [['GET', `d:${d}:signups`], ['GET', `d:${d}:signins`]]),
+      ['PFCOUNT', ...uniqDays.map((d) => `d:${d}:hll:acct`)],
+    ]);
+    accounts.total = Number(acc[0]) || 0;
+    uniqDays.forEach((d, i) => {
+      const up = Number(acc[1 + i * 2]) || 0;
+      const inn = Number(acc[2 + i * 2]) || 0;
+      accounts.signups += up;
+      accounts.signins += inn;
+      series[i].signups = up;
+      series[i].signins = inn;
+    });
+    accounts.activeSignedIn = Number(acc[acc.length - 1]) || 0;
+  } catch {
+    /* accounts are optional on the dashboard */
+  }
+
   const sum = (key) => series.reduce((a, d) => a + d[key], 0);
   return json(200, {
     range: { from: uniqDays[0], to: uniqDays[uniqDays.length - 1], days: uniqDays.length },
@@ -136,5 +158,6 @@ export async function GET(request) {
     refs: totals.refs,
     devices: totals.dev,
     games,
+    accounts,
   });
 }

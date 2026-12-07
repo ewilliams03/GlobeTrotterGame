@@ -1,0 +1,67 @@
+.account { padding-block: clamp(28px, 6vw, 64px) clamp(48px, 8vw, 96px); }
+.account-panel { max-width: 640px; display: grid; gap: 14px; }
+.account-panel h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.account-lede { color: var(--ink-2); font-size: 1.05rem; max-width: 52ch; overflow-wrap: anywhere; }
+.account-lede strong { color: var(--ink); }
+.account-loading { color: var(--ink-3); }
+.account-panel .si { margin-top: 8px; }
+
+.account-section {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.account-section h2 { font-family: var(--font-display); font-size: 1.3rem; letter-spacing: -0.02em; }
+.account-text { color: var(--ink-2); max-width: 58ch; }
+.account-text a { color: inherit; text-underline-offset: 2px; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.account-record { list-style: none; margin: 4px 0 0; padding: 0; display: grid; }
+.account-record li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+.account-record li:last-child { border-bottom: 0; }
+.account-game-wrap { display: grid; gap: 1px; padding-block: 8px; }
+.account-game { font-weight: 650; text-decoration: none; }
+.account-game:hover { text-decoration: underline; text-underline-offset: 3px; }
+.account-meta { font-size: 0.84rem; color: var(--ink-3); }
+.account-chip {
+  min-width: 46px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-size: 1.05rem;
+  color: var(--on-route);
+  background: var(--band, var(--paper-3));
+}
+.account-chip[data-band='A'] { --band: var(--route-1); }
+.account-chip[data-band='B'] { --band: var(--route-2); }
+.account-chip[data-band='C'] { --band: var(--route-3); }
+.account-chip[data-band='D'],
+.account-chip[data-band='F'] { --band: var(--route-4); }
+
+.account-danger { color: color-mix(in oklch, var(--signal) 82%, var(--ink)); }
+.account-danger-solid { --btn-bg: color-mix(in oklch, var(--signal) 82%, var(--ink)); --btn-fg: var(--paper); border-color: transparent; }
+.account-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-md);
+  background: var(--warm);
+  box-shadow: inset 0 0 0 1.5px var(--warm-line);
+}
+.account-panel [hidden] { display: none !important; }
