@@ -98,7 +98,7 @@ export async function POST(request) {
 
   const about = GAME_NAMES[game] ?? 'Not specified';
   const text = [
-    `New recommendation for Daily World Quiz`,
+    `New recommendation for Trotle`,
     ``,
     `About: ${about}`,
     `Reply to: ${email || 'not given'}`,
@@ -110,7 +110,7 @@ export async function POST(request) {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.FEEDBACK_FROM || 'Daily World Quiz <onboarding@resend.dev>',
+      from: process.env.FEEDBACK_FROM || 'Trotle <onboarding@resend.dev>',
       to: [to],
       subject: `Recommendation: ${about}`,
       text, // plain text only, so nothing a visitor writes can be rendered as HTML

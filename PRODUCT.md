@@ -1,4 +1,4 @@
-# Globetrotter Games
+# Trotle
 
 register: brand (hub, about, privacy) · product (game screens)
 

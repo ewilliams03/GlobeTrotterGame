@@ -42,11 +42,11 @@ async function signedOut() {
   const lede = el('p', 'account-lede', "Keep your daily scores on every device and see how you're improving. New here? The same two steps create your account.");
   const form = signInForm({ autofill: true, onDone: () => void render(true) });
   root.replaceChildren(el('p', 'eyebrow', 'Your account'), h1, lede, form);
-  document.title = 'Sign in · Globetrotter Games';
+  document.title = 'Sign in · Trotle';
 }
 
 async function signedIn(who: Me) {
-  document.title = 'Your account · Globetrotter Games';
+  document.title = 'Your account · Trotle';
   const h1 = el('h1', '', 'Your account');
   const as = el('p', 'account-lede');
   as.append('Signed in as ', Object.assign(el('strong'), { textContent: who.email ?? 'you' }), '.');

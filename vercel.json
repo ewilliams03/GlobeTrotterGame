@@ -11,7 +11,7 @@
           "value": "globetrottergame.com"
         }
       ],
-      "destination": "https://www.dailyworldquiz.com/:path*",
+      "destination": "https://playtrotle.com/:path*",
       "permanent": true
     },
     {
@@ -22,7 +22,39 @@
           "value": "www.globetrottergame.com"
         }
       ],
-      "destination": "https://www.dailyworldquiz.com/:path*",
+      "destination": "https://playtrotle.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.dailyworldquiz.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|Slurp|facebookexternalhit|WhatsApp|Embedly|Google-).*"
+        }
+      ],
+      "destination": "https://playtrotle.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "dailyworldquiz.com"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|Slurp|facebookexternalhit|WhatsApp|Embedly|Google-).*"
+        }
+      ],
+      "destination": "https://playtrotle.com/:path*",
       "permanent": true
     }
   ],
@@ -128,7 +160,7 @@
       ]
     },
     {
-      "source": "/og-preview.png",
+      "source": "/og-trotle.png",
       "headers": [
         {
           "key": "Cache-Control",

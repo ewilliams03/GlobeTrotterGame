@@ -26,10 +26,10 @@ if (site) {
   for (const [path, file] of Object.entries(pages)) {
     if (!existsSync(file)) continue;
     const url = `${site}${path}`;
-    let tags = `<link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n    <meta property="og:image" content="${site}/og-preview.png" />\n    <meta property="og:image:alt" content="Globetrotter Games: a globe beside the name and dailyworldquiz.com" />\n    <meta name="twitter:image" content="${site}/og-preview.png" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:card" content="summary_large_image" />`;
+    let tags = `<link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n    <meta property="og:image" content="${site}/og-trotle.png" />\n    <meta property="og:image:alt" content="Trotle: a globe beside the name and playtrotle.com" />\n    <meta name="twitter:image" content="${site}/og-trotle.png" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:card" content="summary_large_image" />`;
     if (path === '/') {
       // JSON-LD is a data block, not executed script, so the strict CSP does not affect it.
-      const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Globetrotter Games', alternateName: ['GlobetrotterGame', 'Globetrotter Game', 'Daily World Quiz', 'dailyworldquiz.com'], url: `${site}/`, description: 'Free daily geography games about countries, flags and cultures.' };
+      const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Trotle', alternateName: ['Play Trotle', 'playtrotle.com', 'Globetrotter Games', 'Daily World Quiz'], url: `${site}/`, description: 'Free daily geography games about countries, flags and cultures.' };
       tags += `\n    <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
     }
     const html = readFileSync(file, 'utf8');

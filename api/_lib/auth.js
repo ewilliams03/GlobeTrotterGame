@@ -152,7 +152,7 @@ export async function readJson(request, max = 20_000) {
 
 /* ---------- passkeys ---------- */
 // Passkeys are only offered on the site's own addresses (and local development / Vercel previews).
-const PASSKEY_HOST = /^(?:(?:www\.)?dailyworldquiz\.com|[a-z0-9-]+\.vercel\.app|localhost)$/;
+const PASSKEY_HOST = /^(?:(?:www\.)?playtrotle\.com|(?:www\.)?dailyworldquiz\.com|[a-z0-9-]+\.vercel\.app|localhost)$/;
 export function passkeyHostOk(request) {
   const hostname = (request.headers.get('host') || '').toLowerCase().split(':')[0];
   return PASSKEY_HOST.test(hostname);
@@ -162,5 +162,5 @@ export function rp(request) {
   const hostname = host.split(':')[0];
   if (!PASSKEY_HOST.test(hostname)) throw new Error('unexpected host');
   const local = hostname === 'localhost';
-  return { rpID: hostname.replace(/^www\./, ''), origin: `${local ? 'http' : 'https'}://${host}`, rpName: 'Globetrotter Games' };
+  return { rpID: hostname.replace(/^www\./, ''), origin: `${local ? 'http' : 'https'}://${host}`, rpName: 'Trotle' };
 }

@@ -2,6 +2,7 @@
 // No cookies, nothing stored in this browser, no ID of any kind. Each event says only what
 // happened (a page was viewed, a game was finished with this score), never who did it.
 // Browsers that send Do Not Track or Global Privacy Control are skipped entirely.
+import { MOVING } from './move';
 
 type Event =
   | { t: 'view'; path: string; ref: string; dev: 'phone' | 'tablet' | 'computer' }
@@ -12,7 +13,7 @@ const optedOut = () => {
   const n = navigator as Navigator & { globalPrivacyControl?: boolean };
   return n.globalPrivacyControl === true || n.doNotTrack === '1';
 };
-const skip = () => optedOut() || location.pathname.startsWith('/admin') || !/^https?:$/.test(location.protocol);
+const skip = () => MOVING || optedOut() || location.pathname.startsWith('/admin') || !/^https?:$/.test(location.protocol);
 
 export function track(ev: Event, leaving = false) {
   if (skip()) return;

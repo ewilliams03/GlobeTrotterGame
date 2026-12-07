@@ -28,20 +28,20 @@ async function sendCode(email, code) {
   const key = process.env.RESEND_API_KEY || process.env.resendapykey;
   if (!key) throw new Error('email not configured');
   const text = [
-    `Your Globetrotter Games code is ${code}`,
+    `Your Trotle code is ${code}`,
     '',
     'Type it on the site to sign in. It works once and expires in 10 minutes.',
     "If you didn't ask for this, you can ignore this email; nothing happens without the code.",
     '',
-    'dailyworldquiz.com',
+    'playtrotle.com',
   ].join('\n');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.AUTH_FROM || 'Globetrotter Games <codes@dailyworldquiz.com>',
+      from: process.env.AUTH_FROM || 'Trotle <codes@dailyworldquiz.com>',
       to: [email],
-      subject: `${code} is your Globetrotter Games code`,
+      subject: `${code} is your Trotle code`,
       text,
     }),
   });
@@ -202,7 +202,7 @@ const actions = {
       }
     }).filter(Boolean);
     const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, scores: obj(flat), passkeys };
-    return json(200, data, { 'content-disposition': 'attachment; filename="globetrotter-games-data.json"' });
+    return json(200, data, { 'content-disposition': 'attachment; filename="trotle-data.json"' });
   },
 
   /** Delete the account and everything tied to it. */
@@ -231,8 +231,8 @@ const actions = {
     const options = await generateRegistrationOptions({
       rpName,
       rpID,
-      userName: email || 'Globetrotter player',
-      userDisplayName: email || 'Globetrotter player',
+      userName: email || 'Trotle player',
+      userDisplayName: email || 'Trotle player',
       userID: new TextEncoder().encode(user.uid),
       attestationType: 'none',
       excludeCredentials: (ids || []).map((id) => ({ id })),

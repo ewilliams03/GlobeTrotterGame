@@ -202,7 +202,7 @@ if (process.argv.includes('--check-urls')) {
   ])];
   for (const url of urls) {
     try {
-      const res = await fetch(url, { method: 'HEAD', redirect: 'follow', headers: { 'User-Agent': 'globetrotter-games-source-check' } });
+      const res = await fetch(url, { method: 'HEAD', redirect: 'follow', headers: { 'User-Agent': 'trotle-source-check' } });
       console.log(`${res.ok ? 'ok ' : 'BAD'} ${res.status} ${url}`);
       if (!res.ok) errors.push(`source link failed (${res.status}): ${url}`);
     } catch (e) {

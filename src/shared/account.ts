@@ -105,7 +105,7 @@ export async function downloadData() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'globetrotter-games-data.json';
+  a.download = 'trotle-data.json';
   document.body.append(a);
   a.click();
   a.remove();

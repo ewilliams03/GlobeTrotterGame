@@ -14,7 +14,7 @@ const shipped = [
   ['@fontsource-variable/jetbrains-mono', 'Typeface: JetBrains Mono'],
 ];
 
-let out = 'Globetrotter Games: third-party licences\n=========================================\n\n';
+let out = 'Trotle: third-party licences\n=========================================\n\n';
 out += 'This site includes the following open-source software and assets.\n';
 out += 'Fun facts are written in our own words; sources (mostly Wikipedia, CC BY-SA) are linked beside each fact.\n\n';
 for (const [pkg, what] of shipped) {

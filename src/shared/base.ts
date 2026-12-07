@@ -1,4 +1,6 @@
 // Shared page setup: self-hosted fonts (no third-party font requests), base styles, header state.
+// move must stay first: it hands saved progress from the old address before anything reads it.
+import './move';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
