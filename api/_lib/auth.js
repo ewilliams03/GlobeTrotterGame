@@ -19,13 +19,14 @@ export const CHAL_COOKIE = '__Host-gg_c';
 
 /* ---------- keys ---------- */
 let keys = null;
+// The secret is saved in Vercel as `EmailKey` (Sensitive vars can't be renamed); AUTH_SECRET also works.
+const authSecret = () => process.env.AUTH_SECRET || process.env.EmailKey || '';
 export function authReady() {
-  const s = process.env.AUTH_SECRET || '';
-  return s.length >= 32;
+  return authSecret().length >= 32;
 }
 function k() {
   if (keys) return keys;
-  const secret = process.env.AUTH_SECRET || '';
+  const secret = authSecret();
   if (secret.length < 32) throw new Error('AUTH_SECRET missing or too short');
   const derive = (label) => Buffer.from(hkdfSync('sha256', Buffer.from(secret), Buffer.from('globetrotter-games'), Buffer.from(label), 32));
   keys = { lookup: derive('email-lookup'), enc: derive('email-encrypt'), code: derive('login-code'), ip: derive('ip-limit') };

@@ -55,7 +55,7 @@ Edit `src/games/flag-forge/flags.json`. Only use flags the builder can reproduce
 - [x] In Vercel, add a Production environment variable `SITE_URL=https://www.dailyworldquiz.com`. The build then adds the sitemap, canonical links and social preview tags.
 - [ ] Redirect the `*.vercel.app` address to your domain (Vercel → Domains) so Google sees one copy of the site.
 - [ ] Keep Vercel Web Analytics and Speed Insights **off** (they'd be third-party tracking the privacy page doesn't cover).
-- [ ] Accounts need `AUTH_SECRET` (32+ random characters, Sensitive) plus the Resend key and a verified sending domain for `dailyworldquiz.com`.
+- [ ] Accounts need `AUTH_SECRET` (32+ random characters, Sensitive; saved in Vercel as `EmailKey`, which the code also accepts) plus the Resend key and a verified sending domain for `dailyworldquiz.com`.
 - [ ] Verify the domain in Google Search Console and submit `/sitemap.xml`.
 - [ ] Grow the Mystery Passport, Outline Drop and Flag Forge banks (6 days each) so they don't repeat after a week.
 
