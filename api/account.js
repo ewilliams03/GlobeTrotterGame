@@ -11,13 +11,16 @@ import { pipeline, redisReady, dayKey, TTL } from './_lib/redis.js';
 import {
   authReady, normaliseEmail, emailId, encryptEmail, decryptEmail, newCode, codeHash, sameHex, newId, newToken,
   tokenHash, readCookie, sessionCookie, clearCookie, createSession, currentUser, endSession, ipKey, allow,
-  sameOrigin, json, readJson, rp, COOKIE, CHAL_COOKIE,
+  sameOrigin, json, readJson, rp, passkeyHostOk, hits, COOKIE, CHAL_COOKIE,
 } from './_lib/auth.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CODE_TTL = 600;
 const MAX_TRIES = 5;
+// Across all codes for one address in a day: caps guessing even by someone who keeps requesting codes.
+const MAX_FAILS_PER_DAY = 15;
+const FIRST_DAY = '2026-11-01'; // launch: no score can be older
 const GENERIC = { ok: true, message: 'If that email is right, a code is on its way.' };
 
 /* ---------- email delivery (Resend) ---------- */
@@ -64,7 +67,7 @@ function cleanScores(list) {
   const today = dayKey();
   return list
     .slice(0, 400)
-    .filter((s) => s && GAMES.has(s.game) && DAY.test(String(s.day)) && String(s.day) <= dayKeyPlusOne(today))
+    .filter((s) => s && GAMES.has(s.game) && DAY.test(String(s.day)) && String(s.day) >= FIRST_DAY && String(s.day) <= dayKeyPlusOne(today))
     .map((s) => ({ day: String(s.day), game: s.game, pct: Math.round(Math.max(0, Math.min(100, Number(s.pct)))) }))
     .filter((s) => Number.isFinite(s.pct));
 }
@@ -83,7 +86,7 @@ const actions = {
     if (!email) return json(400, { error: 'That email address looks off.' });
     const eid = emailId(email);
     const okIp = await allow('start-ip', ipKey(request), 20, 3600);
-    const okMail = await allow('start-mail', eid, 5, 3600);
+    const okMail = (await allow('start-mail', eid, 5, 3600)) && (await allow('start-mail-day', eid, 12, 86_400));
     if (!okIp || !okMail) return json(429, { error: 'Too many codes requested. Please wait a while and try again.' });
     const code = newCode();
     await pipeline([['DEL', `acct:code:${eid}`], ['HSET', `acct:code:${eid}`, 'h', codeHash(eid, code), 'tries', 0], ['EXPIRE', `acct:code:${eid}`, CODE_TTL]]);
@@ -102,6 +105,7 @@ const actions = {
     if (!email || code.length !== 6) return json(400, { error: 'Enter the 6-digit code from the email.' });
     if (!(await allow('verify-ip', ipKey(request), 60, 3600))) return json(429, { error: 'Too many tries. Please wait a while.' });
     const eid = emailId(email);
+    if ((await hits('verify-fail', eid)) >= MAX_FAILS_PER_DAY) return json(429, { error: 'Too many wrong codes today. Please try again tomorrow.' });
     const key = `acct:code:${eid}`;
     const [h, tries] = await pipeline([['HGET', key, 'h'], ['HINCRBY', key, 'tries', 1]]);
     if (!h) {
@@ -112,7 +116,10 @@ const actions = {
       await pipeline([['DEL', key]]);
       return json(400, { error: 'Too many wrong tries. Ask for a new code.' });
     }
-    if (!sameHex(h, codeHash(eid, code))) return json(400, { error: "That code doesn't match. Check the email and try again." });
+    if (!sameHex(h, codeHash(eid, code))) {
+      await allow('verify-fail', eid, MAX_FAILS_PER_DAY, 86_400);
+      return json(400, { error: "That code doesn't match. Check the email and try again." });
+    }
     await pipeline([['DEL', key]]);
 
     let [uid] = await pipeline([['GET', `acct:email:${eid}`]]);
@@ -333,6 +340,7 @@ async function handle(request, method) {
   const fn = Object.hasOwn(actions, a) ? actions[a] : null;
   if (!fn) return json(404, { error: 'Unknown action.' });
   if (a !== 'daily' && !authReady()) return json(503, { error: 'Accounts are not available right now.' });
+  if (a.startsWith('passkey') && !passkeyHostOk(request)) return json(403, { error: 'Please use the site directly.' });
   try {
     if (method === 'GET') {
       if (!READS.has(a)) return json(405, { error: 'Use POST.' }, { allow: 'POST' });

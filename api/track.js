@@ -64,6 +64,11 @@ export async function POST(request) {
     touch(k('secs'));
   } else if (ev.t === 'finish') {
     if (!GAMES.has(ev.game)) return ok();
+    // At most 30 finished games a day from one network count, so a script can't skew
+    // "better than X% of today's players". The IP is only used as a salted, daily-changing hash.
+    const ipTag = createHash('sha256').update(`${redisSecret()}|${day}|fin|${ip}`).digest('base64url').slice(0, 16);
+    const [n] = await pipeline([['INCR', k(`fip:${ipTag}`)], ['EXPIRE', k(`fip:${ipTag}`), 172_800]]).catch(() => [0]);
+    if (Number(n) > 30) return ok();
     const pct = Math.round(Number(ev.pct));
     const puzzle = Math.round(Number(ev.puzzle));
     const secs = Math.round(Number(ev.secs));

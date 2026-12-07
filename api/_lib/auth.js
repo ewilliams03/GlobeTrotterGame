@@ -114,8 +114,16 @@ export const ipKey = (request) => {
 /** True when this bucket has room. Counts the attempt either way. */
 export async function allow(bucket, id, max, windowSecs) {
   const key = `rl:${bucket}:${id}`;
-  const [n] = await pipeline([['INCR', key], ['EXPIRE', key, windowSecs, 'NX']]);
+  const [n, ttl] = await pipeline([['INCR', key], ['TTL', key]]);
+  // Start the window on the first hit, and repair a key that somehow lost its expiry,
+  // so a limit can never turn into a permanent lockout.
+  if (Number(ttl) < 0) await pipeline([['EXPIRE', key, windowSecs]]);
   return Number(n) <= max;
+}
+/** How many hits a bucket has had in its current window (without counting one). */
+export async function hits(bucket, id) {
+  const [n] = await pipeline([['GET', `rl:${bucket}:${id}`]]);
+  return Number(n) || 0;
 }
 
 /* ---------- request guards ---------- */
@@ -142,9 +150,16 @@ export async function readJson(request, max = 20_000) {
 }
 
 /* ---------- passkeys ---------- */
+// Passkeys are only offered on the site's own addresses (and local development / Vercel previews).
+const PASSKEY_HOST = /^(?:(?:www\.)?dailyworldquiz\.com|[a-z0-9-]+\.vercel\.app|localhost)$/;
+export function passkeyHostOk(request) {
+  const hostname = (request.headers.get('host') || '').toLowerCase().split(':')[0];
+  return PASSKEY_HOST.test(hostname);
+}
 export function rp(request) {
   const host = (request.headers.get('host') || '').toLowerCase();
   const hostname = host.split(':')[0];
+  if (!PASSKEY_HOST.test(hostname)) throw new Error('unexpected host');
   const local = hostname === 'localhost';
   return { rpID: hostname.replace(/^www\./, ''), origin: `${local ? 'http' : 'https'}://${host}`, rpName: 'Globetrotter Games' };
 }
