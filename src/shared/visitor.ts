@@ -70,27 +70,48 @@ let arrived: { src: string; c: string } | null = null;
  * bar. Kept for the browser session, so a quick tap into a game before the first reply arrives
  * doesn't turn a Reddit visitor into a "direct" one.
  */
-export function arrival(): { src: string; c: string } {
-  if (arrived) return arrived;
-  try {
-    const kept = JSON.parse(sessionStorage.getItem('gg:arrival') || 'null');
-    if (kept && typeof kept.src === 'string') return (arrived = { src: clean(kept.src, 40) || 'direct', c: clean(kept.c, 60) });
-  } catch {
-    /* none kept */
-  }
-  let src = '';
-  let c = '';
+// The tag in this page's address, read once and then removed from the address bar for everyone.
+let fromUrl: { src: string; c: string } | null = null;
+export function stripTags(): { src: string; c: string } {
+  if (fromUrl) return fromUrl;
+  fromUrl = { src: '', c: '' };
   try {
     const u = new URL(location.href);
-    src = clean(u.searchParams.get('src') || u.searchParams.get('utm_source'), 40);
-    c = clean(u.searchParams.get('c') || u.searchParams.get('utm_campaign'), 60);
+    fromUrl = { src: clean(u.searchParams.get('src') || u.searchParams.get('utm_source'), 40), c: clean(u.searchParams.get('c') || u.searchParams.get('utm_campaign'), 60) };
     if (TAG_PARAMS.some((p) => u.searchParams.has(p))) {
       TAG_PARAMS.forEach((p) => u.searchParams.delete(p));
       history.replaceState(history.state, '', u.pathname + (u.search === '?' ? '' : u.search) + u.hash);
     }
   } catch {
-    /* odd URL: fall back to the referrer */
+    /* odd URL */
   }
+  return fromUrl;
+}
+
+const ARRIVAL = 'gg:arrival';
+const forgetArrival = () => {
+  try {
+    sessionStorage.removeItem(ARRIVAL);
+  } catch {
+    /* nothing kept */
+  }
+};
+
+/**
+ * This visit's tag (from the link or the referring site), only for devices that may be measured.
+ * Kept in this tab's session storage until the server's first reply, so a quick tap into a game
+ * before that reply arrives doesn't turn a Reddit visitor into a "direct" one.
+ */
+export function arrival(): { src: string; c: string } {
+  if (arrived) return arrived;
+  const here = stripTags();
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(ARRIVAL) || 'null');
+    if (kept && typeof kept.src === 'string') return (arrived = { src: clean(kept.src, 40) || 'direct', c: clean(kept.c, 60) });
+  } catch {
+    /* none kept */
+  }
+  let src = here.src;
   if (!src) {
     try {
       const r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
@@ -99,9 +120,9 @@ export function arrival(): { src: string; c: string } {
       /* no referrer */
     }
   }
-  arrived = { src: src || 'direct', c };
+  arrived = { src: src || 'direct', c: here.c };
   try {
-    sessionStorage.setItem('gg:arrival', JSON.stringify(arrived));
+    sessionStorage.setItem(ARRIVAL, JSON.stringify(arrived));
   } catch {
     /* storage blocked */
   }
@@ -115,13 +136,14 @@ export const isFirstVisit = () => needsOrigin() && !hasProgress();
 
 /** Called with the server's answer to a page view: remember the origin if allowed. */
 export function remember(eu: boolean) {
-  if (eu || !needsOrigin()) return;
+  if (eu || !needsOrigin()) return forgetArrival();
   const a = arrival();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const vid = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 22);
   // Players from before this was recorded get the source "existing", and no return flags.
   const old = hasProgress();
   save(KEY, { src: old ? 'existing' : a.src, c: old ? '' : a.c, day: dayKey(), vid, ...(old ? { old: true } : {}) } satisfies Origin);
+  forgetArrival();
 }
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);

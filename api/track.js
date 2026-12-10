@@ -8,7 +8,7 @@
 //   Vercel's x-vercel-ip-country header) only the anonymous totals are kept.
 import { createHash } from 'node:crypto';
 import { pipeline, redisReady, redisSecret, dayKey, TTL } from './_lib/redis.js';
-import { consentRegion, tagOf, validVid } from './_lib/region.js';
+import { consentRegion, tagOf, validVid, netOf } from './_lib/region.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const PAGES = new Set(['/', '/about', '/account', '/privacy', '/terms', ...[...GAMES].map((g) => `/games/${g}`)]);
@@ -78,7 +78,7 @@ export async function POST(request) {
     // At most 20 new visitors a day from one network, so a script can't flood the Outreach table.
     let firstOk = false;
     if (tag && ev.first === true && Math.abs(age) <= 1) {
-      const ipTag = createHash('sha256').update(`${redisSecret()}|${day}|new|${ip}`).digest('base64url').slice(0, 16);
+      const ipTag = createHash('sha256').update(`${redisSecret()}|${day}|new|${netOf(ip)}`).digest('base64url').slice(0, 16);
       const [n] = await pipeline([['INCR', k(`nip:${ipTag}`)], ['EXPIRE', k(`nip:${ipTag}`), 172_800]]).catch(() => [99]);
       firstOk = Number(n) <= 20;
     }
@@ -96,7 +96,7 @@ export async function POST(request) {
     if (!GAMES.has(ev.game)) return ok();
     // At most 30 finished games a day from one network count, so a script can't skew
     // "better than X% of today's players". The IP is only used as a salted, daily-changing hash.
-    const ipTag = createHash('sha256').update(`${redisSecret()}|${day}|fin|${ip}`).digest('base64url').slice(0, 16);
+    const ipTag = createHash('sha256').update(`${redisSecret()}|${day}|fin|${netOf(ip)}`).digest('base64url').slice(0, 16);
     const [n] = await pipeline([['INCR', k(`fip:${ipTag}`)], ['EXPIRE', k(`fip:${ipTag}`), 172_800]]).catch(() => [0]);
     if (Number(n) > 30) return ok();
     const pct = Math.round(Number(ev.pct));

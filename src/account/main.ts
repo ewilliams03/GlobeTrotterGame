@@ -7,6 +7,41 @@ import { reminderControl } from '../shared/reminders';
 
 const root = document.getElementById('account')!;
 
+/* ---------- Invite links: /account?add=<code> ---------- */
+// Kept for this browser tab, so it survives signing in (which can take a trip to the inbox).
+const ADD_KEY = 'gg:add';
+{
+  const u = new URL(location.href);
+  const add = u.searchParams.get('add');
+  if (add && /^[A-Za-z0-9_-]{10}$/.test(add)) {
+    try {
+      sessionStorage.setItem(ADD_KEY, add);
+    } catch {
+      /* storage blocked: the link still works this once */
+      (window as unknown as { __add?: string }).__add = add;
+    }
+  }
+  if (u.searchParams.has('add')) {
+    u.searchParams.delete('add');
+    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+  }
+}
+function pendingAdd(): string | null {
+  try {
+    return sessionStorage.getItem(ADD_KEY) ?? (window as unknown as { __add?: string }).__add ?? null;
+  } catch {
+    return (window as unknown as { __add?: string }).__add ?? null;
+  }
+}
+function clearPendingAdd() {
+  try {
+    sessionStorage.removeItem(ADD_KEY);
+  } catch {
+    /* nothing kept */
+  }
+  delete (window as unknown as { __add?: string }).__add;
+}
+
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -64,6 +99,18 @@ async function signedOut() {
   const lede = el('p', 'account-lede', "Keep your daily scores on every device and see how you're improving. New here? The same two steps create your account.");
   const form = signInForm({ autofill: true, onDone: () => void render(true) });
   root.replaceChildren(el('p', 'eyebrow', 'Your account'), h1, lede, form);
+  // Opened from an invite link: say whose, and add them right after signing in.
+  const code = pendingAdd();
+  if (code) {
+    const { invitePreview } = await import('../shared/account');
+    invitePreview(code).then(
+      (p) => {
+        h1.textContent = `Add ${p.name} on Trotle`;
+        lede.textContent = `Sign in or create a free account, and you and ${p.name} can see each other's daily scores and streaks. The same two steps create your account.`;
+      },
+      () => clearPendingAdd(),
+    );
+  }
   document.title = 'Sign in · Trotle';
 }
 
@@ -196,7 +243,29 @@ async function signedIn(who: Me) {
   dataActions.append(dl, out, del);
   data.append(dataH, dataText, dataActions, dataMsg);
 
-  root.replaceChildren(h1, as, record, face, remind, data);
+  /* ---------- Friends ---------- */
+  const fr = el('section', 'account-section');
+  fr.setAttribute('aria-labelledby', 'acct-friends');
+  fr.id = 'friends';
+  const frH = el('h2', '', 'Friends');
+  frH.id = 'acct-friends';
+  const frBody = el('div', 'fr-body');
+  fr.append(frH, frBody);
+  const { renderFriends, inviteCard } = await import('../shared/friends');
+  await renderFriends(frBody, { manage: true });
+
+  // Opened from someone's invite link: ask first.
+  const code = pendingAdd();
+  const invite = code
+    ? await inviteCard(code, () => {
+        clearPendingAdd();
+        invite?.remove();
+        void renderFriends(frBody, { manage: true });
+      })
+    : null;
+  if (code && invite && !invite.querySelector('button')) clearPendingAdd();
+
+  root.replaceChildren(h1, as, ...(invite ? [invite] : []), fr, record, face, remind, data);
 }
 
 function recordTable(scores: Score[]): HTMLElement {

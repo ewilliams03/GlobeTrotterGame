@@ -24,7 +24,7 @@ function renderStreak(s: Streak = streakNow()) {
     } else line.replaceChildren(s.best >= 2 ? `Best streak: ${s.best} days. Play any game to start a new one.` : '');
   }
   const slot = document.getElementById('report-remind');
-  if (slot && !slot.childElementCount && s.current >= 1 && reminderState() !== 'on') {
+  if (slot && !slot.childElementCount && s.current >= 1 && !['on', 'blocked'].includes(reminderState())) {
     const c = reminderControl('Get a reminder in the evening if you haven\'t played yet.');
     if (c) slot.append(c);
   }
@@ -156,11 +156,26 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   line.textContent = parts.join(' · ');
 }
 renderReport();
+
+/** Signed-in players see their friends' day under the report card (loaded only for them). */
+function renderFriendsSection() {
+  const section = document.getElementById('friends');
+  const body = document.getElementById('friends-body');
+  if (!section || !body || !signedInHint()) return;
+  void import('../shared/friends').then(async ({ renderFriends }) => {
+    await renderFriends(body);
+    section.hidden = !body.childElementCount;
+  });
+}
+renderFriendsSection();
 // Left open past midnight: start the new day with a fresh report card.
 watchDayChange(dayKey());
 // Coming back from a game with the back button restores this page from cache: refresh the grades.
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted) renderReport();
+  if (e.persisted) {
+    renderReport();
+    renderFriendsSection();
+  }
 });
 
 /* ---------- Draggable globe ---------- */

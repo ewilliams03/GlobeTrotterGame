@@ -80,6 +80,27 @@ test.describe('outreach tracking', () => {
       expect(v.first).toBeUndefined();
     }
     expect(await origin(page)).toBeNull();
+    // Not even this tab's session storage keeps the link's tag, but the address bar is tidied.
+    expect(await page.evaluate(() => sessionStorage.getItem('gg:arrival'))).toBeNull();
+    expect(new URL(page.url()).search).toBe('');
+    expect(problems).toEqual([]);
+  });
+
+  test('reminder offers stay hidden while the server has no push key', async ({ page, problems }) => {
+    await page.route('**/api/push?a=key', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Reminders are not available yet."}' }));
+    await page.goto('/');
+    await page.evaluate(() => {
+      const d = (n: number) => {
+        const t = new Date();
+        t.setDate(t.getDate() - n);
+        return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      };
+      [1, 2].forEach((n) => localStorage.setItem(`gg:summary:${d(n)}`, JSON.stringify({ 'flag-dash': { pct: 60 } })));
+    });
+    await page.reload();
+    await expect(page.locator('#report-streak')).toContainText('2-day streak');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#report-remind .remind')).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 
@@ -152,6 +173,8 @@ async function normalNotifications(page: Page) {
     Object.defineProperty(Notification, 'permission', { get: () => perm });
     Notification.requestPermission = async () => (perm = 'granted');
   });
+  // ...on a site whose server has reminders set up.
+  await page.route('**/api/push?a=key', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: `B${'A'.repeat(86)}` }) }));
 }
 /** Pretend this device finished a game on each of the given days (0 = today, -1 = yesterday...). */
 async function playedOn(page: Page, offsets: number[]) {

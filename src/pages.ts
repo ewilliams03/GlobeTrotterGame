@@ -4,7 +4,9 @@ import { optedOut, setOptOut } from './shared/visitor';
 
 const btn = document.getElementById('clear-data');
 const msg = document.getElementById('clear-msg');
-btn?.addEventListener('click', () => {
+btn?.addEventListener('click', async () => {
+  // Turn reminders off first (it needs the saved device ID), so no push address is left behind.
+  await import('./shared/reminders').then((m) => m.turnOff()).catch(() => {});
   clearAll();
   if (msg) msg.textContent = 'Done. Your game data on this device has been deleted.';
 });

@@ -14,6 +14,8 @@ import { pushReady, cleanSubscription, sendTo, forget } from './_lib/push.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[a-f0-9]{32}$/;
+// A device that hasn't played or re-subscribed for 60 days is forgotten.
+const DEVICE_TTL = 60 * 86_400;
 const validTz = (tz) => {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: String(tz) });
@@ -49,6 +51,7 @@ const actions = {
     if (DAY.test(String(body.last))) fields.push('last', body.last);
     const cmds = [['HSET', `push:dev:${id}`, ...fields], ['SADD', 'push:devs', id], ['INCR', `d:${dayKey()}:pushon`], ['EXPIRE', `d:${dayKey()}:pushon`, TTL]];
     if (user) cmds.push(['HSET', `push:dev:${id}`, 'uid', user.uid], ['SADD', `acct:push:${user.uid}`, id]);
+    cmds.push(['EXPIRE', `push:dev:${id}`, DEVICE_TTL]);
     await pipeline(cmds);
     return json(200, { ok: true, id });
   },
@@ -57,7 +60,7 @@ const actions = {
     if (!ID.test(String(body.id)) || !DAY.test(String(body.last))) return json(400, { error: 'Bad request.' });
     const [exists] = await pipeline([['EXISTS', `push:dev:${body.id}`]]);
     if (!exists) return json(404, { error: 'Reminders are off on this device.' });
-    await pipeline([['HSET', `push:dev:${body.id}`, 'last', body.last, 'streak', streakOf(body.streak)]]);
+    await pipeline([['HSET', `push:dev:${body.id}`, 'last', body.last, 'streak', streakOf(body.streak)], ['EXPIRE', `push:dev:${body.id}`, DEVICE_TTL]]);
     return json(200, { ok: true });
   },
 
@@ -74,32 +77,52 @@ const actions = {
    */
   async remind(request) {
     const want = process.env.CRON_SECRET || '';
-    const got = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
-    if (want.length < 16 || got.length !== want.length || !timingSafeEqual(Buffer.from(got), Buffer.from(want))) return json(401, { error: 'Unauthorized.' });
+    const m = /^Bearer (.+)$/.exec(request.headers.get('authorization') || '');
+    const got = Buffer.from(m ? m[1] : '');
+    const exp = Buffer.from(want);
+    if (exp.length < 16 || got.length !== exp.length || !timingSafeEqual(got, exp)) return json(401, { error: 'Unauthorized.' });
     if (!pushReady()) return json(503, { error: 'Push keys missing.' });
     const [ids = []] = await pipeline([['SMEMBERS', 'push:devs']]);
-    const all = ids?.length ? await pipeline(ids.map((id) => ['HMGET', `push:dev:${id}`, 'tz', 'last', 'streak', 'reminded', 'off'])) : [];
-    let sent = 0;
-    let checked = 0;
-    for (const [i, id] of (ids || []).entries()) {
-      checked++;
-      const [tz, last, streak, reminded, off] = all[i] || [];
-      if (!tz || off === 'streak') continue;
+    const list = Array.isArray(ids) ? ids : [];
+    const all = list.length ? await pipeline(list.map((id) => ['HMGET', `push:dev:${id}`, 'tz', 'last', 'streak', 'reminded', 'off', 'uid'])) : [];
+    // Signed-in players may have played on another device: their account knows (see api/_lib/friends.js).
+    const uids = [...new Set(all.map((r) => r?.[5]).filter(Boolean))];
+    const acct = uids.length ? await pipeline(uids.map((u) => ['HGET', `acct:user:${u}`, 'sday'])) : [];
+    const accountDay = new Map(uids.map((u, i) => [u, acct[i]]));
+    const gone = [];
+    const due = [];
+    list.forEach((id, i) => {
+      const [tz, last, streak, reminded, off, uid] = all[i] || [];
+      if (!tz) return void gone.push(id); // expired device record
+      if (off === 'streak') return;
       const today = localDay(tz);
       const hour = localHour(tz);
-      if (hour < 16 || hour >= 22 || reminded === today || last === today) continue;
-      // Alive streak: last played yesterday.
-      const n = last === dayBefore(today) ? Number(streak) || 1 : 0;
-      if (n < 1) continue;
-      const body = n >= 2 ? `Your ${n}-day streak ends at midnight. Today's puzzles take a few minutes.` : "Play one game today to start a streak. Today's puzzles are ready.";
-      const ok = await sendTo(id, { title: n >= 2 ? `🔥 Keep your ${n}-day streak` : 'Trotle', body, url: '/?src=push&c=streak', tag: 'streak' });
-      if (ok) {
-        sent++;
-        await pipeline([['HSET', `push:dev:${id}`, 'reminded', today]]);
-      }
+      const played = last === today || (uid && accountDay.get(uid) === today);
+      if (hour < 16 || hour >= 22 || reminded === today || played) return;
+      // Alive streak: last played yesterday (on this device or, signed in, anywhere).
+      const yesterday = dayBefore(today);
+      const n = last === yesterday ? Number(streak) || 1 : uid && accountDay.get(uid) === yesterday ? 1 : 0;
+      if (n >= 1) due.push({ id, today, n });
+    });
+    if (gone.length) await pipeline([['SREM', 'push:devs', ...gone]]);
+    let sent = 0;
+    // A few at a time, so a long list finishes well inside the function's time limit.
+    for (let i = 0; i < due.length; i += 20) {
+      const results = await Promise.all(
+        due.slice(i, i + 20).map(async ({ id, today, n }) => {
+          // Claim the send first: a cron run delivered twice must not remind anyone twice.
+          const [claim] = await pipeline([['SET', `push:sent:${id}:${today}`, '1', 'NX', 'EX', 172_800]]);
+          if (claim !== 'OK') return false;
+          const body = n >= 2 ? `Your ${n}-day streak ends at midnight. Today's puzzles take a few minutes.` : "Play today to make it a 2-day streak. Today's puzzles are ready.";
+          const ok = await sendTo(id, { title: n >= 2 ? `🔥 Keep your ${n}-day streak` : '🔥 Keep your streak going', body, url: '/?src=push&c=streak', tag: 'streak' });
+          if (ok) await pipeline([['HSET', `push:dev:${id}`, 'reminded', today]]);
+          return ok;
+        }),
+      );
+      sent += results.filter(Boolean).length;
     }
     await pipeline([['INCRBY', `d:${dayKey()}:pushsent`, sent], ['EXPIRE', `d:${dayKey()}:pushsent`, TTL]]);
-    return json(200, { ok: true, checked, sent });
+    return json(200, { ok: true, checked: list.length, due: due.length, sent });
   },
 };
 

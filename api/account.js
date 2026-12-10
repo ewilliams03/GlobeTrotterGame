@@ -14,6 +14,7 @@ import {
   sameOrigin, json, readJson, rp, passkeyHostOk, hits, COOKIE, CHAL_COOKIE,
 } from './_lib/auth.js';
 import { consentRegion, tagOf, validVid } from './_lib/region.js';
+import { friendActions, bumpStreak, exportFriends, deleteFriendsCommands } from './_lib/friends.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -175,6 +176,7 @@ const actions = {
     if (!scores.length) return json(400, { error: 'Nothing to save.' });
     const fields = scores.flatMap((s) => [`${s.day}|${s.game}`, s.pct]);
     await pipeline([['HSET', `acct:scores:${user.uid}`, ...fields], ['PFADD', `d:${dayKey()}:hll:acct`, user.uid], ['EXPIRE', `d:${dayKey()}:hll:acct`, TTL]]);
+    await bumpStreak(user.uid, scores.map((s) => s.day));
     return json(200, { ok: true, saved: scores.length });
   },
 
@@ -207,7 +209,7 @@ const actions = {
       }
     }).filter(Boolean);
     const [src, campaign] = String(u.src || '').split('|');
-    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, firstCameFrom: u.src ? { source: src, campaign: campaign || null } : null, visitorId: u.vid ?? null, scores: obj(flat), passkeys };
+    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, firstCameFrom: u.src ? { source: src, campaign: campaign || null } : null, visitorId: u.vid ?? null, ...(await exportFriends(user.uid)), scores: obj(flat), passkeys };
     return json(200, data, { 'content-disposition': 'attachment; filename="trotle-data.json"' });
   },
 
@@ -217,7 +219,9 @@ const actions = {
     if (!user) return json(401, { error: 'Not signed in.' });
     if (body.confirm !== 'DELETE') return json(400, { error: 'Confirmation missing.' });
     const [eid, sess, pks, devs] = await pipeline([['HGET', `acct:user:${user.uid}`, 'eid'], ['SMEMBERS', `acct:usess:${user.uid}`], ['HKEYS', `acct:pk:${user.uid}`], ['SMEMBERS', `acct:push:${user.uid}`]]);
+    const friendCmds = await deleteFriendsCommands(user.uid);
     await pipeline([
+      ...friendCmds,
       ...(eid ? [['DEL', `acct:email:${eid}`]] : []),
       ...(Array.isArray(sess) ? sess.map((h) => ['DEL', `acct:sess:${h}`]) : []),
       ...(Array.isArray(pks) ? pks.map((id) => ['DEL', `acct:pkidx:${id}`]) : []),
@@ -325,6 +329,11 @@ const actions = {
   },
 
   /** Today's anonymous score spread per game (public): powers "better than X% of today's players". */
+  /* ----- friends (api/_lib/friends.js) ----- */
+  ...Object.fromEntries(
+    Object.entries(friendActions).map(([name, fn]) => [name, async (request, body) => fn(await currentUser(request), body, ipKey(request), request)]),
+  ),
+
   async daily() {
     const day = dayKey();
     const games = [...GAMES];
@@ -345,7 +354,7 @@ const actions = {
   },
 };
 
-const READS = new Set(['me', 'history', 'daily']);
+const READS = new Set(['me', 'history', 'daily', 'friends']);
 
 async function handle(request, method) {
   if (!redisReady()) return json(503, { error: 'Accounts are not available right now.' });

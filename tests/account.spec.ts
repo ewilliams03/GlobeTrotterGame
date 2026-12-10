@@ -131,7 +131,7 @@ test.describe('account page', () => {
     // This device's earlier score went up with it.
     expect(calls(fake, 'save').at(-1)?.body).toEqual({ scores: [{ day: '2026-12-01', game: 'flag-dash', pct: 72 }] });
     await expect(page.locator('.account-record')).toBeVisible();
-    await expect(page.locator('.account-section .account-text').first()).toHaveText('1 game over 1 day.');
+    await expect(page.locator('section[aria-labelledby="acct-record"] .account-text').first()).toHaveText('1 game over 1 day.');
 
     // Reload: the "server" still has the session, and the label says Account before it answers.
     await page.reload();

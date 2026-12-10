@@ -2,6 +2,7 @@
 // Played days come from the results this browser already keeps (gg:summary:<day>), plus the
 // days saved in your account when signed in, so a streak follows you across devices.
 import { dayKey } from './daily';
+import { load, save } from './storage';
 
 export interface Streak {
   /** Days in a row, ending today if you've played today, else ending yesterday (still alive). */
@@ -11,7 +12,9 @@ export interface Streak {
 }
 
 const SUMMARY = /^gg:summary:(\d{4}-\d{2}-\d{2})$/;
-let accountDays: string[] = [];
+// Days from the signed-in account, remembered on this device so every page (not just home) agrees.
+const ACCT_DAYS = 'acct-days';
+let accountDays: string[] = load<string[]>(ACCT_DAYS, []).filter((d) => typeof d === 'string');
 
 /** Days this browser has a finished game for. */
 export function localDays(): Set<string> {
@@ -31,7 +34,8 @@ export function localDays(): Set<string> {
 
 /** Add days known from the account (history), so the streak counts play on other devices. */
 export function addAccountDays(days: string[]) {
-  accountDays = days.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  accountDays = [...new Set(days.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().slice(-400);
+  save(ACCT_DAYS, accountDays);
 }
 
 const shift = (day: string, by: number) => {

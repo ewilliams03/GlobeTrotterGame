@@ -2,7 +2,7 @@
 // well, and (outside the EU/UK) where each player first came from and whether they came back.
 // See visitor.ts for the origin and visitor ID, and privacy.html for the plain-words version.
 import { MOVING } from './move';
-import { arrival, finishTags, isFirstVisit, needsOrigin, remember } from './visitor';
+import { arrival, finishTags, isFirstVisit, needsOrigin, remember, stripTags } from './visitor';
 import { dayKey } from './daily';
 
 type Event =
@@ -43,8 +43,8 @@ export function trackPage() {
   const dev = w < 600 ? 'phone' : w < 1000 && navigator.maxTouchPoints > 0 ? 'tablet' : 'computer';
   // The first view also carries this visit's source; the reply says whether we may remember it.
   // With Global Privacy Control or "don't measure this device", views carry no source at all.
-  const a = arrival();
   const ask = needsOrigin();
+  const a = ask ? arrival() : (stripTags(), { src: '', c: '' });
   const first = isFirstVisit();
   const view = { t: 'view', path: location.pathname.replace(/\/$/, '') || '/', ref: ref || 'direct', dev, ...(ask ? { src: a.src, c: a.c } : {}), ...(first ? { first: true, fd: dayKey() } : {}) };
   void send(JSON.stringify(view), false).then(async (res) => {

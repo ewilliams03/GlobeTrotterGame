@@ -10,7 +10,7 @@ self.addEventListener('push', (event) => {
   } catch {
     data = { body: event.data ? event.data.text() : '' };
   }
-  const url = typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/';
+  const url = typeof data.url === 'string' && data.url.startsWith('/') && !data.url.startsWith('//') ? data.url : '/';
   event.waitUntil(
     self.registration.showNotification(data.title || 'Trotle', {
       body: data.body || "Today's puzzles are ready.",

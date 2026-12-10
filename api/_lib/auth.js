@@ -11,6 +11,7 @@
 // All keys derive from AUTH_SECRET (Vercel env var, Sensitive), which never reaches the browser.
 import { createHmac, createHash, createCipheriv, createDecipheriv, randomBytes, randomInt, timingSafeEqual, hkdfSync } from 'node:crypto';
 import { pipeline } from './redis.js';
+import { netOf } from './region.js';
 
 export const SESSION_DAYS = 180;
 const SESSION_TTL = SESSION_DAYS * 86_400;
@@ -116,7 +117,7 @@ export async function endSession(user) {
 /* ---------- rate limits (fixed windows in Redis) ---------- */
 export const ipKey = (request) => {
   const ip = (request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for') || '').split(',')[0].trim();
-  return createHmac('sha256', k().ip).update(ip).digest('hex').slice(0, 32); // never stores the IP itself
+  return createHmac('sha256', k().ip).update(netOf(ip)).digest('hex').slice(0, 32); // never stores the IP itself
 };
 /** True when this bucket has room. Counts the attempt either way. */
 export async function allow(bucket, id, max, windowSecs) {

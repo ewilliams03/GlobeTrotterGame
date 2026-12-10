@@ -5,6 +5,7 @@ import { load, save, remove } from './storage';
 import { dayKey } from './daily';
 import { streakNow } from './streak';
 import { haptic } from './haptics';
+import { signedInHint } from './account';
 import './growth.css';
 
 interface PushState {
@@ -46,14 +47,26 @@ const lastPlayed = (): string | undefined => {
   return s.playedToday ? dayKey() : s.current ? dayKey(new Date(Date.now() - 86_400_000)) : undefined;
 };
 
+/** The server's push key, fetched once (null if reminders aren't set up on the server). */
+let keyPromise: Promise<string | null> | null = null;
+export function pushKey(): Promise<string | null> {
+  keyPromise ??= fetch('/api/push?a=key', { credentials: 'same-origin' })
+    .then(async (r) => (r.ok ? ((await r.json()) as { key?: string }).key || null : null))
+    .catch(() => {
+      keyPromise = null;
+      return null;
+    });
+  return keyPromise;
+}
+
 /** Ask for permission, subscribe and register this device. Must run from a tap. */
 export async function turnOn(): Promise<void> {
-  const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  // The permission prompt must come straight from the tap (iPhone refuses it after any wait).
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error(permission === 'denied' ? 'Notifications are blocked for this site. You can allow them in your settings.' : 'Reminders stay off.');
-  const keyRes = await fetch('/api/push?a=key', { credentials: 'same-origin' });
-  const { key } = (await keyRes.json().catch(() => ({}))) as { key?: string };
-  if (!keyRes.ok || !key) throw new Error('Reminders are not available yet. Please try again later.');
+  const key = await pushKey();
+  if (!key) throw new Error('Reminders are not available yet. Please try again later.');
+  const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
   await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }));
   const { id } = await post('subscribe', { sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, last: lastPlayed(), streak: streakNow().current });
@@ -131,6 +144,8 @@ export function reminderControl(pitch = "Get a reminder before your streak ends.
     }
   };
   draw(state);
+  // Hide the offer if the server isn't set up for reminders yet.
+  if (state === 'off' || state === 'install-first') void pushKey().then((k) => k || box.remove());
 
   btn.addEventListener('click', async () => {
     haptic.tap();
@@ -146,6 +161,7 @@ export function reminderControl(pitch = "Get a reminder before your streak ends.
       text.textContent = 'On iPhone and iPad, reminders work from the Trotle app on your Home Screen:';
       btn.hidden = true;
       box.append(steps);
+      if (!signedInHint()) box.append(el('p', 'remind-status', 'The Home Screen app keeps its own progress. Sign in first so your streak comes with you.'));
       return;
     }
     btn.disabled = true;

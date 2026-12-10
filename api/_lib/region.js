@@ -22,3 +22,20 @@ const ok = (v) => typeof v === 'string' && TAG.test(v);
 /** "source|campaign" from untrusted input, or null. */
 export const tagOf = (o) => (ok(o?.src) ? `${o.src}|${ok(o.c) ? o.c : ''}` : null);
 export const validVid = (v) => typeof v === 'string' && /^[A-Za-z0-9_-]{22}$/.test(v);
+
+/**
+ * The network an address belongs to, for rate limits: IPv4 as is, IPv6 cut to its /64 (one home or
+ * phone usually gets a whole /64, so counting single addresses would be easy to dodge).
+ */
+export function netOf(ip) {
+  const a = String(ip || '').trim();
+  if (!a.includes(':')) return a;
+  let parts = a.split(':');
+  if (a.includes('::')) {
+    const [h, t] = a.split('::');
+    const head = h ? h.split(':') : [];
+    const tail = t ? t.split(':') : [];
+    parts = [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail];
+  }
+  return `${parts.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}

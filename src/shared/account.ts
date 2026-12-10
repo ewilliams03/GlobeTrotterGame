@@ -97,6 +97,7 @@ export async function signOut() {
     await api('logout', {});
   } finally {
     setHint(false);
+    remove('acct-days'); // the account's streak days (see streak.ts) stay with the account
     meCache = null;
     historyCache = null;
   }
@@ -105,6 +106,7 @@ export async function signOut() {
 export async function deleteAccount() {
   await api('delete', { confirm: 'DELETE' });
   setHint(false);
+  remove('acct-days');
   meCache = null;
   historyCache = null;
 }
@@ -274,6 +276,32 @@ export async function passkeySignIn(autofill = false) {
   await afterSignIn();
   return true;
 }
+
+/* ---------- Friends ---------- */
+export interface Friend {
+  id: string;
+  name: string;
+  streak: number;
+  /** The last day that counted toward their streak (their own local date). */
+  sday: string | null;
+  /** Today's score per game (0-100). */
+  today: Partial<Record<GameId, number>>;
+  nudgeable: boolean;
+  nudged: boolean;
+}
+export interface FriendsInfo {
+  name: string | null;
+  code: string | null;
+  friends: Friend[];
+}
+export const friends = (day: string) => api<FriendsInfo>(`friends&day=${encodeURIComponent(day)}`);
+export const setUsername = (name: string) => api<{ ok: boolean; name: string }>('profile', { name });
+export const inviteCode = (rotate = false) => api<{ code: string }>('invite', rotate ? { rotate: true } : {});
+export const invitePreview = (code: string) => api<{ name: string; self: boolean }>('invitePreview', { code });
+export const addFriend = (code: string) => api<{ ok: boolean; name: string; already?: boolean }>('addFriend', { code });
+export const removeFriend = (id: string) => api<{ ok: boolean }>('removeFriend', { id });
+export const nudge = (id: string, day: string) => api<{ ok: boolean; delivered: boolean }>('nudge', { id, day });
+export const inviteUrl = (code: string) => `${location.origin}/account?add=${encodeURIComponent(code)}`;
 
 /** A cancelled Face ID prompt isn't an error worth showing. */
 export const isCancel = (e: unknown) => e instanceof Error && (e.name === 'NotAllowedError' || e.name === 'AbortError' || /cancel|abort|not allowed/i.test(e.message));
