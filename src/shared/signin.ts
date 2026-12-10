@@ -189,7 +189,7 @@ export function signInForm(opts: SignInOptions): HTMLElement {
     faceWrap.hidden = !codeForm.hidden;
     if (opts.autofill) {
       // The browser offers saved passkeys under the email field; picking one signs straight in.
-      passkeySignIn(true)
+      passkeySignIn(true, { news: () => newsBox.checked })
         .then((done) => done && opts.onDone({ newAccount: false }))
         .catch(() => {
           /* the quiet autofill offer was dismissed or replaced: nothing to say */
@@ -201,7 +201,7 @@ export function signInForm(opts: SignInOptions): HTMLElement {
     working(faceBtn, true);
     say('');
     try {
-      await passkeySignIn(false);
+      await passkeySignIn(false, { news: () => newsBox.checked });
       opts.onDone({ newAccount: false });
     } catch (err) {
       if (!isCancel(err)) say(err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong.', 'error');

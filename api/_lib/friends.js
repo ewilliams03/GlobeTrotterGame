@@ -87,6 +87,24 @@ async function inviteCode(uid, rotate = false) {
   return code;
 }
 
+async function rename(user, name) {
+  const [[old]] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'uname']]);
+  if (old && old.toLowerCase() === name.toLowerCase()) {
+    await pipeline([['HSET', `acct:user:${user.uid}`, 'uname', name]]);
+    return json(200, { ok: true, name });
+  }
+  const [set] = await pipeline([['SET', `acct:uname:${name.toLowerCase()}`, user.uid, 'NX']]);
+  if (set !== 'OK') return json(409, { error: 'That name is taken. Try another.' });
+  await pipeline([['HSET', `acct:user:${user.uid}`, 'uname', name], ...(old ? [['DEL', `acct:uname:${old.toLowerCase()}`]] : [])]);
+  // Two renames at once: only the name that ended up stored stays claimed.
+  const [now] = await pipeline([['HGET', `acct:user:${user.uid}`, 'uname']]);
+  if (now !== name) {
+    await pipeline([['DEL', `acct:uname:${name.toLowerCase()}`]]);
+    return json(409, { error: 'Your name changed at the same time. Reload and try again.' });
+  }
+  return json(200, { ok: true, name });
+}
+
 /** Account actions for friends. Each gets the signed-in user (or null) and the request body. */
 export const friendActions = {
   /** Choose or change your username. */
@@ -96,23 +114,15 @@ export const friendActions = {
     const problem = nameProblem(name);
     if (problem) return json(400, { error: problem });
     if (!(await allow('uname', user.uid, 10, 86_400))) return json(429, { error: "You've changed your name a lot today. Try again tomorrow." });
-    const [[old]] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'uname']]);
-    if (old && old.toLowerCase() === name.toLowerCase()) {
-      await pipeline([['HSET', `acct:user:${user.uid}`, 'uname', name]]);
-      return json(200, { ok: true, name });
+    // One rename at a time per account, so two at once can't both claim a name.
+    const [lock] = await pipeline([['SET', `acct:unamelock:${user.uid}`, '1', 'NX', 'EX', 10]]);
+    if (lock !== 'OK') return json(409, { error: 'Your name is already being changed. Try again in a moment.' });
+    try {
+      return await rename(user, name);
+    } finally {
+      await pipeline([['DEL', `acct:unamelock:${user.uid}`]]);
     }
-    const [set] = await pipeline([['SET', `acct:uname:${name.toLowerCase()}`, user.uid, 'NX']]);
-    if (set !== 'OK') return json(409, { error: 'That name is taken. Try another.' });
-    await pipeline([['HSET', `acct:user:${user.uid}`, 'uname', name], ...(old ? [['DEL', `acct:uname:${old.toLowerCase()}`]] : [])]);
-    // Two renames at once: only the name that ended up stored stays claimed.
-    const [now] = await pipeline([['HGET', `acct:user:${user.uid}`, 'uname']]);
-    if (now !== name) {
-      await pipeline([['DEL', `acct:uname:${name.toLowerCase()}`]]);
-      return json(409, { error: 'Your name changed at the same time. Reload and try again.' });
-    }
-    return json(200, { ok: true, name });
   },
-
   /** Your invite code (made on first use). { rotate: true } makes a new one; the old link stops working. */
   async invite(user, body) {
     if (!user) return json(401, { error: 'Not signed in.' });

@@ -281,12 +281,12 @@ export async function removePasskeys() {
 }
 
 /** Sign in with a passkey. `autofill` waits quietly for the browser's suggestion in the email field. */
-export async function passkeySignIn(autofill = false) {
+export async function passkeySignIn(autofill = false, opts: { news?: () => boolean } = {}) {
   const { startAuthentication, browserSupportsWebAuthnAutofill } = await webauthn();
   if (autofill && !(await browserSupportsWebAuthnAutofill())) return false;
   const optionsJSON = await api<Parameters<typeof startAuthentication>[0]['optionsJSON']>('passkeyLoginOptions', {});
   const response = await startAuthentication({ optionsJSON, useBrowserAutofill: autofill });
-  await api('passkeyLogin', { response });
+  await api('passkeyLogin', { response, ...(opts.news?.() ? { news: true } : {}) });
   await afterSignIn();
   return true;
 }

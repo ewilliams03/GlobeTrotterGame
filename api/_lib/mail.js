@@ -23,12 +23,20 @@ export async function streakEmails() {
   const [ids] = await pipeline([['SMEMBERS', 'acct:news']]);
   const list = Array.isArray(ids) ? ids : [];
   if (!list.length) return { sent: 0 };
-  const rows = await pipeline(list.flatMap((uid) => [['HMGET', `acct:user:${uid}`, 'tz', 'streak', 'sday', 'news', 'enc'], ['SCARD', `acct:push:${uid}`]]));
+  const rows = await pipeline(list.flatMap((uid) => [['HMGET', `acct:user:${uid}`, 'tz', 'streak', 'sday', 'news', 'enc'], ['SMEMBERS', `acct:push:${uid}`]]));
+  // Devices that will really get tonight's push reminder: record still alive and streak reminders on.
+  const devIds = list.map((_, i) => (Array.isArray(rows[i * 2 + 1]) ? rows[i * 2 + 1] : []));
+  const flat = devIds.flat();
+  const offs = flat.length ? await pipeline(flat.map((id) => ['HMGET', `push:dev:${id}`, 'sub', 'off'])) : [];
+  let k = 0;
+  const livePush = devIds.map((ids) => ids.filter(() => {
+    const [sub, off] = offs[k++] || [];
+    return Boolean(sub) && off !== 'streak';
+  }).length);
   const due = [];
   list.forEach((uid, i) => {
     const [tz, streak, sday, news, enc] = rows[i * 2] || [];
-    const devices = Number(rows[i * 2 + 1]) || 0;
-    if (news !== '1' || !enc || devices > 0) return;
+    if (news !== '1' || !enc || livePush[i] > 0) return;
     const zone = tz || 'America/New_York';
     let today;
     let hour;
@@ -41,14 +49,20 @@ export async function streakEmails() {
     if (hour < 16 || hour >= 22 || sday !== dayBefore(today) || Number(streak) < 2) return;
     due.push({ uid, enc, streak: Number(streak), today });
   });
+  // Resend allows about 10 requests a second for the whole account (sign-in codes too): send 4 at
+  // a time, once a second. A failed send gives its claim back so a later run today can retry.
   let sent = 0;
-  for (let i = 0; i < due.length; i += 10) {
+  for (let i = 0; i < due.length; i += 4) {
+    if (i) await new Promise((r) => setTimeout(r, 1000));
     const ok = await Promise.all(
-      due.slice(i, i + 10).map(async ({ uid, enc, streak, today }) => {
-        const [claim] = await pipeline([['SET', `mail:streak:${uid}:${today}`, '1', 'NX', 'EX', 172_800]]);
+      due.slice(i, i + 4).map(async ({ uid, enc, streak, today }) => {
+        const key = `mail:streak:${uid}:${today}`;
+        const [claim] = await pipeline([['SET', key, '1', 'NX', 'EX', 172_800]]);
         if (claim !== 'OK') return false;
         const email = decryptEmail(enc);
-        return email ? sendStreakEmail(email, uid, streak) : false;
+        const done = email ? await sendStreakEmail(email, uid, streak) : false;
+        if (!done && email) await pipeline([['DEL', key]]);
+        return done;
       }),
     );
     sent += ok.filter(Boolean).length;
@@ -71,22 +85,49 @@ async function resend(method, path, body) {
     method,
     headers: { Authorization: `Bearer ${resendKey()}`, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
+    // Never let a slow Resend hold up sign-in or the account page.
+    signal: AbortSignal.timeout(4000),
   });
 }
 
-/** Keep the Resend news list in step with the player's choice. Best effort: never blocks the player. */
-export async function syncNews(email, on) {
-  if (!resendKey() || !email) return;
+/**
+ * Keep the Resend news list in step with the player's choice. Never blocks the player: if Resend
+ * fails, the account goes in `acct:newssync` and the reminder cron retries (retryNewsSync).
+ */
+export async function syncNews(email, on, uid) {
+  if (!resendKey() || !email) return true;
+  let ok = false;
   try {
     if (on) {
       const r = await resend('POST', '/contacts', { email, unsubscribed: false, segments: [{ id: NEWS_SEGMENT }] });
-      if (!r.ok) await resend('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: false });
+      ok = r.ok || (await resend('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: false })).ok;
     } else {
-      await resend('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: true });
+      const r = await resend('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: true });
+      ok = r.ok || r.status === 404; // never on the list: nothing to unsubscribe
     }
   } catch {
-    /* the nightly list check can catch up; the player's choice is saved either way */
+    ok = false;
   }
+  if (uid) await pipeline([ok ? ['SREM', 'acct:newssync', uid] : ['SADD', 'acct:newssync', uid]]).catch(() => {});
+  return ok;
+}
+
+/** Part of the reminder cron: retry list updates that failed (opt-outs above all). */
+export async function retryNewsSync() {
+  if (!resendKey()) return 0;
+  const [ids] = await pipeline([['SRANDMEMBER', 'acct:newssync', 20]]);
+  const list = Array.isArray(ids) ? ids : [];
+  let fixed = 0;
+  for (const uid of list) {
+    const [[news, enc]] = await pipeline([['HMGET', `acct:user:${uid}`, 'news', 'enc']]).then((r) => [r[0] || []]);
+    const email = enc ? decryptEmail(enc) : null;
+    if (!email) {
+      await pipeline([['SREM', 'acct:newssync', uid]]);
+      continue;
+    }
+    if (await syncNews(email, news === '1', uid)) fixed++;
+  }
+  return fixed;
 }
 
 /** Remove the contact entirely (account deleted). */

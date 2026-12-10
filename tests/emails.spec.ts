@@ -85,11 +85,24 @@ test.describe('emails', () => {
     expect(problems).toEqual([]);
   });
 
-  test("an unsubscribe link's landing page says it worked", async ({ page, problems }) => {
-    await fakeServer(page);
-    await page.goto('/account?emails=off');
-    await expect(page.locator('.acct-notice')).toContainText('You’re unsubscribed');
+  test('an unsubscribe link asks for one tap, then unsubscribes without signing in', async ({ page, problems }) => {
+    const fake = await fakeServer(page);
+    const token = 'A'.repeat(32);
+    await page.goto(`/account?emails=confirm&u=user-0001&t=${token}`);
     expect(new URL(page.url()).search).toBe('');
+    // Opening the page alone changes nothing (mail scanners open links too).
+    expect(calls(fake, 'unsub')).toEqual([]);
+    await page.getByRole('button', { name: 'Stop Trotle emails' }).click();
+    await expect(page.locator('.acct-notice [role="status"]')).toHaveText('You’re unsubscribed. Trotle won’t send you streak or news emails.');
+    expect(calls(fake, 'unsub')).toHaveLength(1);
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+
+  test('a broken unsubscribe link says how to stop emails instead', async ({ page, problems }) => {
+    await fakeServer(page);
+    await page.goto('/account?emails=bad');
+    await expect(page.locator('.acct-notice')).toContainText('That unsubscribe link didn’t work.');
     expect(problems).toEqual([]);
   });
 });

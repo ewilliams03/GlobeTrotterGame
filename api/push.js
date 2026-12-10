@@ -11,7 +11,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { pipeline, redisReady, dayKey, TTL } from './_lib/redis.js';
 import { currentUser, sameOrigin, json, readJson, allow, ipKey } from './_lib/auth.js';
 import { pushReady, cleanSubscription, sendTo, forget } from './_lib/push.js';
-import { streakEmails } from './_lib/mail.js';
+import { streakEmails, retryNewsSync } from './_lib/mail.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[a-f0-9]{32}$/;
@@ -52,8 +52,11 @@ const actions = {
     if (DAY.test(String(body.last))) fields.push('last', body.last);
     // A device belongs to whoever is signed in on it now: unlink it from anyone signed in before
     // (shared iPad, sign-out), so their nudges and reminders stop reaching it.
-    const [prev] = await pipeline([['HGET', `push:dev:${id}`, 'uid']]);
-    const cmds = [['HSET', `push:dev:${id}`, ...fields], ['SADD', 'push:devs', id], ['INCR', `d:${dayKey()}:pushon`], ['EXPIRE', `d:${dayKey()}:pushon`, TTL]];
+    const [row] = await pipeline([['HMGET', `push:dev:${id}`, 'uid', 'created']]);
+    const [prev, known] = Array.isArray(row) ? row : [];
+    const cmds = [['HSET', `push:dev:${id}`, ...fields], ['SADD', 'push:devs', id]];
+    // Count a device turning reminders on once, not every sign-in or sign-out that re-links it.
+    if (!known) cmds.push(['INCR', `d:${dayKey()}:pushon`], ['EXPIRE', `d:${dayKey()}:pushon`, TTL]);
     if (prev && prev !== user?.uid) cmds.push(['SREM', `acct:push:${prev}`, id]);
     if (user) cmds.push(['HSET', `push:dev:${id}`, 'uid', user.uid], ['SADD', `acct:push:${user.uid}`, id]);
     else if (prev) cmds.push(['HDEL', `push:dev:${id}`, 'uid']);
@@ -129,7 +132,8 @@ const actions = {
     }
     await pipeline([['INCRBY', `d:${dayKey()}:pushsent`, sent], ['EXPIRE', `d:${dayKey()}:pushsent`, TTL]]);
     const emails = await streakEmails();
-    return json(200, { ok: true, checked: list.length, due: due.length, sent, emails });
+    const listFixes = await retryNewsSync().catch(() => 0);
+    return json(200, { ok: true, checked: list.length, due: due.length, sent, emails, listFixes });
   },
 };
 

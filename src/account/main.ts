@@ -75,21 +75,47 @@ async function render(fresh = false) {
   showEmailNotice();
 }
 
-/* ---------- Arrived from an email's unsubscribe link (/account?emails=off) ---------- */
-const emailNotice = (() => {
+/* ---------- Arrived from an email's unsubscribe link (/account?emails=confirm&u=&t=) ---------- */
+const unsubLink = (() => {
   const u = new URL(location.href);
   const v = u.searchParams.get('emails');
   if (v === null) return null;
-  u.searchParams.delete('emails');
+  const link = { kind: v, u: u.searchParams.get('u') ?? '', t: u.searchParams.get('t') ?? '' };
+  for (const k of ['emails', 'u', 't']) u.searchParams.delete(k);
   window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
-  return v === 'off' ? 'You’re unsubscribed. Trotle won’t send you streak or news emails; sign-in codes still work.' : 'That unsubscribe link didn’t work. Sign in and untick “Email me” on this page.';
+  return link;
 })();
 function showEmailNotice() {
-  if (!emailNotice || root.querySelector('.acct-notice')) return;
-  const p = el('p', 'si-status acct-notice', emailNotice);
-  p.dataset.kind = 'ok';
-  p.setAttribute('role', 'status');
-  root.prepend(p);
+  if (!unsubLink || root.querySelector('.acct-notice')) return;
+  const box = el('div', 'acct-notice');
+  const msg = el('p', 'si-status');
+  msg.setAttribute('role', 'status');
+  if (unsubLink.kind !== 'confirm') {
+    msg.textContent = 'That unsubscribe link didn’t work. Sign in and untick “Email me” on this page.';
+    box.append(msg);
+  } else {
+    const stop = el('button', 'btn btn-primary', 'Stop Trotle emails');
+    stop.type = 'button';
+    box.append(el('p', 'account-text', 'Stop streak and news emails from Trotle? Sign-in codes still work.'), stop, msg);
+    stop.addEventListener('click', async () => {
+      stop.disabled = true;
+      try {
+        const q = new URLSearchParams({ a: 'unsub', u: unsubLink.u, t: unsubLink.t });
+        const r = await fetch(`/api/account?${q}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+        if (!r.ok) throw new Error('unsub failed');
+        stop.remove();
+        msg.dataset.kind = 'ok';
+        msg.textContent = 'You’re unsubscribed. Trotle won’t send you streak or news emails.';
+        const sw = root.querySelector<HTMLInputElement>('#acct-news');
+        if (sw) sw.checked = false;
+      } catch {
+        stop.disabled = false;
+        msg.dataset.kind = 'error';
+        msg.textContent = 'That didn’t work. Please try again, or sign in and untick “Email me” below.';
+      }
+    });
+  }
+  root.prepend(box);
 }
 
 /** The server couldn't be asked. Say so, rather than showing a signed-in player the sign-in form. */

@@ -68,7 +68,7 @@ async function setNews(uid, email, on) {
       ? [['HSET', `acct:user:${uid}`, 'news', '1', 'newsAt', Date.now()], ['SADD', 'acct:news', uid]]
       : [['HDEL', `acct:user:${uid}`, 'news'], ['HSET', `acct:user:${uid}`, 'newsOffAt', Date.now()], ['SREM', 'acct:news', uid]],
   );
-  await syncNews(email ?? (await userEmail(uid)), on);
+  await syncNews(email ?? (await userEmail(uid)), on, uid);
 }
 async function userEmail(uid) {
   const [enc] = await pipeline([['HGET', `acct:user:${uid}`, 'enc']]);
@@ -233,7 +233,7 @@ const actions = {
       }
     }).filter(Boolean);
     const [src, campaign] = String(u.src || '').split('|');
-    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, firstCameFrom: u.src ? { source: src, campaign: campaign || null } : null, visitorId: u.vid ?? null, emails: { newsAndStreakEmails: u.news === '1', chosenAt: u.newsAt ? new Date(Number(u.newsAt)).toISOString() : null, timeZone: u.tz ?? null }, ...(await exportFriends(user.uid)), scores: obj(flat), passkeys };
+    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, firstCameFrom: u.src ? { source: src, campaign: campaign || null } : null, visitorId: u.vid ?? null, emails: { newsAndStreakEmails: u.news === '1', optedInAt: u.newsAt ? new Date(Number(u.newsAt)).toISOString() : null, optedOutAt: u.newsOffAt ? new Date(Number(u.newsOffAt)).toISOString() : null, timeZone: u.tz ?? null }, ...(await exportFriends(user.uid)), scores: obj(flat), passkeys };
     return json(200, data, { 'content-disposition': 'attachment; filename="trotle-data.json"' });
   },
 
@@ -255,6 +255,7 @@ const actions = {
       ['DEL', `acct:user:${user.uid}`, `acct:scores:${user.uid}`, `acct:pk:${user.uid}`, `acct:usess:${user.uid}`, `acct:regchal:${user.uid}`, `acct:push:${user.uid}`],
       ['SREM', 'acct:users', user.uid],
       ['SREM', 'acct:news', user.uid],
+      ['SREM', 'acct:newssync', user.uid],
     ]);
     return json(200, { ok: true }, { 'set-cookie': clearCookie(COOKIE) });
   },
@@ -343,6 +344,7 @@ const actions = {
     if (!v.verified) return json(400, { error: "Couldn't confirm it's you. Please try again." });
     rec.counter = v.authenticationInfo.newCounter;
     await pipeline([['HSET', `acct:pk:${uid}`, credId, JSON.stringify(rec)]]);
+    if (body.news === true) await setNews(uid, null, true);
     return signedIn(uid);
   },
 
@@ -374,12 +376,16 @@ const actions = {
     const uid = q.get('u') || '';
     const t = q.get('t') || '';
     const valid = /^[A-Za-z0-9_-]{8,64}$/.test(uid) && t.length === 32 && sameHex(Buffer.from(t).toString('hex'), Buffer.from(unsubToken(uid)).toString('hex'));
-    if (valid) {
-      const [exists] = await pipeline([['EXISTS', `acct:user:${uid}`]]);
-      if (Number(exists)) await setNews(uid, null, false);
+    // Opening the link (GET) only shows a "Stop emails" button: mail scanners open every link in
+    // an email, and must not unsubscribe people. The button and mail apps' own one-click POST here.
+    if (request.method !== 'POST') {
+      const to = valid ? `/account?emails=confirm&u=${encodeURIComponent(uid)}&t=${encodeURIComponent(t)}` : '/account?emails=bad';
+      return new Response(null, { status: 303, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
     }
-    if (request.method === 'POST') return json(valid ? 200 : 400, valid ? { ok: true } : { error: 'Bad link.' });
-    return new Response(null, { status: 303, headers: { location: valid ? '/account?emails=off' : '/account?emails=bad', 'cache-control': 'no-store' } });
+    if (!valid) return json(400, { error: 'That unsubscribe link didn’t work.' });
+    const [exists] = await pipeline([['EXISTS', `acct:user:${uid}`]]);
+    if (Number(exists)) await setNews(uid, null, false);
+    return json(200, { ok: true });
   },
 
   /* ----- friends (api/_lib/friends.js) ----- */
