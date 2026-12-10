@@ -160,19 +160,20 @@ export async function GET(request) {
         const kind = field.slice(cut + 1);
         const r = row(tag);
         if (kind === 'n') {
-          if (age >= 2) r.n1 += v;
-          if (age >= 8) r.n7 += v;
-        } else if (kind === 'r1' && age >= 2) r.r1 += v;
-        else if (kind === 'r7' && age >= 8) r.r7 += v;
+          if (age >= 3) r.n1 += v;
+          if (age >= 9) r.n7 += v;
+        } else if (kind === 'r1' && age >= 3) r.r1 += v;
+        else if (kind === 'r7' && age >= 9) r.r7 += v;
       }
     });
-    const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
+    const pct = (a, b) => (b ? Math.min(100, Math.round((100 * a) / b)) : null);
     sources = Object.entries(rows)
       .map(([tag, r]) => {
         const [source, campaign] = tag.split('|');
         return { source, campaign, newVisitors: r.newVisitors, playerDays: r.playerDays, signups: r.signups, day1Return: pct(r.r1, r.n1), week1Return: pct(r.r7, r.n7), cohort1: r.n1, cohort7: r.n7 };
       })
-      .sort((a, b) => b.newVisitors - a.newVisitors || b.playerDays - a.playerDays);
+      .sort((a, b) => b.newVisitors - a.newVisitors || b.playerDays - a.playerDays)
+      .slice(0, 60);
   } catch {
     /* sources are optional on the dashboard */
   }

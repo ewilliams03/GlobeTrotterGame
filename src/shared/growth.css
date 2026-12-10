@@ -1,0 +1,49 @@
+/* ---------- Streaks and reminders ---------- */
+.grade-streak {
+  margin-top: 4px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.grade-streak:empty { display: none; }
+
+.remind {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: color-mix(in oklch, var(--paper) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--warm-line);
+}
+.remind-text {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+.remind[data-state='on'] .remind-text { color: var(--ink); }
+.remind-btn { justify-self: start; }
+.remind-btn[hidden] { display: none; }
+.remind-steps {
+  margin: 0 0 0 1.2em;
+  font-size: 0.9rem;
+  color: var(--ink);
+  display: grid;
+  gap: 4px;
+}
+.remind-status { font-size: 0.85rem; color: var(--ink-2); }
+.remind-status:empty { display: none; }
+
+.report-streak {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.report-streak:empty { display: none; }
+.report-streak small {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.report-card .remind { margin: 12px 0 0; }

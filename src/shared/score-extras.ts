@@ -5,6 +5,8 @@ import type { GameId } from './grades';
 import { betterThan, accountsEnabled, signedInHint, saveScores, history, pastFor, passkeysAvailable, biometricName, addPasskey, isCancel, me, ApiError } from './account';
 import { load, save } from './storage';
 import { icon } from './icons';
+import { streakNow, streakLabel } from './streak';
+import { reminderControl, reminderState } from './reminders';
 
 const SNOOZE = 'save-snooze';
 const SNOOZE_DAYS = 14;
@@ -27,6 +29,12 @@ export async function enhance(box: HTMLElement, game: GameId, pct: number, day: 
   void betterThan(game, pct).then((n) => {
     rank.replaceChildren('Better than ', Object.assign(el('strong'), { textContent: `${n}%` }), " of today's players");
   });
+
+  // Everyone: the daily streak, and an offer of a reminder so it doesn't break.
+  const s = streakNow();
+  info.append(el('p', 'grade-streak', s.current >= 2 ? `${streakLabel(s)}. Come back tomorrow to make it ${s.current + 1}.` : 'Day 1 of your streak. Come back tomorrow to make it 2.'));
+  const remind = reminderState() === 'off' || reminderState() === 'install-first' ? reminderControl(s.current >= 2 ? `Don't lose your ${s.current}-day streak: get a reminder in the evening if you haven't played.` : 'Get a reminder in the evening so you keep your streak going.') : null;
+  if (remind) box.after(remind);
 
   // 2. Signed in: save today's score and compare with past days.
   const mine = el('p', 'grade-mine');

@@ -2,6 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "crons": [
+    { "path": "/api/push?a=remind", "schedule": "0 1 * * *" },
+    { "path": "/api/push?a=remind&slot=2", "schedule": "0 7 * * *" },
+    { "path": "/api/push?a=remind&slot=3", "schedule": "0 13 * * *" },
+    { "path": "/api/push?a=remind&slot=4", "schedule": "0 19 * * *" }
+  ],
   "redirects": [
     {
       "source": "/",
@@ -118,7 +124,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",

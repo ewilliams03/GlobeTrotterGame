@@ -3,6 +3,7 @@ import './account.css';
 import { signInForm } from '../shared/signin';
 import { me, accountsEnabled, history, signOut, deleteAccount, downloadData, addPasskey, removePasskeys, passkeysAvailable, biometricName, isCancel, type Me, type Score } from '../shared/account';
 import { GAMES, gradeFor, bandOf } from '../shared/grades';
+import { reminderControl } from '../shared/reminders';
 
 const root = document.getElementById('account')!;
 
@@ -125,6 +126,14 @@ async function signedIn(who: Me) {
   }
   face.append(faceH, faceText, faceActions, faceMsg);
 
+  /* ---------- Streak reminders on this device ---------- */
+  const remind = el('section', 'account-section');
+  remind.setAttribute('aria-labelledby', 'acct-remind');
+  const remindH = el('h2', '', 'Streak reminders');
+  remindH.id = 'acct-remind';
+  const control = reminderControl("One evening reminder on this device, only on days you haven't played yet.");
+  remind.append(remindH, control ?? el('p', 'account-text', "This browser can't show notifications. On iPhone, add Trotle to your Home Screen from Safari's share menu first."));
+
   /* ---------- Data and sign out ---------- */
   const data = el('section', 'account-section');
   data.setAttribute('aria-labelledby', 'acct-data');
@@ -187,7 +196,7 @@ async function signedIn(who: Me) {
   dataActions.append(dl, out, del);
   data.append(dataH, dataText, dataActions, dataMsg);
 
-  root.replaceChildren(h1, as, record, face, data);
+  root.replaceChildren(h1, as, record, face, remind, data);
 }
 
 function recordTable(scores: Score[]): HTMLElement {

@@ -13,6 +13,7 @@ import {
   tokenHash, readCookie, sessionCookie, clearCookie, createSession, currentUser, endSession, ipKey, allow,
   sameOrigin, json, readJson, rp, passkeyHostOk, hits, COOKIE, CHAL_COOKIE,
 } from './_lib/auth.js';
+import { consentRegion, tagOf, validVid } from './_lib/region.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -131,8 +132,8 @@ const actions = {
       if (set === 'OK') {
         isNew = true;
         // Where the player first came from (sent by the page, outside the EU/UK only), for sign-ups per source.
-        const tag = /^[a-z0-9._-]{1,60}$/.test(String(body.src)) ? `${body.src}|${/^[a-z0-9._-]{1,60}$/.test(String(body.c)) ? body.c : ''}` : '';
-        const origin = tag ? ['src', tag, ...(/^[A-Za-z0-9_-]{22}$/.test(String(body.vid)) ? ['vid', body.vid] : [])] : [];
+        const tag = consentRegion(request) ? null : tagOf(body);
+        const origin = tag ? ['src', tag, ...(validVid(body.vid) ? ['vid', body.vid] : [])] : [];
         await pipeline([
           ['HSET', `acct:user:${uid}`, 'enc', encryptEmail(email), 'eid', eid, 'created', Date.now(), 'seen', Date.now(), ...origin],
           ...(tag ? [['HINCRBY', `d:${dayKey()}:srcsu`, tag, 1], ['EXPIRE', `d:${dayKey()}:srcsu`, TTL]] : []),
@@ -205,7 +206,8 @@ const actions = {
         return null;
       }
     }).filter(Boolean);
-    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, scores: obj(flat), passkeys };
+    const [src, campaign] = String(u.src || '').split('|');
+    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, firstCameFrom: u.src ? { source: src, campaign: campaign || null } : null, visitorId: u.vid ?? null, scores: obj(flat), passkeys };
     return json(200, data, { 'content-disposition': 'attachment; filename="trotle-data.json"' });
   },
 
@@ -214,12 +216,14 @@ const actions = {
     const user = await currentUser(request);
     if (!user) return json(401, { error: 'Not signed in.' });
     if (body.confirm !== 'DELETE') return json(400, { error: 'Confirmation missing.' });
-    const [eid, sess, pks] = await pipeline([['HGET', `acct:user:${user.uid}`, 'eid'], ['SMEMBERS', `acct:usess:${user.uid}`], ['HKEYS', `acct:pk:${user.uid}`]]);
+    const [eid, sess, pks, devs] = await pipeline([['HGET', `acct:user:${user.uid}`, 'eid'], ['SMEMBERS', `acct:usess:${user.uid}`], ['HKEYS', `acct:pk:${user.uid}`], ['SMEMBERS', `acct:push:${user.uid}`]]);
     await pipeline([
       ...(eid ? [['DEL', `acct:email:${eid}`]] : []),
       ...(Array.isArray(sess) ? sess.map((h) => ['DEL', `acct:sess:${h}`]) : []),
       ...(Array.isArray(pks) ? pks.map((id) => ['DEL', `acct:pkidx:${id}`]) : []),
-      ['DEL', `acct:user:${user.uid}`, `acct:scores:${user.uid}`, `acct:pk:${user.uid}`, `acct:usess:${user.uid}`, `acct:regchal:${user.uid}`],
+      // Reminder devices stay (they belong to the browser), but no longer point at the account.
+      ...(Array.isArray(devs) ? devs.map((id) => ['HDEL', `push:dev:${id}`, 'uid']) : []),
+      ['DEL', `acct:user:${user.uid}`, `acct:scores:${user.uid}`, `acct:pk:${user.uid}`, `acct:usess:${user.uid}`, `acct:regchal:${user.uid}`, `acct:push:${user.uid}`],
       ['SREM', 'acct:users', user.uid],
     ]);
     return json(200, { ok: true }, { 'set-cookie': clearCookie(COOKIE) });

@@ -11,6 +11,7 @@ export interface Origin {
   c: string;
   day: string;
   vid: string;
+  old?: boolean;
 }
 interface Returns {
   last: string;
@@ -31,13 +32,52 @@ export const gpc = () => {
   return n.globalPrivacyControl === true;
 };
 
+// "Don't measure this device" (privacy page). Kept outside the gg: keys so clearing game data keeps it.
+const OPT_OUT = 'trotle-no-measure';
+export const optedOut = () => {
+  try {
+    return localStorage.getItem(OPT_OUT) === '1';
+  } catch {
+    return false;
+  }
+};
+export function setOptOut(on: boolean) {
+  try {
+    if (on) localStorage.setItem(OPT_OUT, '1');
+    else localStorage.removeItem(OPT_OUT);
+  } catch {
+    /* storage blocked */
+  }
+}
+/** Whether this device may be measured per source (the server still decides for the EU/UK). */
+export const measurable = () => !gpc() && !optedOut();
+
 export const origin = (): Origin | null => load<Origin | null>(KEY, null);
+
+/** This device already played before origins were recorded: not a new visitor. */
+const hasProgress = () => {
+  try {
+    return Object.keys(localStorage).some((k) => k.startsWith('gg:summary:'));
+  } catch {
+    return false;
+  }
+};
 
 let arrived: { src: string; c: string } | null = null;
 
-/** This visit's tag (from the link or the referring site). Removes tag parameters from the address bar. */
+/**
+ * This visit's tag (from the link or the referring site). Removes tag parameters from the address
+ * bar. Kept for the browser session, so a quick tap into a game before the first reply arrives
+ * doesn't turn a Reddit visitor into a "direct" one.
+ */
 export function arrival(): { src: string; c: string } {
   if (arrived) return arrived;
+  try {
+    const kept = JSON.parse(sessionStorage.getItem('gg:arrival') || 'null');
+    if (kept && typeof kept.src === 'string') return (arrived = { src: clean(kept.src, 40) || 'direct', c: clean(kept.c, 60) });
+  } catch {
+    /* none kept */
+  }
   let src = '';
   let c = '';
   try {
@@ -60,19 +100,28 @@ export function arrival(): { src: string; c: string } {
     }
   }
   arrived = { src: src || 'direct', c };
+  try {
+    sessionStorage.setItem('gg:arrival', JSON.stringify(arrived));
+  } catch {
+    /* storage blocked */
+  }
   return arrived;
 }
 
-/** First visit on this device (as far as we know). */
-export const isFirstVisit = () => !origin();
+/** No origin saved yet, and measuring is allowed: this view should ask the server. */
+export const needsOrigin = () => measurable() && !origin();
+/** A brand-new visitor (not someone who played before origins were recorded). */
+export const isFirstVisit = () => needsOrigin() && !hasProgress();
 
-/** Called with the server's answer to the first page view: remember the origin if allowed. */
+/** Called with the server's answer to a page view: remember the origin if allowed. */
 export function remember(eu: boolean) {
-  if (eu || gpc() || origin()) return;
+  if (eu || !needsOrigin()) return;
   const a = arrival();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const vid = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 22);
-  save(KEY, { src: a.src, c: a.c, day: dayKey(), vid } satisfies Origin);
+  // Players from before this was recorded get the source "existing", and no return flags.
+  const old = hasProgress();
+  save(KEY, { src: old ? 'existing' : a.src, c: old ? '' : a.c, day: dayKey(), vid, ...(old ? { old: true } : {}) } satisfies Origin);
 }
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
@@ -84,15 +133,15 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00
  */
 export function finishTags(): Record<string, string | boolean> {
   const o = origin();
-  if (!o) return {};
+  if (!o || !measurable()) return {};
   const today = dayKey();
   const tags: Record<string, string | boolean> = { src: o.src, c: o.c, fd: o.day, vid: o.vid };
   const st = load<Returns>('returns', { last: '', r1: false, r7: false });
   if (st.last !== today) {
     const age = daysBetween(o.day, today);
     tags.dayFirst = true;
-    if (age === 1 && !st.r1) tags.r1 = st.r1 = true;
-    if (age >= 1 && age <= 7 && !st.r7) tags.r7 = st.r7 = true;
+    if (!o.old && age === 1 && !st.r1) tags.r1 = st.r1 = true;
+    if (!o.old && age >= 1 && age <= 7 && !st.r7) tags.r7 = st.r7 = true;
     st.last = today;
     save('returns', st);
   }
@@ -102,5 +151,5 @@ export function finishTags(): Record<string, string | boolean> {
 /** Origin fields sent with sign-up, so we can count sign-ups per source. */
 export function signupTags(): { src?: string; c?: string; vid?: string } {
   const o = origin();
-  return o ? { src: o.src, c: o.c, vid: o.vid } : {};
+  return o && measurable() ? { src: o.src, c: o.c, vid: o.vid } : {};
 }

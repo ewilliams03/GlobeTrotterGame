@@ -10,6 +10,25 @@ import { GAMES, readToday, overall, bandOf, type GameId, type DayResult } from '
 import { betterThan, signedInHint, history, pastFor } from '../shared/account';
 import { dayKey } from '../shared/daily';
 import { watchDayChange } from '../shared/session';
+import { streakNow, addAccountDays, type Streak } from '../shared/streak';
+import { reminderControl, reminderState } from '../shared/reminders';
+
+/** The streak line in the report card, and a reminder offer while reminders are off. */
+function renderStreak(s: Streak = streakNow()) {
+  const line = document.getElementById('report-streak');
+  if (line) {
+    if (s.current >= 1) {
+      const head = s.current >= 2 ? `🔥 ${s.current}-day streak` : '🔥 1-day streak';
+      const note = s.playedToday ? `Come back tomorrow to make it ${s.current + 1}.` : 'Play any game today to keep it going.';
+      line.replaceChildren(head, Object.assign(document.createElement('small'), { textContent: note }));
+    } else line.replaceChildren(s.best >= 2 ? `Best streak: ${s.best} days. Play any game to start a new one.` : '');
+  }
+  const slot = document.getElementById('report-remind');
+  if (slot && !slot.childElementCount && s.current >= 1 && reminderState() !== 'on') {
+    const c = reminderControl('Get a reminder in the evening if you haven\'t played yet.');
+    if (c) slot.append(c);
+  }
+}
 
 /* ---------- Departures-board clock ---------- */
 const clock = document.getElementById('clock');
@@ -84,6 +103,7 @@ function renderReport() {
     letter.textContent = '–';
     sub.textContent = 'Play any game today and your grades show up here.';
   }
+  renderStreak();
   void compare(results, total);
 }
 
@@ -98,6 +118,11 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
     signedInHint() ? history().catch(() => []) : Promise.resolve([]),
   ]);
   if (run !== compareRun) return;
+  // Days played on other devices count toward the streak too.
+  if (past.length) {
+    addAccountDays(past.map((s) => s.day));
+    renderStreak();
+  }
   played.forEach((g, i) => {
     const meta = document.querySelector<HTMLElement>(`#report-list li[data-game="${g.id}"] .report-meta`);
     if (!meta) return;

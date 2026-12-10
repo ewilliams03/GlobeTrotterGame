@@ -96,7 +96,11 @@ export function showGrade(game: GameId, pct: number, key: string) {
   // Count a finished game once for the anonymous dashboard (not again when a finished game is reopened).
   const firstTime = !readSummary(key)[game];
   recordResult(game, p, key);
-  if (firstTime) track({ t: 'finish', game, pct: p, grade, puzzle: dayIndex() + 1, secs: Math.round(performance.now() / 1000) });
+  if (firstTime) {
+    track({ t: 'finish', game, pct: p, grade, puzzle: dayIndex() + 1, secs: Math.round(performance.now() / 1000) });
+    // Played today: no streak reminder tonight on this device.
+    void import('./reminders').then((m) => m.reportPlayed()).catch(() => {});
+  }
   const result = document.getElementById('result');
   if (!result) return;
   let box = result.querySelector<HTMLElement>('.grade');
@@ -128,6 +132,7 @@ export function showGrade(game: GameId, pct: number, key: string) {
   info.append(pctLine, scale);
   box.replaceChildren(letter, info);
   result.querySelector('.save-offer')?.remove();
+  result.querySelector('.remind')?.remove();
   // Today's standing, saved history and the save offer load separately so the grade never waits.
   const card = box;
   // If the grade is drawn again before the extras load, only the latest drawing gets them.

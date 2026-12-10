@@ -88,6 +88,8 @@ async function afterSignIn() {
   meCache = null;
   historyCache = null;
   await uploadLocalScores();
+  // Link this device's reminders to the account, so friends' nudges reach it too.
+  void import('./reminders').then((m) => m.relinkReminders()).catch(() => {});
 }
 
 export async function signOut() {

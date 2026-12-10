@@ -68,4 +68,177 @@ test.describe('outreach tracking', () => {
     expect(fin).toMatchObject({ src: 'tiktok', c: 'launch', fd: '2026-12-01', vid: 'AAAAAAAAAAAAAAAAAAAAAA', dayFirst: true });
     expect(problems).toEqual([]);
   });
+
+  test('Global Privacy Control: views carry no source and nothing is saved', async ({ page, problems }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }));
+    const events = await fakeTrack(page, false);
+    await page.goto('/?src=reddit');
+    await page.goto('/about');
+    await expect.poll(() => events.filter((e) => e.t === 'view').length).toBe(2);
+    for (const v of events.filter((e) => e.t === 'view')) {
+      expect(v.src).toBeUndefined();
+      expect(v.first).toBeUndefined();
+    }
+    expect(await origin(page)).toBeNull();
+    expect(problems).toEqual([]);
+  });
+
+  test("a quick tap into a game keeps the link's source", async ({ page, problems }) => {
+    // The server's first reply never arrives in time: the next page must still say "reddit".
+    const events: Record<string, unknown>[] = [];
+    let held = true;
+    await page.route('**/api/track**', async (route) => {
+      const ev = route.request().postDataJSON() as Record<string, unknown>;
+      events.push(ev);
+      if (ev.t === 'view' && held) {
+        held = false;
+        return route.abort();
+      }
+      return route.fulfill(ev.t === 'view' ? { status: 200, contentType: 'application/json', body: '{"eu":false}' } : { status: 204 });
+    });
+    await page.goto('/?src=reddit&c=quick');
+    await page.goto('/games/flag-dash');
+    await expect.poll(() => origin(page)).toMatchObject({ src: 'reddit', c: 'quick' });
+    expect(problems).toEqual([]);
+  });
+
+  test('players from before this was recorded are not counted as new', async ({ page, problems }) => {
+    const events = await fakeTrack(page, false);
+    await page.goto('/about');
+    await page.evaluate(() => {
+      localStorage.removeItem('gg:origin');
+      localStorage.setItem('gg:summary:2026-12-01', JSON.stringify({ 'flag-dash': { pct: 50 } }));
+    });
+    events.length = 0;
+    await page.goto('/');
+    await expect.poll(() => origin(page)).toMatchObject({ src: 'existing', old: true });
+    expect(events.find((e) => e.t === 'view')?.first).toBeUndefined();
+    expect(problems).toEqual([]);
+  });
+
+  test("the privacy page's switch stops measuring this device, and clearing data keeps it off", async ({ page, problems }) => {
+    const events = await fakeTrack(page, false);
+    await page.goto('/privacy?src=reddit');
+    await expect.poll(() => origin(page)).not.toBeNull();
+    await page.getByRole('button', { name: "Don't measure this device" }).click();
+    await expect(page.locator('#no-measure-msg')).toContainText('anonymous totals');
+    expect(await origin(page)).toBeNull();
+    await page.getByRole('button', { name: 'Clear my game data on this device' }).click();
+    events.length = 0;
+    await page.goto('/?src=tiktok');
+    await expect.poll(() => events.filter((e) => e.t === 'view').length).toBe(1);
+    expect(events[0].src).toBeUndefined();
+    expect(await origin(page)).toBeNull();
+    await page.goto('/privacy');
+    await expect(page.getByRole('button', { name: 'Measure this device again' })).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+});
+
+/* ---------- Streaks and reminders ---------- */
+const localDay = (offset: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+/**
+ * Headless Chrome always reports notifications as blocked. Behave like a normal browser that
+ * hasn't been asked yet, and grants permission when asked.
+ */
+async function normalNotifications(page: Page) {
+  await page.addInitScript(() => {
+    if (!('Notification' in window)) return;
+    let perm: NotificationPermission = 'default';
+    Object.defineProperty(Notification, 'permission', { get: () => perm });
+    Notification.requestPermission = async () => (perm = 'granted');
+  });
+}
+/** Pretend this device finished a game on each of the given days (0 = today, -1 = yesterday...). */
+async function playedOn(page: Page, offsets: number[]) {
+  const days = offsets.map(localDay);
+  await page.evaluate((list) => list.forEach((d) => localStorage.setItem(`gg:summary:${d}`, JSON.stringify({ 'flag-dash': { pct: 60, grade: 'C+' } }))), days);
+}
+
+test.describe('streaks', () => {
+  test('home shows a live streak, warns before it breaks, and offers a reminder', async ({ page, problems }, info) => {
+    await normalNotifications(page);
+    await page.goto('/');
+    await playedOn(page, [-1, -2, -3]);
+    await page.reload();
+    const streak = page.locator('#report-streak');
+    await expect(streak).toContainText('🔥 3-day streak');
+    await expect(streak).toContainText('Play any game today to keep it going.');
+    await expect(page.locator('#report-remind .remind')).toBeVisible();
+    await expect(page.locator('#report-remind .remind-btn')).toHaveText('Turn on reminders');
+    if (info.project.name === 'iphone') {
+      // In a Safari tab, iPhone can't show notifications: explain the Home Screen step instead.
+      await page.locator('#report-remind .remind-btn').click();
+      await expect(page.locator('.remind-steps li')).toHaveCount(3);
+      await expect(page.locator('.remind-steps')).toContainText('Add to Home Screen');
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('a broken streak shows the best one instead', async ({ page, problems }) => {
+    await page.goto('/');
+    await playedOn(page, [-3, -4, -5, -6]);
+    await page.reload();
+    await expect(page.locator('#report-streak')).toHaveText('Best streak: 4 days. Play any game to start a new one.');
+    await expect(page.locator('#report-remind .remind')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('finishing a game extends the streak on the results card and in the shared text', async ({ page, context, problems }, info) => {
+    await normalNotifications(page);
+    await page.goto('/');
+    await playedOn(page, [-1]);
+    await page.goto('/games/flag-dash');
+    await page.getByRole('button', { name: 'Start' }).click();
+    await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
+    await expect(page.locator('.grade-streak')).toHaveText('🔥 2-day streak. Come back tomorrow to make it 3.');
+    await expect(page.locator('#result .remind')).toBeVisible();
+    if (info.project.name === 'laptop') {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await page.locator('#share').click();
+      await expect(page.locator('#result-msg')).toContainText('copied');
+      const text = await page.evaluate(() => navigator.clipboard.readText());
+      expect(text).toMatch(/🔥 2-day streak\nhttp:\/\/localhost:\d+\/games\/flag-dash\?src=share$/);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('turning on reminders subscribes this device (laptop browser)', async ({ page, context, problems }, info) => {
+    test.skip(info.project.name !== 'laptop', 'iPhone needs the Home Screen app; covered above');
+    await normalNotifications(page);
+    // Headless browsers have no push service: stand in for it.
+    await page.addInitScript(() => {
+      const json = { endpoint: 'https://fcm.googleapis.com/fcm/send/test', keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } };
+      const fake = { endpoint: json.endpoint, toJSON: () => json, unsubscribe: async () => true };
+      PushManager.prototype.subscribe = async () => fake as unknown as PushSubscription;
+      PushManager.prototype.getSubscription = async () => null;
+    });
+    const calls: { action: string; body: Record<string, unknown> | null }[] = [];
+    await page.route('**/api/push**', async (route) => {
+      const action = new URL(route.request().url()).searchParams.get('a') ?? '';
+      let body = null;
+      try {
+        body = route.request().postDataJSON();
+      } catch {
+        /* GET */
+      }
+      calls.push({ action, body });
+      if (action === 'key') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: `B${'A'.repeat(86)}` }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'a'.repeat(32) }) });
+    });
+    await page.goto('/');
+    await playedOn(page, [-1, -2]);
+    await page.reload();
+    await page.locator('#report-remind .remind-btn').click();
+    await expect(page.locator('#report-remind .remind-text')).toContainText('Reminders are on');
+    const sub = calls.find((c) => c.action === 'subscribe');
+    expect(sub?.body).toMatchObject({ streak: 2, last: localDay(-1) });
+    expect(typeof sub?.body?.tz).toBe('string');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gg:push') || 'null'))).toEqual({ id: 'a'.repeat(32) });
+    expect(problems).toEqual([]);
+  });
 });
