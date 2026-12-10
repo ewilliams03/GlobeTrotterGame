@@ -140,6 +140,25 @@ export async function GET(request) {
     /* accounts are optional on the dashboard */
   }
 
+  // Retention tools: reminder sign-ups and sends, email opt-ins and streak emails (counts only).
+  let reach = { remindersTurnedOn: 0, remindersSent: 0, streakEmailsSent: 0, devicesWithReminders: 0, emailOptIns: 0 };
+  try {
+    const r = await pipeline([
+      ...uniqDays.flatMap((d) => [['GET', `d:${d}:pushon`], ['GET', `d:${d}:pushsent`], ['GET', `d:${d}:mailsent`]]),
+      ['SCARD', 'push:devs'],
+      ['SCARD', 'acct:news'],
+    ]);
+    uniqDays.forEach((_, i) => {
+      reach.remindersTurnedOn += Number(r[i * 3]) || 0;
+      reach.remindersSent += Number(r[i * 3 + 1]) || 0;
+      reach.streakEmailsSent += Number(r[i * 3 + 2]) || 0;
+    });
+    reach.devicesWithReminders = Number(r[r.length - 2]) || 0;
+    reach.emailOptIns = Number(r[r.length - 1]) || 0;
+  } catch {
+    /* optional */
+  }
+
   // Sources: per "source|campaign", new visitors, player-days, sign-ups, and how many came back
   // the next day / within a week (only counting first-visit days old enough to tell).
   let sources = [];
@@ -197,6 +216,7 @@ export async function GET(request) {
     devices: totals.dev,
     games,
     accounts,
+    reach,
     sources,
   });
 }

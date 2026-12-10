@@ -30,6 +30,7 @@ interface Stats {
   devices: Record<string, number>;
   games: Game[];
   accounts?: { total: number; signups: number; signins: number; activeSignedIn: number };
+  reach?: { remindersTurnedOn: number; remindersSent: number; streakEmailsSent: number; devicesWithReminders: number; emailOptIns: number };
   sources?: { source: string; campaign: string; newVisitors: number; playerDays: number; signups: number; day1Return: number | null; week1Return: number | null; cohort1: number; cohort7: number }[];
 }
 
@@ -178,6 +179,13 @@ function render(s: Stats) {
     kpi('Sign-ins', fmt(acc.signins), 'email code or Face ID'),
     kpi('Signed-in players', fmt(acc.activeSignedIn), sum.players ? `${share}% of people who finished a game` : 'finished a game while signed in'),
   );
+  const reach = s.reach;
+  if (reach)
+    $('acct-kpis').append(
+      kpi('Reminders on', fmt(reach.devicesWithReminders), `devices now; ${fmt(reach.remindersTurnedOn)} turned on ${days === 1 ? 'today' : 'in this range'}`),
+      kpi('Reminders sent', fmt(reach.remindersSent), `plus ${fmt(reach.streakEmailsSent)} streak emails`),
+      kpi('Email opt-ins', fmt(reach.emailOptIns), 'on the news list now'),
+    );
   columns($('chart-signups'), s.series, (d) => d.signups ?? 0, 'new accounts');
 
   columns($('chart-visitors'), s.series, (d) => d.visitors, 'visitors');

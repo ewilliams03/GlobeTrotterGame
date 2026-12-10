@@ -6,6 +6,7 @@ Daily geography games at https://playtrotle.com. Pushing to `main` deploys the l
 
 - **qa-reviewer**: bug finder and code reviewer. Reviews every code change before it ships and runs the Monday health check.
 - **question-master**: owns every daily puzzle and keeps 60 days of stock (`npm run inventory`). Runs every Sunday, and whenever the health check finds a game below 21 days. Publishes his own content.
+- **growth-lead**: grows daily players who finish a game. Reads the dashboard's Outreach and retention numbers, ships small site experiments through the gate below, emails a daily Reddit kit (the owner posts it) and a Tuesday report. Drafts news emails in Resend for the owner to send. Never posts, sends or edits puzzles himself. Notes and Reddit log live in `content/growth/`.
 
 Weekly reports are emailed to the owner at ethanrwilliams@me.com from the connected Gmail.
 
@@ -30,4 +31,5 @@ Weekly reports are emailed to the owner at ethanrwilliams@me.com from the connec
 - No em dashes in user-facing copy.
 - Fact or Fib fibs are false claims about the round's own country and never name another country.
 - Never change the HKDF salt `globetrotter-games` in `api/_lib/auth.js` (it would log everyone out and lose every account's email).
-- Secrets live in Vercel env vars (the owner may also put `ADMIN_KEY` in the git-ignored `.env.local` for the question master). Never print, copy or commit them.
+- Secrets live in Vercel env vars (the owner may also put `ADMIN_KEY` in the git-ignored `.env.local` for the question master and growth lead). Never print, copy or commit them.
+- Growth data stance: measure where players come from and whether they return (visitor ID outside the EU/UK, aggregate counts only), never sell or share player data. Emails, reminders and friends are opt-in. Nothing public (posts, broadcasts) goes out without the owner pressing the button.
