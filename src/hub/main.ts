@@ -150,16 +150,6 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   }
   line.textContent = parts.join(' · ');
 }
-// Returning players start at their streak and the games; the welcome globe moves below them.
-if (streakNow().best >= 1) {
-  const hero = document.querySelector('.hero');
-  const games = document.getElementById('departures');
-  if (hero && games) {
-    games.after(hero);
-    document.getElementById('main')?.classList.add('is-returning');
-  }
-}
-
 renderReport();
 
 /** One line about your friends' day, linking to the Friends tab (only signed-in players ask). */

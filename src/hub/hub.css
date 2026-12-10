@@ -460,6 +460,3 @@ a.route-link:active {
 .route-status[data-band='C'] { --band: var(--route-3); }
 .route-status[data-band='D'], .route-status[data-band='F'] { --band: var(--route-4); }
 
-.is-returning > .report { padding-top: clamp(16px, 3vw, 32px); }
-/* The games are already above the globe here, so its "jump to the games" button goes. */
-.is-returning .hero-actions { display: none; }

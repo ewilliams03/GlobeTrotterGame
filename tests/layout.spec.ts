@@ -26,7 +26,7 @@ test('the home page lists each game once, with its grade once played', async ({ 
   expect(problems).toEqual([]);
 });
 
-test('a returning player lands on their streak, above the welcome globe', async ({ page, problems }) => {
+test('the welcome globe stays at the top of the home page, even for a returning player', async ({ page, problems }) => {
   await page.addInitScript(() => {
     const d = new Date();
     d.setDate(d.getDate() - 1);
@@ -34,8 +34,11 @@ test('a returning player lands on their streak, above the welcome globe', async 
     localStorage.setItem('gg:acct-days', JSON.stringify([day]));
   });
   await page.goto('/');
-  await expect(page.locator('#main > section').first()).toHaveAttribute('id', 'report');
-  await expect(page.locator('#report-streak')).toBeInViewport();
+  await expect(page.locator('#report-streak')).not.toBeEmpty();
+  const order = await page.locator('#main > section').evaluateAll((els) => els.map((e) => e.id || e.className.split(' ')[0]));
+  expect(order.slice(0, 3)).toEqual(['hero', 'report', 'departures']);
+  await expect(page.locator('#hero-title')).toBeInViewport();
+  await expect(page.locator('.hero-actions')).toBeVisible();
   expect(problems).toEqual([]);
 });
 
