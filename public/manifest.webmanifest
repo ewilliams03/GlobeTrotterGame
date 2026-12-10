@@ -4,7 +4,7 @@
   "short_name": "Trotle",
   "lang": "en",
   "dir": "ltr",
-  "description": "Six free daily geography games about countries, flags and cultures.",
+  "description": "Nine free daily geography games about countries, flags and cultures.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -4,6 +4,7 @@
 // this browser is a yes/no hint so the header can say "Account" before the server answers.
 import { load, save, remove } from './storage';
 import type { GameId } from './grades';
+import { signupTags } from './visitor';
 
 const HINT = 'acct';
 export const signedInHint = () => load<boolean>(HINT, false) === true;
@@ -75,8 +76,9 @@ export function me(fresh = false): Promise<Me> {
 /* ---------- Email code ---------- */
 export const startEmail = (email: string) => api<{ ok: boolean; message: string }>('start', { email });
 
-export async function verifyEmail(email: string, code: string) {
-  const r = await api<{ ok: boolean; passkeys: number; newAccount: boolean }>('verify', { email, code });
+export async function verifyEmail(email: string, code: string, opts: { news?: boolean } = {}) {
+  // Where this player first came from (if known), so sign-ups can be counted per source.
+  const r = await api<{ ok: boolean; passkeys: number; newAccount: boolean }>('verify', { email, code, ...signupTags(), ...(opts.news ? { news: true } : {}) });
   await afterSignIn();
   return r;
 }

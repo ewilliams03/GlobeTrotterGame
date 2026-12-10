@@ -1,30 +1,32 @@
-// Anonymous, aggregate analytics for the site owner's dashboard.
-// No cookies, nothing stored in this browser, no ID of any kind. Each event says only what
-// happened (a page was viewed, a game was finished with this score), never who did it.
-// Browsers that send Do Not Track or Global Privacy Control are skipped entirely.
+// Analytics for the site owner's dashboard: what was viewed, which games were finished and how
+// well, and (outside the EU/UK) where each player first came from and whether they came back.
+// See visitor.ts for the origin and visitor ID, and privacy.html for the plain-words version.
 import { MOVING } from './move';
+import { arrival, finishTags, isFirstVisit, remember } from './visitor';
+import { dayKey } from './daily';
 
 type Event =
   | { t: 'view'; path: string; ref: string; dev: 'phone' | 'tablet' | 'computer' }
   | { t: 'leave'; secs: number }
   | { t: 'finish'; game: string; pct: number; grade: string; puzzle: number; secs: number };
 
-const optedOut = () => {
-  const n = navigator as Navigator & { globalPrivacyControl?: boolean };
-  return n.globalPrivacyControl === true || n.doNotTrack === '1';
-};
-const skip = () => MOVING || optedOut() || location.pathname.startsWith('/admin') || !/^https?:$/.test(location.protocol);
+const skip = () => MOVING || location.pathname.startsWith('/admin') || !/^https?:$/.test(location.protocol);
+
+function send(body: string, leaving: boolean): Promise<Response | null> {
+  try {
+    // While leaving the page, a beacon is the only request the browser reliably finishes.
+    if (leaving && navigator.sendBeacon?.('/api/track', new Blob([body], { type: 'application/json' }))) return Promise.resolve(null);
+    return fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'omit' }).catch(() => null);
+  } catch {
+    /* never let analytics break the page */
+    return Promise.resolve(null);
+  }
+}
 
 export function track(ev: Event, leaving = false) {
   if (skip()) return;
-  const body = JSON.stringify(ev);
-  try {
-    // While leaving the page, a beacon is the only request the browser reliably finishes.
-    if (leaving && navigator.sendBeacon?.('/api/track', new Blob([body], { type: 'application/json' }))) return;
-    void fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'omit' }).catch(() => {});
-  } catch {
-    /* never let analytics break the page */
-  }
+  const extra = ev.t === 'finish' ? finishTags() : {};
+  void send(JSON.stringify({ ...ev, ...extra }), leaving);
 }
 
 /** Page view now, then the time the page was actually on screen when it's left. */
@@ -39,7 +41,15 @@ export function trackPage() {
   }
   const w = Math.min(screen.width, screen.height);
   const dev = w < 600 ? 'phone' : w < 1000 && navigator.maxTouchPoints > 0 ? 'tablet' : 'computer';
-  track({ t: 'view', path: location.pathname.replace(/\/$/, '') || '/', ref: ref || 'direct', dev });
+  // The first view also carries this visit's source; the reply says whether we may remember it.
+  const a = arrival();
+  const first = isFirstVisit();
+  const view = { t: 'view', path: location.pathname.replace(/\/$/, '') || '/', ref: ref || 'direct', dev, src: a.src, c: a.c, ...(first ? { first: true, fd: dayKey() } : {}) };
+  void send(JSON.stringify(view), false).then(async (res) => {
+    if (!first || !res || res.status !== 200) return;
+    const { eu } = (await res.json().catch(() => ({ eu: true }))) as { eu?: boolean };
+    remember(eu !== false);
+  });
 
   let shownSince = document.hidden ? 0 : performance.now();
   let total = 0;

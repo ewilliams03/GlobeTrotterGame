@@ -1,15 +1,25 @@
-// Anonymous, aggregate analytics. Nothing here identifies a person:
-// - no cookies, nothing stored in the visitor's browser
-// - unique visitors are counted by adding a one-way hash of (daily secret + IP + browser) to a
-//   Redis HyperLogLog, which can only report "how many distinct", never list them; the secret
-//   changes every day, so the same visitor can't be linked across days, and the IP is never stored
-// - games send only: which game, score %, puzzle number, seconds taken
+// Analytics for the owner's dashboard.
+// - Page views, finished games (game, score %, puzzle number, seconds taken), devices, referrers.
+// - Unique visitors per day: a HyperLogLog of the visitor ID (see src/shared/visitor.ts) or, without
+//   one, of a one-way hash of (daily secret + IP + browser). The IP itself is never stored.
+// - Outside the EU/UK: where each player first came from (?src= / ?c= link tags or the referring
+//   site), counted as new visitors, players and returns per source. In the EU/UK (decided from
+//   Vercel's x-vercel-ip-country header) only the anonymous totals are kept.
 import { createHash } from 'node:crypto';
 import { pipeline, redisReady, redisSecret, dayKey, TTL } from './_lib/redis.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const PAGES = new Set(['/', '/about', '/account', '/privacy', '/terms', ...[...GAMES].map((g) => `/games/${g}`)]);
 const ok = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+const answer = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+// EU and EEA, the UK and Switzerland: consent rules apply to device storage, so no origin or ID there.
+const EU = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' '));
+const TAG = /^[a-z0-9._-]{1,60}$/;
+const tagOf = (ev) => (TAG.test(String(ev.src)) ? `${ev.src}|${TAG.test(String(ev.c)) ? ev.c : ''}` : null);
+const VID = /^[A-Za-z0-9_-]{22}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ageOf = (fd, today) => (DAY.test(String(fd)) ? Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${fd}T12:00:00Z`)) / 86_400_000) : NaN);
 
 let windowStart = 0;
 let windowCount = 0;
@@ -46,10 +56,20 @@ export async function POST(request) {
   const ip = (request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for') || '').split(',')[0].trim();
   const ua = request.headers.get('user-agent') || '';
   if (/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(ua)) return ok();
-  const visitor = createHash('sha256').update(`${redisSecret()}|${day}|${ip}|${ua}`).digest('base64url').slice(0, 22);
+  const eu = EU.has((request.headers.get('x-vercel-ip-country') || '').toUpperCase());
+  const visitor = !eu && VID.test(String(ev.vid)) ? ev.vid : createHash('sha256').update(`${redisSecret()}|${day}|${ip}|${ua}`).digest('base64url').slice(0, 22);
+  const tag = eu ? null : tagOf(ev);
+  const age = ageOf(ev.fd, day);
 
   const cmds = [];
   const touch = (key) => cmds.push(['EXPIRE', key, TTL]);
+  // Per-source counts. coh:<first day> holds, per "source|campaign": n (new visitors), r1 (came back
+  // the next day) and r7 (came back within a week); d:<day>:new and d:<day>:srcp hold new visitors
+  // and players per source for that day.
+  const cohort = (field) => {
+    cmds.push(['HINCRBY', `coh:${ev.fd}`, `${tag}|${field}`, 1]);
+    touch(`coh:${ev.fd}`);
+  };
 
   if (ev.t === 'view') {
     const path = PAGES.has(ev.path) ? ev.path : 'other';
@@ -57,6 +77,12 @@ export async function POST(request) {
     const dev = ev.dev === 'phone' || ev.dev === 'tablet' ? ev.dev : 'computer';
     cmds.push(['PFADD', k('hll:v'), visitor], ['INCR', k('views')], ['HINCRBY', k('pages'), path, 1], ['HINCRBY', k('refs'), ref, 1], ['HINCRBY', k('dev'), dev, 1]);
     ['hll:v', 'views', 'pages', 'refs', 'dev'].forEach((s) => touch(k(s)));
+    // A first visit: the device's own date may be a day either side of New York's.
+    if (tag && ev.first === true && Math.abs(age) <= 1) {
+      cohort('n');
+      cmds.push(['HINCRBY', k('new'), tag, 1]);
+      touch(k('new'));
+    }
   } else if (ev.t === 'leave') {
     const secs = Math.round(Number(ev.secs));
     if (!Number.isFinite(secs) || secs < 1) return ok();
@@ -91,6 +117,14 @@ export async function POST(request) {
       cmds.push(['HINCRBY', `pz:${ev.game}`, `${puzzle}:sum`, pct], ['HINCRBY', `pz:${ev.game}`, `${puzzle}:n`, 1]);
       touch(`pz:${ev.game}`);
     }
+    if (tag) {
+      if (ev.dayFirst === true) {
+        cmds.push(['HINCRBY', k('srcp'), tag, 1]);
+        touch(k('srcp'));
+      }
+      if (ev.r1 === true && age >= 0 && age <= 2) cohort('r1');
+      if (ev.r7 === true && age >= 0 && age <= 8) cohort('r7');
+    }
   } else {
     return ok();
   }
@@ -100,7 +134,8 @@ export async function POST(request) {
   } catch {
     /* analytics must never break the site */
   }
-  return ok();
+  // A view's reply tells the page whether it may remember where the visitor came from.
+  return ev.t === 'view' ? answer({ eu }) : ok();
 }
 
 export function GET() {

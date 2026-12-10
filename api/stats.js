@@ -140,6 +140,43 @@ export async function GET(request) {
     /* accounts are optional on the dashboard */
   }
 
+  // Sources: per "source|campaign", new visitors, player-days, sign-ups, and how many came back
+  // the next day / within a week (only counting first-visit days old enough to tell).
+  let sources = [];
+  try {
+    const sr = await pipeline(uniqDays.flatMap((d) => [['HGETALL', `d:${d}:new`], ['HGETALL', `d:${d}:srcp`], ['HGETALL', `d:${d}:srcsu`], ['HGETALL', `coh:${d}`]]));
+    const today = uniqDays[uniqDays.length - 1];
+    const ageOf = (d) => Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${d}T12:00:00Z`)) / 86_400_000);
+    const rows = {};
+    const row = (tag) => (rows[tag] ??= { newVisitors: 0, playerDays: 0, signups: 0, n1: 0, r1: 0, n7: 0, r7: 0 });
+    uniqDays.forEach((d, i) => {
+      for (const [tag, v] of Object.entries(hashToObj(sr[i * 4]))) row(tag).newVisitors += v;
+      for (const [tag, v] of Object.entries(hashToObj(sr[i * 4 + 1]))) row(tag).playerDays += v;
+      for (const [tag, v] of Object.entries(hashToObj(sr[i * 4 + 2]))) row(tag).signups += v;
+      const age = ageOf(d);
+      for (const [field, v] of Object.entries(hashToObj(sr[i * 4 + 3]))) {
+        const cut = field.lastIndexOf('|');
+        const tag = field.slice(0, cut);
+        const kind = field.slice(cut + 1);
+        const r = row(tag);
+        if (kind === 'n') {
+          if (age >= 2) r.n1 += v;
+          if (age >= 8) r.n7 += v;
+        } else if (kind === 'r1' && age >= 2) r.r1 += v;
+        else if (kind === 'r7' && age >= 8) r.r7 += v;
+      }
+    });
+    const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
+    sources = Object.entries(rows)
+      .map(([tag, r]) => {
+        const [source, campaign] = tag.split('|');
+        return { source, campaign, newVisitors: r.newVisitors, playerDays: r.playerDays, signups: r.signups, day1Return: pct(r.r1, r.n1), week1Return: pct(r.r7, r.n7), cohort1: r.n1, cohort7: r.n7 };
+      })
+      .sort((a, b) => b.newVisitors - a.newVisitors || b.playerDays - a.playerDays);
+  } catch {
+    /* sources are optional on the dashboard */
+  }
+
   const sum = (key) => series.reduce((a, d) => a + d[key], 0);
   return json(200, {
     range: { from: uniqDays[0], to: uniqDays[uniqDays.length - 1], days: uniqDays.length },
@@ -159,5 +196,6 @@ export async function GET(request) {
     devices: totals.dev,
     games,
     accounts,
+    sources,
   });
 }

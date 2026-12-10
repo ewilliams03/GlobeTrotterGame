@@ -130,8 +130,12 @@ const actions = {
       const [set] = await pipeline([['SET', `acct:email:${eid}`, uid, 'NX']]);
       if (set === 'OK') {
         isNew = true;
+        // Where the player first came from (sent by the page, outside the EU/UK only), for sign-ups per source.
+        const tag = /^[a-z0-9._-]{1,60}$/.test(String(body.src)) ? `${body.src}|${/^[a-z0-9._-]{1,60}$/.test(String(body.c)) ? body.c : ''}` : '';
+        const origin = tag ? ['src', tag, ...(/^[A-Za-z0-9_-]{22}$/.test(String(body.vid)) ? ['vid', body.vid] : [])] : [];
         await pipeline([
-          ['HSET', `acct:user:${uid}`, 'enc', encryptEmail(email), 'eid', eid, 'created', Date.now(), 'seen', Date.now()],
+          ['HSET', `acct:user:${uid}`, 'enc', encryptEmail(email), 'eid', eid, 'created', Date.now(), 'seen', Date.now(), ...origin],
+          ...(tag ? [['HINCRBY', `d:${dayKey()}:srcsu`, tag, 1], ['EXPIRE', `d:${dayKey()}:srcsu`, TTL]] : []),
           ['SADD', 'acct:users', uid],
           ['INCR', `d:${dayKey()}:signups`],
           ['EXPIRE', `d:${dayKey()}:signups`, TTL],

@@ -30,6 +30,7 @@ interface Stats {
   devices: Record<string, number>;
   games: Game[];
   accounts?: { total: number; signups: number; signins: number; activeSignedIn: number };
+  sources?: { source: string; campaign: string; newVisitors: number; playerDays: number; signups: number; day1Return: number | null; week1Return: number | null; cohort1: number; cohort7: number }[];
 }
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -222,6 +223,33 @@ function render(s: Stats) {
   const wrap = h('div', 'ad-table-wrap');
   wrap.append(table);
   $('games-table').replaceChildren(wrap, legend);
+
+  // Outreach table: one row per source and campaign.
+  const src = s.sources ?? [];
+  if (!src.length) $('sources').replaceChildren(h('p', 'ad-empty', 'No tagged visits yet.'));
+  else {
+    const t = h('table', 'ad-table');
+    const hr = h('tr');
+    ['Source', 'Campaign', 'New visitors', 'Player-days', 'Sign-ups', 'Back next day', 'Back within a week'].forEach((x) => hr.append(h('th', '', x)));
+    t.append(hr);
+    const rate = (p: number | null, n: number) => (p === null ? '–' : `${p}% of ${fmt(n)}`);
+    for (const r of src.slice(0, 40)) {
+      const tr = h('tr');
+      tr.append(
+        h('td', 'ad-t-name', r.source === 'direct' ? 'Direct or unknown' : r.source),
+        h('td', '', r.campaign || '–'),
+        h('td', 'ad-num', fmt(r.newVisitors)),
+        h('td', 'ad-num', fmt(r.playerDays)),
+        h('td', 'ad-num', fmt(r.signups)),
+        h('td', 'ad-num', rate(r.day1Return, r.cohort1)),
+        h('td', 'ad-num', rate(r.week1Return, r.cohort7)),
+      );
+      t.append(tr);
+    }
+    const w = h('div', 'ad-table-wrap');
+    w.append(t);
+    $('sources').replaceChildren(w);
+  }
 
   ranked($('refs'), s.refs, (k) => (k === 'direct' ? 'Direct or unknown' : k));
   ranked($('pages'), s.pages, (k) => PAGE_NAMES[k] ?? GAME_NAMES[k.replace('/games/', '')] ?? k);
