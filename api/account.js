@@ -174,12 +174,12 @@ const actions = {
   async me(request) {
     const user = await currentUser(request);
     if (!user) return json(200, { signedIn: false });
-    const [row] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'created', 'news']]);
-    const [created, news] = Array.isArray(row) ? row : [];
+    const [row] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'created', 'news', 'avatar']]);
+    const [created, news, avatar] = Array.isArray(row) ? row : [];
     // Re-issue the cookie so a device that keeps coming back stays signed in.
     return json(
       200,
-      { signedIn: true, email: await userEmail(user.uid), passkeys: await passkeyCount(user.uid), created: Number(created) || null, news: news === '1' },
+      { signedIn: true, email: await userEmail(user.uid), passkeys: await passkeyCount(user.uid), created: Number(created) || null, news: news === '1', avatar: avatar || null },
       { 'set-cookie': sessionCookie(user.token) },
     );
   },

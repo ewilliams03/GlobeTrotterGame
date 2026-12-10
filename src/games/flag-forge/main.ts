@@ -12,17 +12,9 @@ import { showGrade } from '../../shared/grades';
 import { addTestReset } from '../../shared/testing';
 import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop } from '../../shared/session';
 import { loadToday, showLoadError } from '../../shared/bank';
+import { COLOURS, COLOUR_NAME, HEX, SYMBOLS, LAYOUTS, layoutOf, symbolOf, drawFlag, layoutTray, symbolTray, type Colour, type Layout, type Spec } from './shapes';
 
 /* ---------- Model ---------- */
-type Layout = 'plain' | 'h2' | 'h3' | 'v2' | 'v3' | 'nordic';
-type Symbol = 'none' | 'star' | 'crescent' | 'sun' | 'disc' | 'emblem';
-type Colour = 'red' | 'white' | 'blue' | 'lightblue' | 'green' | 'yellow' | 'black' | 'orange';
-interface Spec {
-  layout: Layout;
-  colors: (Colour | null)[];
-  symbol: Symbol;
-  symbolColor?: Colour | null;
-}
 interface Flag {
   code: string;
   name: string;
@@ -42,36 +34,8 @@ interface State {
   counted: boolean;
 }
 
-const HEX: Record<Colour, string> = {
-  red: '#d52b1e',
-  white: '#ffffff',
-  blue: '#0b3d91',
-  lightblue: '#75aadb',
-  green: '#138a36',
-  yellow: '#fcd116',
-  black: '#141414',
-  orange: '#ff8200',
-};
-const COLOUR_NAME: Record<Colour, string> = { red: 'Red', white: 'White', blue: 'Dark blue', lightblue: 'Light blue', green: 'Green', yellow: 'Yellow', black: 'Black', orange: 'Orange' };
-const COLOURS = Object.keys(HEX) as Colour[];
-const LAYOUTS: { id: Layout; label: string; slots: number; slotNames: string[] }[] = [
-  { id: 'v3', label: '3 vertical', slots: 3, slotNames: ['Left', 'Middle', 'Right'] },
-  { id: 'h3', label: '3 horizontal', slots: 3, slotNames: ['Top', 'Middle', 'Bottom'] },
-  { id: 'v2', label: '2 vertical', slots: 2, slotNames: ['Left', 'Right'] },
-  { id: 'h2', label: '2 horizontal', slots: 2, slotNames: ['Top', 'Bottom'] },
-  { id: 'nordic', label: 'Nordic cross', slots: 2, slotNames: ['Field', 'Cross'] },
-  { id: 'plain', label: 'Plain', slots: 1, slotNames: ['Field'] },
-];
-const SYMBOLS: { id: Symbol; label: string; coloured: boolean }[] = [
-  { id: 'none', label: 'None', coloured: false },
-  { id: 'star', label: 'Star', coloured: true },
-  { id: 'crescent', label: 'Crescent & star', coloured: true },
-  { id: 'sun', label: 'Sun', coloured: true },
-  { id: 'disc', label: 'Disc', coloured: true },
-  { id: 'emblem', label: 'Coat of arms', coloured: false },
-];
-const layoutOf = (id: Layout) => LAYOUTS.find((l) => l.id === id)!;
-const symbolOf = (id: Symbol) => SYMBOLS.find((s) => s.id === id)!;
+/** Plain stripes: the right colours in the wrong direction still score. */
+const STRIPES: Layout[] = ['h2', 'h3', 'v2', 'v3', 'h121', 'v121'];
 const FREE_HINTS = 3;
 
 const flagUrls = import.meta.glob('/node_modules/flag-icons/flags/4x3/*.svg', {
@@ -106,7 +70,7 @@ function sanitize(s: State | null): State {
       a?.spec &&
       LAYOUTS.some((l) => l.id === a.spec.layout) &&
       Array.isArray(a.spec.colors) &&
-      a.spec.colors.length === layoutOf(a.spec.layout).slots &&
+      a.spec.colors.length === layoutOf(a.spec.layout).slots.length &&
       a.spec.colors.every(colour) &&
       SYMBOLS.some((x) => x.id === a.spec.symbol) &&
       colour(a.spec.symbolColor ?? null) &&
@@ -144,98 +108,6 @@ $('puzzle-meta').textContent = `No. ${puzzleNo} · ${new Intl.DateTimeFormat(und
   month: 'short',
 }).format(new Date())}`;
 
-/* ---------- Drawing a flag from a spec ---------- */
-const add = (parent: Element, tag: string, attrs: Record<string, string>) => {
-  const n = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  parent.appendChild(n);
-  return n;
-};
-const EMPTY = '#e9e4d8';
-
-function starPoints(cx: number, cy: number, R: number): string {
-  const pts: string[] = [];
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? R * 0.4 : R;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
-  }
-  return pts.join(' ');
-}
-
-function drawFlag(svg: SVGSVGElement, spec: Spec) {
-  const W = 300;
-  const H = 200;
-  svg.replaceChildren();
-  const fill = (i: number) => (spec.colors[i] ? HEX[spec.colors[i]!] : EMPTY);
-  const L = spec.layout;
-  if (L === 'plain') add(svg, 'rect', { width: String(W), height: String(H), fill: fill(0) });
-  if (L === 'h2' || L === 'h3' || L === 'v2' || L === 'v3') {
-    const n = L.endsWith('3') ? 3 : 2;
-    for (let i = 0; i < n; i++) {
-      const horizontal = L.startsWith('h');
-      add(svg, 'rect', horizontal
-        ? { x: '0', y: String((H / n) * i), width: String(W), height: String(H / n + 0.5), fill: fill(i) }
-        : { x: String((W / n) * i), y: '0', width: String(W / n + 0.5), height: String(H), fill: fill(i) });
-    }
-  }
-  if (L === 'nordic') {
-    add(svg, 'rect', { width: String(W), height: String(H), fill: fill(0) });
-    add(svg, 'rect', { x: '84', y: '0', width: '34', height: String(H), fill: fill(1) });
-    add(svg, 'rect', { x: '0', y: '83', width: String(W), height: '34', fill: fill(1) });
-  }
-  // Empty slots get a faint dashed outline so it's clear something is missing.
-  if (spec.colors.some((c) => !c)) add(svg, 'rect', { x: '1', y: '1', width: String(W - 2), height: String(H - 2), fill: 'none', stroke: '#b9b2a2', 'stroke-dasharray': '6 5', 'stroke-width': '2' });
-
-  const cx = W / 2;
-  const cy = H / 2;
-  const sc = spec.symbolColor ? HEX[spec.symbolColor] : '#9a9384';
-  switch (spec.symbol) {
-    case 'star':
-      add(svg, 'polygon', { points: starPoints(cx, cy, 42), fill: sc });
-      break;
-    case 'crescent': {
-      // A real crescent shape (a disc of r 46 at cx-12 minus one of r 37 at cx), not a disc covered by a
-      // second disc in the first colour, which showed up as a stray circle on striped flags.
-      // The two circles cross at (cx + 25.1, cy ± 27.2).
-      const [ix, iy] = [cx + 25.125, 27.16];
-      add(svg, 'path', {
-        d: `M${ix} ${cy - iy}A46 46 0 1 0 ${ix} ${cy + iy}A37 37 0 1 1 ${ix} ${cy - iy}Z`,
-        fill: sc,
-      });
-      add(svg, 'polygon', { points: starPoints(cx + 44, cy, 20), fill: sc, transform: `rotate(-18 ${cx + 44} ${cy})` });
-      break;
-    }
-    case 'sun': {
-      const g = add(svg, 'g', { fill: sc });
-      for (let i = 0; i < 16; i++) {
-        const a = (i * Math.PI) / 8;
-        const r1 = 26;
-        const r2 = i % 2 ? 38 : 44;
-        add(g, 'polygon', {
-          points: [
-            [cx + r1 * Math.cos(a - 0.12), cy + r1 * Math.sin(a - 0.12)],
-            [cx + r2 * Math.cos(a), cy + r2 * Math.sin(a)],
-            [cx + r1 * Math.cos(a + 0.12), cy + r1 * Math.sin(a + 0.12)],
-          ].map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' '),
-        });
-      }
-      add(g, 'circle', { cx: String(cx), cy: String(cy), r: '24' });
-      break;
-    }
-    case 'disc':
-      add(svg, 'circle', { cx: String(cx), cy: String(cy), r: '58', fill: sc });
-      break;
-    case 'emblem': {
-      // A generic shield stands in for any national coat of arms or emblem.
-      const g = add(svg, 'g', { transform: `translate(${cx - 26} ${cy - 32})` });
-      add(g, 'path', { d: 'M26 0 52 8v22c0 18-12 30-26 34C12 60 0 48 0 30V8Z', fill: '#c99a2e', stroke: '#6e5212', 'stroke-width': '2.5' });
-      add(g, 'path', { d: 'M26 12 40 17v13c0 10-6 17-14 20-8-3-14-10-14-20V17Z', fill: '#2f6b3a' });
-      break;
-    }
-  }
-}
-
 /* ---------- Scoring ---------- */
 interface Check {
   label: string;
@@ -248,10 +120,10 @@ function evaluate(target: Spec, guess: Spec): Check[] {
   checks.push({ label: 'Layout', ok: guess.layout === target.layout, detail: tl.label });
   // Stripes in the right order still count when only the direction is wrong (three across for three
   // down, say): the layout check already takes the point for that.
-  const striped = (l: Layout) => l !== 'nordic' && l !== 'plain';
+  const striped = (l: Layout) => STRIPES.includes(l);
   const sameSlots =
-    guess.layout === target.layout || (striped(guess.layout) && striped(target.layout) && layoutOf(guess.layout).slots === tl.slots);
-  tl.slotNames.forEach((slot, i) => {
+    guess.layout === target.layout || (striped(guess.layout) && striped(target.layout) && layoutOf(guess.layout).slots.length === tl.slots.length);
+  tl.slots.forEach((slot, i) => {
     const want = target.colors[i] as Colour;
     checks.push({ label: `${slot} colour`, ok: sameSlots && guess.colors[i] === want, detail: COLOUR_NAME[want] });
   });
@@ -281,12 +153,12 @@ function chip(key: string, label: string, pressed: boolean, onClick: () => void,
 
 function layoutIcon(id: Layout): SVGSVGElement {
   const s = document.createElementNS(NS, 'svg') as SVGSVGElement;
-  s.setAttribute('width', '27');
-  s.setAttribute('height', '18');
-  s.setAttribute('viewBox', '0 0 300 200');
+  s.setAttribute('width', '28');
+  s.setAttribute('height', '21');
+  s.setAttribute('viewBox', '0 0 400 300');
   s.setAttribute('aria-hidden', 'true');
-  const shades: Colour[] = id === 'nordic' ? ['lightblue', 'white'] : ['lightblue', 'white', 'blue'];
-  drawFlag(s, { layout: id, colors: shades.slice(0, layoutOf(id).slots), symbol: 'none' });
+  const shades: Colour[] = ['lightblue', 'white', 'blue', 'yellow', 'red'];
+  drawFlag(s, { layout: id, colors: shades.slice(0, layoutOf(id).slots.length), symbol: 'none' });
   return s;
 }
 
@@ -312,14 +184,22 @@ function renderTools() {
   const a = state.attempts[state.cursor];
   const spec = a.spec;
   const lay = layoutOf(spec.layout);
-  activeSlot = Math.min(activeSlot, lay.slots - 1);
+  activeSlot = Math.min(activeSlot, lay.slots.length - 1);
+  const flag = flags[state.cursor];
+  const seed = `${todayKey}:${flag.code}`;
+
+  // Progress saved before an update may hold a choice outside today's tray; keep it pickable.
+  const layouts = layoutTray(flag.spec.layout, seed);
+  if (!layouts.some((l) => l.id === spec.layout)) layouts.push(layoutOf(spec.layout));
+  const symbols = symbolTray(flag.spec.symbol, seed);
+  if (!symbols.some((s) => s.id === spec.symbol)) symbols.push(symbolOf(spec.symbol));
 
   $('layouts').replaceChildren(
-    ...LAYOUTS.map((l) => {
+    ...layouts.map((l) => {
       const b = chip(`layout-${l.id}`, l.label, spec.layout === l.id, () => {
         if (a.hinted) return;
         spec.layout = l.id;
-        spec.colors = Array.from({ length: l.slots }, (_, i) => spec.colors[i] ?? null);
+        spec.colors = Array.from({ length: l.slots.length }, (_, i) => spec.colors[i] ?? null);
         activeSlot = spec.colors.findIndex((c) => !c);
         if (activeSlot < 0) activeSlot = 0;
         update();
@@ -331,7 +211,7 @@ function renderTools() {
 
   $('slot-note').textContent = `pick a slot, then a colour`;
   $('slots').replaceChildren(
-    ...lay.slotNames.map((name, i) => {
+    ...lay.slots.map((name, i) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'slot';
@@ -363,7 +243,7 @@ function renderTools() {
   );
 
   $('symbols').replaceChildren(
-    ...SYMBOLS.map((s) =>
+    ...symbols.map((s) =>
       chip(`symbol-${s.id}`, s.label, spec.symbol === s.id, () => {
         spec.symbol = s.id;
         if (!s.coloured) spec.symbolColor = null;
@@ -543,7 +423,7 @@ function reset() {
   if (busy || scored(a)) return;
   haptic.tap();
   const keepLayout = a.hinted ? flags[state.cursor].spec.layout : 'v3';
-  a.spec = { layout: keepLayout, colors: Array.from({ length: layoutOf(keepLayout).slots }, () => null), symbol: 'none', symbolColor: null };
+  a.spec = { layout: keepLayout, colors: Array.from({ length: layoutOf(keepLayout).slots.length }, () => null), symbol: 'none', symbolColor: null };
   activeSlot = 0;
   update();
 }
@@ -557,7 +437,7 @@ function useHint() {
   const target = flags[i].spec.layout;
   if (a.spec.layout !== target) {
     a.spec.layout = target;
-    a.spec.colors = Array.from({ length: layoutOf(target).slots }, (_, k) => a.spec.colors[k] ?? null);
+    a.spec.colors = Array.from({ length: layoutOf(target).slots.length }, (_, k) => a.spec.colors[k] ?? null);
   }
   activeSlot = firstEmpty();
   update();
@@ -642,7 +522,7 @@ function renderResult() {
       const pair = document.createElement('div');
       pair.className = 'pair';
       const mine = document.createElementNS(NS, 'svg') as SVGSVGElement;
-      mine.setAttribute('viewBox', '0 0 300 200');
+      mine.setAttribute('viewBox', '0 0 400 300');
       mine.setAttribute('aria-hidden', 'true');
       drawFlag(mine, a.spec);
       const real = document.createElement('img');

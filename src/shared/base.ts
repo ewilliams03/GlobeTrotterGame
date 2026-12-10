@@ -20,18 +20,9 @@ document.querySelectorAll<HTMLElement>('[data-year]').forEach((el) => {
   el.textContent = String(new Date().getFullYear());
 });
 
-/* ---------- A quiet "Sign in" / "Account" link at the end of the header nav ---------- */
-import { signedInHint, me } from './account';
-(() => {
-  const nav = document.querySelector<HTMLElement>('.site-nav');
-  if (!nav || location.pathname.startsWith('/admin')) return;
-  const a = document.createElement('a');
-  a.href = '/account';
-  a.className = 'nav-account';
-  a.textContent = signedInHint() ? 'Account' : 'Sign in';
-  if (location.pathname.replace(/\/$/, '') === '/account') a.setAttribute('aria-current', 'page');
-  nav.append(a);
-})();
+import { me } from './account';
+import { buildNav } from './nav';
+buildNav();
 
 /* ---------- Sound on/off, in the header on every page ---------- */
 import { soundOn, setSound, sound } from './sound';
@@ -69,53 +60,6 @@ import { soundOn, setSound, sound } from './sound';
   });
   draw();
   bar.append(button);
-})();
-
-/* ---------- Bottom tab bar for phones (and the installed app, which has no browser back button) ---------- */
-import { icon } from './icons';
-(() => {
-  const path = window.location.pathname.replace(/\/$/, '') || '/';
-  const tabs: [string, string, string, boolean][] = [
-    ['/', 'Games', 'home', path === '/' || path.startsWith('/games')],
-    ['/#report', 'Today', 'report', false],
-    ['/about', 'About', 'info', path === '/about'],
-    ['/account', signedInHint() ? 'Account' : 'Sign in', 'person', path === '/account'],
-  ];
-  const nav = document.createElement('nav');
-  nav.className = 'tabbar';
-  nav.setAttribute('aria-label', 'App');
-  for (const [href, label, ic, current] of tabs) {
-    const a = document.createElement('a');
-    a.href = href;
-    if (current) a.setAttribute('aria-current', 'page');
-    const text = document.createElement('span');
-    text.textContent = label;
-    a.append(icon(ic, 22), text);
-    nav.append(a);
-  }
-  document.body.append(nav);
-  // On the landing page, "Today" lights up while the report card is the target.
-  if (path === '/') {
-    const [games, today] = nav.querySelectorAll('a');
-    const sync = () => {
-      const onReport = window.location.hash === '#report';
-      games.toggleAttribute('aria-current', !onReport);
-      if (!onReport) games.setAttribute('aria-current', 'page');
-      if (onReport) today.setAttribute('aria-current', 'page');
-      else today.removeAttribute('aria-current');
-    };
-    sync();
-    window.addEventListener('hashchange', sync);
-    // Already on the landing page: "Games" just glides back to the top instead of reloading it.
-    games.addEventListener('click', (e) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      if (window.location.hash) history.pushState(null, '', '/');
-      sync();
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-    });
-  }
 })();
 
 /* ---------- Ask the server once per visit who's signed in ---------- */

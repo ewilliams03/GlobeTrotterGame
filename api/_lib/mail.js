@@ -153,7 +153,7 @@ export async function sendStreakEmail(email, uid, streak) {
   const r = await resend('POST', '/emails', {
     from: process.env.NEWS_FROM || 'Trotle <hello@playtrotle.com>',
     to: [email],
-    subject: `🔥 Your ${streak}-day Trotle streak ends at midnight`,
+    subject: `Your ${streak}-day Trotle streak ends at midnight`,
     text,
     headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   }).catch(() => null);

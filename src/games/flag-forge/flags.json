@@ -1,5 +1,5 @@
 {
-  "_note": "Simplified specs that the builder can reproduce exactly. Only flags whose design is fully captured by layout + colours + one centred symbol are used. Checked against each country's 'Flag of ...' Wikipedia article.",
+  "_note": "Specs the builder can draw: layout, main colours and main symbol are right; fine detail may be simplified (see content/flag-forge-builder.md). Checked against each country's 'Flag of ...' Wikipedia article.",
   "flags": {
     "fr": {
       "layout": "v3",
@@ -560,6 +560,1233 @@
         "red"
       ],
       "symbol": "emblem"
+    },
+    "al": {
+      "layout": "plain",
+      "colors": [
+        "red"
+      ],
+      "symbol": "bird",
+      "symbolColor": "black"
+    },
+    "ag": {
+      "layout": "vee",
+      "colors": [
+        "red",
+        "black",
+        "blue",
+        "white"
+      ],
+      "symbol": "sun",
+      "symbolColor": "yellow"
+    },
+    "ao": {
+      "layout": "h2",
+      "colors": [
+        "red",
+        "black"
+      ],
+      "symbol": "emblem"
+    },
+    "au": {
+      "layout": "unionCanton",
+      "colors": [
+        "blue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "bs": {
+      "layout": "tri3",
+      "colors": [
+        "black",
+        "lightblue",
+        "yellow",
+        "lightblue"
+      ],
+      "symbol": "none"
+    },
+    "bh": {
+      "layout": "serrated",
+      "colors": [
+        "white",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "bb": {
+      "layout": "v3",
+      "colors": [
+        "blue",
+        "yellow",
+        "blue"
+      ],
+      "symbol": "emblem"
+    },
+    "by": {
+      "layout": "barH2",
+      "colors": [
+        "white",
+        "red",
+        "green"
+      ],
+      "symbol": "none"
+    },
+    "bz": {
+      "layout": "h121",
+      "colors": [
+        "red",
+        "blue",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "bj": {
+      "layout": "barH2",
+      "colors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "bt": {
+      "layout": "splitUp",
+      "colors": [
+        "yellow",
+        "orange"
+      ],
+      "symbol": "emblem"
+    },
+    "ba": {
+      "layout": "splitDown",
+      "colors": [
+        "yellow",
+        "blue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "bw": {
+      "layout": "bands5",
+      "colors": [
+        "lightblue",
+        "white",
+        "black",
+        "lightblue"
+      ],
+      "symbol": "none"
+    },
+    "br": {
+      "layout": "diamond",
+      "colors": [
+        "green",
+        "yellow"
+      ],
+      "symbol": "disc",
+      "symbolColor": "blue"
+    },
+    "bn": {
+      "layout": "twobands",
+      "colors": [
+        "yellow",
+        "white",
+        "black"
+      ],
+      "symbol": "emblem"
+    },
+    "bi": {
+      "layout": "saltire",
+      "colors": [
+        "red",
+        "green",
+        "white"
+      ],
+      "symbol": "stars",
+      "symbolColor": "red"
+    },
+    "cv": {
+      "layout": "bands5",
+      "colors": [
+        "blue",
+        "white",
+        "red",
+        "blue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "yellow"
+    },
+    "kh": {
+      "layout": "h121",
+      "colors": [
+        "blue",
+        "red",
+        "blue"
+      ],
+      "symbol": "emblem"
+    },
+    "ca": {
+      "layout": "v121",
+      "colors": [
+        "red",
+        "white",
+        "red"
+      ],
+      "symbol": "tree",
+      "symbolColor": "red"
+    },
+    "cf": {
+      "layout": "h4bar",
+      "colors": [
+        "blue",
+        "white",
+        "green",
+        "yellow",
+        "red"
+      ],
+      "symbol": "star",
+      "symbolColor": "yellow"
+    },
+    "cl": {
+      "layout": "quarters",
+      "colors": [
+        "blue",
+        "white",
+        "red",
+        "red"
+      ],
+      "symbol": "star",
+      "symbolColor": "white"
+    },
+    "cn": {
+      "layout": "canton",
+      "colors": [
+        "red",
+        "red"
+      ],
+      "symbol": "stars",
+      "symbolColor": "yellow"
+    },
+    "km": {
+      "layout": "tri4",
+      "colors": [
+        "green",
+        "yellow",
+        "white",
+        "red",
+        "blue"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "white"
+    },
+    "cg": {
+      "layout": "diagUp",
+      "colors": [
+        "green",
+        "yellow",
+        "yellow",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "cr": {
+      "layout": "bands5",
+      "colors": [
+        "blue",
+        "white",
+        "red",
+        "blue"
+      ],
+      "symbol": "none"
+    },
+    "cu": {
+      "layout": "tri5",
+      "colors": [
+        "red",
+        "blue",
+        "white"
+      ],
+      "symbol": "star",
+      "symbolColor": "white"
+    },
+    "cy": {
+      "layout": "plain",
+      "colors": [
+        "white"
+      ],
+      "symbol": "emblem"
+    },
+    "cz": {
+      "layout": "tri2",
+      "colors": [
+        "blue",
+        "white",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "kp": {
+      "layout": "bands5",
+      "colors": [
+        "blue",
+        "white",
+        "red",
+        "blue"
+      ],
+      "symbol": "star",
+      "symbolColor": "red"
+    },
+    "cd": {
+      "layout": "diagUp",
+      "colors": [
+        "lightblue",
+        "yellow",
+        "red",
+        "lightblue"
+      ],
+      "symbol": "star",
+      "symbolColor": "yellow"
+    },
+    "dj": {
+      "layout": "tri2",
+      "colors": [
+        "white",
+        "lightblue",
+        "green"
+      ],
+      "symbol": "star",
+      "symbolColor": "red"
+    },
+    "dm": {
+      "layout": "triplecross",
+      "colors": [
+        "green",
+        "yellow",
+        "black",
+        "white"
+      ],
+      "symbol": "emblem"
+    },
+    "do": {
+      "layout": "cross",
+      "colors": [
+        "blue",
+        "red",
+        "white"
+      ],
+      "symbol": "emblem"
+    },
+    "gq": {
+      "layout": "tri3",
+      "colors": [
+        "blue",
+        "green",
+        "white",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "er": {
+      "layout": "longtri",
+      "colors": [
+        "red",
+        "green",
+        "lightblue"
+      ],
+      "symbol": "emblem"
+    },
+    "sz": {
+      "layout": "bands5",
+      "colors": [
+        "blue",
+        "yellow",
+        "red",
+        "blue"
+      ],
+      "symbol": "emblem"
+    },
+    "fj": {
+      "layout": "unionCanton",
+      "colors": [
+        "lightblue"
+      ],
+      "symbol": "emblem"
+    },
+    "gm": {
+      "layout": "bands5",
+      "colors": [
+        "red",
+        "white",
+        "blue",
+        "green"
+      ],
+      "symbol": "none"
+    },
+    "ge": {
+      "layout": "cross",
+      "colors": [
+        "white",
+        "white",
+        "red"
+      ],
+      "symbol": "cross",
+      "symbolColor": "red"
+    },
+    "gr": {
+      "layout": "cantonStripes",
+      "colors": [
+        "blue",
+        "white",
+        "blue"
+      ],
+      "symbol": "cross",
+      "symbolColor": "white"
+    },
+    "gd": {
+      "layout": "framedSaltire",
+      "colors": [
+        "red",
+        "yellow",
+        "green"
+      ],
+      "symbol": "star",
+      "symbolColor": "yellow"
+    },
+    "gw": {
+      "layout": "barH2",
+      "colors": [
+        "red",
+        "yellow",
+        "green"
+      ],
+      "symbol": "star",
+      "symbolColor": "black"
+    },
+    "gy": {
+      "layout": "arrow",
+      "colors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "ht": {
+      "layout": "h2",
+      "colors": [
+        "blue",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "hn": {
+      "layout": "h3",
+      "colors": [
+        "lightblue",
+        "white",
+        "lightblue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "lightblue"
+    },
+    "is": {
+      "layout": "nordic2",
+      "colors": [
+        "blue",
+        "white",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "in": {
+      "layout": "h3",
+      "colors": [
+        "orange",
+        "white",
+        "green"
+      ],
+      "symbol": "wheel",
+      "symbolColor": "blue"
+    },
+    "ir": {
+      "layout": "h3",
+      "colors": [
+        "green",
+        "white",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "iq": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "white",
+        "black"
+      ],
+      "symbol": "writing",
+      "symbolColor": "green"
+    },
+    "il": {
+      "layout": "bands5",
+      "colors": [
+        "white",
+        "blue",
+        "white",
+        "white"
+      ],
+      "symbol": "star",
+      "symbolColor": "blue"
+    },
+    "jm": {
+      "layout": "saltire",
+      "colors": [
+        "green",
+        "black",
+        "yellow"
+      ],
+      "symbol": "none"
+    },
+    "jo": {
+      "layout": "tri3",
+      "colors": [
+        "red",
+        "black",
+        "white",
+        "green"
+      ],
+      "symbol": "star",
+      "symbolColor": "white"
+    },
+    "kz": {
+      "layout": "plain",
+      "colors": [
+        "lightblue"
+      ],
+      "symbol": "sun",
+      "symbolColor": "yellow"
+    },
+    "ke": {
+      "layout": "bands5",
+      "colors": [
+        "black",
+        "white",
+        "red",
+        "green"
+      ],
+      "symbol": "emblem"
+    },
+    "ki": {
+      "layout": "waves",
+      "colors": [
+        "red",
+        "white",
+        "blue"
+      ],
+      "symbol": "bird",
+      "symbolColor": "yellow"
+    },
+    "kw": {
+      "layout": "tri3",
+      "colors": [
+        "black",
+        "green",
+        "white",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "lv": {
+      "layout": "stripe",
+      "colors": [
+        "maroon",
+        "white"
+      ],
+      "symbol": "none"
+    },
+    "lb": {
+      "layout": "h121",
+      "colors": [
+        "red",
+        "white",
+        "red"
+      ],
+      "symbol": "tree",
+      "symbolColor": "green"
+    },
+    "ls": {
+      "layout": "h3",
+      "colors": [
+        "blue",
+        "white",
+        "green"
+      ],
+      "symbol": "emblem"
+    },
+    "lr": {
+      "layout": "cantonStripes",
+      "colors": [
+        "red",
+        "white",
+        "blue"
+      ],
+      "symbol": "star",
+      "symbolColor": "white"
+    },
+    "li": {
+      "layout": "h2",
+      "colors": [
+        "blue",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "mg": {
+      "layout": "barH2",
+      "colors": [
+        "white",
+        "red",
+        "green"
+      ],
+      "symbol": "none"
+    },
+    "mw": {
+      "layout": "h3",
+      "colors": [
+        "black",
+        "red",
+        "green"
+      ],
+      "symbol": "sun",
+      "symbolColor": "red"
+    },
+    "my": {
+      "layout": "cantonStripes",
+      "colors": [
+        "red",
+        "white",
+        "blue"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "yellow"
+    },
+    "mv": {
+      "layout": "frame",
+      "colors": [
+        "red",
+        "green"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "white"
+    },
+    "mt": {
+      "layout": "v2",
+      "colors": [
+        "white",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "mh": {
+      "layout": "rays",
+      "colors": [
+        "blue",
+        "orange",
+        "white"
+      ],
+      "symbol": "sun",
+      "symbolColor": "white"
+    },
+    "mr": {
+      "layout": "h121",
+      "colors": [
+        "red",
+        "green",
+        "red"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "yellow"
+    },
+    "mu": {
+      "layout": "h4",
+      "colors": [
+        "red",
+        "blue",
+        "yellow",
+        "green"
+      ],
+      "symbol": "none"
+    },
+    "fm": {
+      "layout": "plain",
+      "colors": [
+        "lightblue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "mn": {
+      "layout": "v3",
+      "colors": [
+        "red",
+        "blue",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "me": {
+      "layout": "frame",
+      "colors": [
+        "yellow",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "mz": {
+      "layout": "tri3",
+      "colors": [
+        "red",
+        "green",
+        "black",
+        "yellow"
+      ],
+      "symbol": "emblem"
+    },
+    "na": {
+      "layout": "diagUp",
+      "colors": [
+        "blue",
+        "white",
+        "red",
+        "green"
+      ],
+      "symbol": "sun",
+      "symbolColor": "yellow"
+    },
+    "nr": {
+      "layout": "stripe",
+      "colors": [
+        "blue",
+        "yellow"
+      ],
+      "symbol": "star",
+      "symbolColor": "white"
+    },
+    "np": {
+      "layout": "pennants",
+      "colors": [
+        "red",
+        "blue"
+      ],
+      "symbol": "sun",
+      "symbolColor": "white"
+    },
+    "nz": {
+      "layout": "unionCanton",
+      "colors": [
+        "blue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "red"
+    },
+    "ni": {
+      "layout": "h3",
+      "colors": [
+        "blue",
+        "white",
+        "blue"
+      ],
+      "symbol": "emblem"
+    },
+    "mk": {
+      "layout": "plain",
+      "colors": [
+        "red"
+      ],
+      "symbol": "sun",
+      "symbolColor": "yellow"
+    },
+    "no": {
+      "layout": "nordic2",
+      "colors": [
+        "red",
+        "white",
+        "blue"
+      ],
+      "symbol": "none"
+    },
+    "om": {
+      "layout": "barH3",
+      "colors": [
+        "red",
+        "white",
+        "red",
+        "green"
+      ],
+      "symbol": "emblem"
+    },
+    "pk": {
+      "layout": "sideBar",
+      "colors": [
+        "white",
+        "green"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "white"
+    },
+    "pa": {
+      "layout": "quarters",
+      "colors": [
+        "white",
+        "red",
+        "blue",
+        "white"
+      ],
+      "symbol": "stars",
+      "symbolColor": "blue"
+    },
+    "pg": {
+      "layout": "splitDown",
+      "colors": [
+        "red",
+        "black"
+      ],
+      "symbol": "bird",
+      "symbolColor": "yellow"
+    },
+    "ph": {
+      "layout": "tri2",
+      "colors": [
+        "white",
+        "blue",
+        "red"
+      ],
+      "symbol": "sun",
+      "symbolColor": "yellow"
+    },
+    "pt": {
+      "layout": "v2",
+      "colors": [
+        "green",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "qa": {
+      "layout": "serrated",
+      "colors": [
+        "white",
+        "maroon"
+      ],
+      "symbol": "none"
+    },
+    "kr": {
+      "layout": "plain",
+      "colors": [
+        "white"
+      ],
+      "symbol": "emblem"
+    },
+    "rw": {
+      "layout": "h3",
+      "colors": [
+        "lightblue",
+        "yellow",
+        "green"
+      ],
+      "symbol": "sun",
+      "symbolColor": "yellow"
+    },
+    "kn": {
+      "layout": "diagUp",
+      "colors": [
+        "green",
+        "yellow",
+        "black",
+        "red"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "lc": {
+      "layout": "peak",
+      "colors": [
+        "lightblue",
+        "white",
+        "black",
+        "yellow"
+      ],
+      "symbol": "none"
+    },
+    "vc": {
+      "layout": "v121",
+      "colors": [
+        "blue",
+        "yellow",
+        "green"
+      ],
+      "symbol": "emblem"
+    },
+    "ws": {
+      "layout": "canton",
+      "colors": [
+        "red",
+        "blue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "st": {
+      "layout": "tri3",
+      "colors": [
+        "red",
+        "green",
+        "yellow",
+        "green"
+      ],
+      "symbol": "stars",
+      "symbolColor": "black"
+    },
+    "sa": {
+      "layout": "plain",
+      "colors": [
+        "green"
+      ],
+      "symbol": "writing",
+      "symbolColor": "white"
+    },
+    "rs": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "blue",
+        "white"
+      ],
+      "symbol": "emblem"
+    },
+    "sc": {
+      "layout": "fan",
+      "colors": [
+        "blue",
+        "yellow",
+        "red",
+        "white",
+        "green"
+      ],
+      "symbol": "none"
+    },
+    "sg": {
+      "layout": "h2",
+      "colors": [
+        "red",
+        "white"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "white"
+    },
+    "sk": {
+      "layout": "h3",
+      "colors": [
+        "white",
+        "blue",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "si": {
+      "layout": "h3",
+      "colors": [
+        "white",
+        "blue",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "sb": {
+      "layout": "diagUp",
+      "colors": [
+        "blue",
+        "yellow",
+        "yellow",
+        "green"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "za": {
+      "layout": "pall",
+      "colors": [
+        "red",
+        "blue",
+        "green",
+        "white",
+        "black"
+      ],
+      "symbol": "none"
+    },
+    "ss": {
+      "layout": "tri3",
+      "colors": [
+        "blue",
+        "black",
+        "red",
+        "green"
+      ],
+      "symbol": "star",
+      "symbolColor": "yellow"
+    },
+    "es": {
+      "layout": "h121",
+      "colors": [
+        "red",
+        "yellow",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "lk": {
+      "layout": "panels",
+      "colors": [
+        "yellow",
+        "green",
+        "orange",
+        "maroon"
+      ],
+      "symbol": "emblem"
+    },
+    "sd": {
+      "layout": "tri3",
+      "colors": [
+        "green",
+        "red",
+        "white",
+        "black"
+      ],
+      "symbol": "none"
+    },
+    "sr": {
+      "layout": "bands5",
+      "colors": [
+        "green",
+        "white",
+        "red",
+        "green"
+      ],
+      "symbol": "star",
+      "symbolColor": "yellow"
+    },
+    "ch": {
+      "layout": "plain",
+      "colors": [
+        "red"
+      ],
+      "symbol": "cross",
+      "symbolColor": "white"
+    },
+    "sy": {
+      "layout": "h3",
+      "colors": [
+        "green",
+        "white",
+        "black"
+      ],
+      "symbol": "stars",
+      "symbolColor": "red"
+    },
+    "tj": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "white",
+        "green"
+      ],
+      "symbol": "emblem"
+    },
+    "th": {
+      "layout": "bands5",
+      "colors": [
+        "red",
+        "white",
+        "blue",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "tl": {
+      "layout": "arrow",
+      "colors": [
+        "red",
+        "yellow",
+        "black"
+      ],
+      "symbol": "star",
+      "symbolColor": "white"
+    },
+    "tg": {
+      "layout": "cantonStripes",
+      "colors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "symbol": "star",
+      "symbolColor": "white"
+    },
+    "to": {
+      "layout": "canton",
+      "colors": [
+        "red",
+        "white"
+      ],
+      "symbol": "cross",
+      "symbolColor": "red"
+    },
+    "tt": {
+      "layout": "diagDown",
+      "colors": [
+        "red",
+        "white",
+        "black",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "tn": {
+      "layout": "plain",
+      "colors": [
+        "red"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "red"
+    },
+    "tm": {
+      "layout": "sideBar",
+      "colors": [
+        "red",
+        "green"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "white"
+    },
+    "tv": {
+      "layout": "unionCanton",
+      "colors": [
+        "lightblue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "yellow"
+    },
+    "ug": {
+      "layout": "h6",
+      "colors": [
+        "black",
+        "yellow",
+        "red"
+      ],
+      "symbol": "bird",
+      "symbolColor": "black"
+    },
+    "ae": {
+      "layout": "barH3",
+      "colors": [
+        "red",
+        "green",
+        "white",
+        "black"
+      ],
+      "symbol": "none"
+    },
+    "gb": {
+      "layout": "union",
+      "colors": [
+        "blue",
+        "white",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "tz": {
+      "layout": "diagUp",
+      "colors": [
+        "green",
+        "yellow",
+        "black",
+        "lightblue"
+      ],
+      "symbol": "none"
+    },
+    "us": {
+      "layout": "cantonStripes",
+      "colors": [
+        "red",
+        "white",
+        "blue"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "uy": {
+      "layout": "cantonStripes",
+      "colors": [
+        "white",
+        "blue",
+        "white"
+      ],
+      "symbol": "sun",
+      "symbolColor": "yellow"
+    },
+    "uz": {
+      "layout": "bands5",
+      "colors": [
+        "lightblue",
+        "red",
+        "white",
+        "green"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "white"
+    },
+    "vu": {
+      "layout": "yfork",
+      "colors": [
+        "red",
+        "green",
+        "black",
+        "yellow"
+      ],
+      "symbol": "emblem"
+    },
+    "ve": {
+      "layout": "h3",
+      "colors": [
+        "yellow",
+        "blue",
+        "red"
+      ],
+      "symbol": "stars",
+      "symbolColor": "white"
+    },
+    "zm": {
+      "layout": "lowbars",
+      "colors": [
+        "green",
+        "red",
+        "black",
+        "orange"
+      ],
+      "symbol": "bird",
+      "symbolColor": "orange"
+    },
+    "zw": {
+      "layout": "tri7",
+      "colors": [
+        "white",
+        "green",
+        "yellow",
+        "red",
+        "black"
+      ],
+      "symbol": "emblem"
     }
   },
   "sources": {
@@ -625,7 +1852,136 @@
     "py": "Flag_of_Paraguay",
     "sv": "Flag_of_El_Salvador",
     "hr": "Flag_of_Croatia",
-    "et": "Flag_of_Ethiopia"
+    "et": "Flag_of_Ethiopia",
+    "al": "Flag_of_Albania",
+    "ag": "Flag_of_Antigua_and_Barbuda",
+    "ao": "Flag_of_Angola",
+    "au": "Flag_of_Australia",
+    "bs": "Flag_of_the_Bahamas",
+    "bh": "Flag_of_Bahrain",
+    "bb": "Flag_of_Barbados",
+    "by": "Flag_of_Belarus",
+    "bz": "Flag_of_Belize",
+    "bj": "Flag_of_Benin",
+    "bt": "Flag_of_Bhutan",
+    "ba": "Flag_of_Bosnia_and_Herzegovina",
+    "bw": "Flag_of_Botswana",
+    "br": "Flag_of_Brazil",
+    "bn": "Flag_of_Brunei",
+    "bi": "Flag_of_Burundi",
+    "cv": "Flag_of_Cape_Verde",
+    "kh": "Flag_of_Cambodia",
+    "ca": "Flag_of_Canada",
+    "cf": "Flag_of_the_Central_African_Republic",
+    "cl": "Flag_of_Chile",
+    "cn": "Flag_of_China",
+    "km": "Flag_of_the_Comoros",
+    "cg": "Flag_of_the_Republic_of_the_Congo",
+    "cr": "Flag_of_Costa_Rica",
+    "cu": "Flag_of_Cuba",
+    "cy": "Flag_of_Cyprus",
+    "cz": "Flag_of_the_Czech_Republic",
+    "kp": "Flag_of_North_Korea",
+    "cd": "Flag_of_the_Democratic_Republic_of_the_Congo",
+    "dj": "Flag_of_Djibouti",
+    "dm": "Flag_of_Dominica",
+    "do": "Flag_of_the_Dominican_Republic",
+    "gq": "Flag_of_Equatorial_Guinea",
+    "er": "Flag_of_Eritrea",
+    "sz": "Flag_of_Eswatini",
+    "fj": "Flag_of_Fiji",
+    "gm": "Flag_of_the_Gambia",
+    "ge": "Flag_of_Georgia_(country)",
+    "gr": "Flag_of_Greece",
+    "gd": "Flag_of_Grenada",
+    "gw": "Flag_of_Guinea-Bissau",
+    "gy": "Flag_of_Guyana",
+    "ht": "Flag_of_Haiti",
+    "hn": "Flag_of_Honduras",
+    "is": "Flag_of_Iceland",
+    "in": "Flag_of_India",
+    "ir": "Flag_of_Iran",
+    "iq": "Flag_of_Iraq",
+    "il": "Flag_of_Israel",
+    "jm": "Flag_of_Jamaica",
+    "jo": "Flag_of_Jordan",
+    "kz": "Flag_of_Kazakhstan",
+    "ke": "Flag_of_Kenya",
+    "ki": "Flag_of_Kiribati",
+    "kw": "Flag_of_Kuwait",
+    "lv": "Flag_of_Latvia",
+    "lb": "Flag_of_Lebanon",
+    "ls": "Flag_of_Lesotho",
+    "lr": "Flag_of_Liberia",
+    "li": "Flag_of_Liechtenstein",
+    "mg": "Flag_of_Madagascar",
+    "mw": "Flag_of_Malawi",
+    "my": "Flag_of_Malaysia",
+    "mv": "Flag_of_the_Maldives",
+    "mt": "Flag_of_Malta",
+    "mh": "Flag_of_the_Marshall_Islands",
+    "mr": "Flag_of_Mauritania",
+    "mu": "Flag_of_Mauritius",
+    "fm": "Flag_of_the_Federated_States_of_Micronesia",
+    "mn": "Flag_of_Mongolia",
+    "me": "Flag_of_Montenegro",
+    "mz": "Flag_of_Mozambique",
+    "na": "Flag_of_Namibia",
+    "nr": "Flag_of_Nauru",
+    "np": "Flag_of_Nepal",
+    "nz": "Flag_of_New_Zealand",
+    "ni": "Flag_of_Nicaragua",
+    "mk": "Flag_of_North_Macedonia",
+    "no": "Flag_of_Norway",
+    "om": "Flag_of_Oman",
+    "pk": "Flag_of_Pakistan",
+    "pa": "Flag_of_Panama",
+    "pg": "Flag_of_Papua_New_Guinea",
+    "ph": "Flag_of_the_Philippines",
+    "pt": "Flag_of_Portugal",
+    "qa": "Flag_of_Qatar",
+    "kr": "Flag_of_South_Korea",
+    "rw": "Flag_of_Rwanda",
+    "kn": "Flag_of_Saint_Kitts_and_Nevis",
+    "lc": "Flag_of_Saint_Lucia",
+    "vc": "Flag_of_Saint_Vincent_and_the_Grenadines",
+    "ws": "Flag_of_Samoa",
+    "st": "Flag_of_São_Tomé_and_Príncipe",
+    "sa": "Flag_of_Saudi_Arabia",
+    "rs": "Flag_of_Serbia",
+    "sc": "Flag_of_Seychelles",
+    "sg": "Flag_of_Singapore",
+    "sk": "Flag_of_Slovakia",
+    "si": "Flag_of_Slovenia",
+    "sb": "Flag_of_the_Solomon_Islands",
+    "za": "Flag_of_South_Africa",
+    "ss": "Flag_of_South_Sudan",
+    "es": "Flag_of_Spain",
+    "lk": "Flag_of_Sri_Lanka",
+    "sd": "Flag_of_Sudan",
+    "sr": "Flag_of_Suriname",
+    "ch": "Flag_of_Switzerland",
+    "sy": "Flag_of_Syria",
+    "tj": "Flag_of_Tajikistan",
+    "th": "Flag_of_Thailand",
+    "tl": "Flag_of_East_Timor",
+    "tg": "Flag_of_Togo",
+    "to": "Flag_of_Tonga",
+    "tt": "Flag_of_Trinidad_and_Tobago",
+    "tn": "Flag_of_Tunisia",
+    "tm": "Flag_of_Turkmenistan",
+    "tv": "Flag_of_Tuvalu",
+    "ug": "Flag_of_Uganda",
+    "ae": "Flag_of_the_United_Arab_Emirates",
+    "gb": "Flag_of_the_United_Kingdom",
+    "tz": "Flag_of_Tanzania",
+    "us": "Flag_of_the_United_States",
+    "uy": "Flag_of_Uruguay",
+    "uz": "Flag_of_Uzbekistan",
+    "vu": "Flag_of_Vanuatu",
+    "ve": "Flag_of_Venezuela",
+    "zm": "Flag_of_Zambia",
+    "zw": "Flag_of_Zimbabwe"
   },
   "days": [
     [
@@ -834,294 +2190,324 @@
       "td"
     ],
     [
-      "eg",
-      "mc",
-      "ne"
+      "in",
+      "nr",
+      "mt"
     ],
     [
-      "fi",
-      "sm",
-      "ly"
+      "ch",
+      "gy",
+      "rw"
     ],
     [
-      "at",
-      "id",
-      "md"
+      "bs",
+      "al",
+      "ir"
     ],
     [
-      "ua",
-      "py",
-      "ml"
+      "iq",
+      "lr",
+      "li"
     ],
     [
-      "et",
-      "lu",
-      "ci"
-    ],
-    [
-      "sv",
-      "ma",
-      "sl"
-    ],
-    [
-      "hr",
-      "bg",
-      "pw"
-    ],
-    [
-      "gh",
-      "az",
-      "ad"
-    ],
-    [
-      "jp",
-      "ec",
-      "cm"
-    ],
-    [
-      "fr",
-      "mx",
-      "pe"
-    ],
-    [
-      "se",
-      "am",
-      "gn"
-    ],
-    [
-      "de",
-      "so",
-      "ga"
-    ],
-    [
-      "it",
-      "bf",
-      "ee"
-    ],
-    [
-      "tr",
-      "ye",
-      "mm"
-    ],
-    [
-      "ar",
-      "dz",
-      "bo"
-    ],
-    [
-      "nl",
-      "td",
-      "bd"
-    ],
-    [
-      "dk",
-      "ng",
-      "sn"
-    ],
-    [
-      "ie",
-      "kg",
-      "ne"
-    ],
-    [
-      "hu",
-      "lt",
-      "mc"
-    ],
-    [
-      "vn",
-      "gt",
-      "ru"
-    ],
-    [
-      "be",
-      "la",
+      "sy",
+      "gw",
       "sm"
     ],
     [
-      "pl",
-      "et",
-      "sl"
-    ],
-    [
-      "ro",
-      "sv",
-      "pw"
-    ],
-    [
-      "co",
-      "eg",
+      "cn",
+      "fm",
       "ly"
     ],
     [
-      "fi",
-      "md",
-      "az"
-    ],
-    [
-      "id",
-      "ml",
-      "py"
-    ],
-    [
-      "at",
-      "ci",
-      "ua"
-    ],
-    [
-      "gh",
-      "lu",
-      "ma"
-    ],
-    [
-      "jp",
-      "hr",
-      "bg"
-    ],
-    [
-      "mx",
-      "cm",
-      "pe"
-    ],
-    [
-      "fr",
-      "se",
+      "ge",
+      "hn",
       "ad"
     ],
     [
-      "it",
-      "ec",
-      "td"
+      "bh",
+      "mw",
+      "bb"
     ],
     [
-      "de",
-      "am",
-      "so"
+      "tn",
+      "lc",
+      "mn"
     ],
     [
-      "tr",
-      "gn",
-      "ne"
+      "lv",
+      "ve",
+      "kz"
     ],
     [
-      "ar",
-      "ga",
-      "mc"
+      "br",
+      "mk",
+      "tj"
     ],
     [
-      "bd",
-      "bf",
-      "ee"
+      "mc",
+      "gm",
+      "py"
     ],
     [
-      "nl",
-      "sm",
-      "mm"
+      "mg",
+      "sa",
+      "sk"
     ],
     [
-      "ng",
-      "dk",
-      "ye"
+      "jm",
+      "ne",
+      "cy"
     ],
     [
-      "ie",
-      "dz",
+      "pt",
+      "mh",
+      "tm"
+    ],
+    [
+      "es",
+      "cf",
+      "ws"
+    ],
+    [
+      "kr",
+      "cu",
+      "ba"
+    ],
+    [
+      "za",
+      "by",
+      "om"
+    ],
+    [
+      "gb",
+      "ke",
+      "kn"
+    ],
+    [
+      "mu",
+      "kw",
+      "ec"
+    ],
+    [
+      "qa",
+      "to",
+      "dm"
+    ],
+    [
+      "pk",
+      "vu",
+      "mr"
+    ],
+    [
+      "nz",
+      "zw",
+      "uz"
+    ],
+    [
+      "sg",
+      "us",
+      "cg"
+    ],
+    [
+      "ae",
+      "dj",
+      "hr"
+    ],
+    [
+      "no",
+      "np",
+      "sv"
+    ],
+    [
+      "cl",
+      "mv",
+      "er"
+    ],
+    [
+      "jo",
+      "uy",
+      "ao"
+    ],
+    [
+      "cd",
+      "bn",
+      "pg"
+    ],
+    [
+      "ca",
+      "lk",
+      "tv"
+    ],
+    [
+      "cz",
+      "kp",
+      "tt"
+    ],
+    [
+      "pa",
+      "my",
       "et"
     ],
     [
-      "hu",
-      "bo",
-      "sl"
+      "bj",
+      "lb",
+      "me"
+    ],
+    [
+      "sd",
+      "tz",
+      "ht"
+    ],
+    [
+      "au",
+      "cr",
+      "ls"
+    ],
+    [
+      "gr",
+      "eg",
+      "gd"
+    ],
+    [
+      "ph",
+      "bz",
+      "sc"
+    ],
+    [
+      "is",
+      "mx",
+      "ss"
+    ],
+    [
+      "th",
+      "tg",
+      "si"
+    ],
+    [
+      "tr",
+      "bw",
+      "rs"
+    ],
+    [
+      "jp",
+      "lu",
+      "fj"
+    ],
+    [
+      "ie",
+      "am",
+      "vc"
+    ],
+    [
+      "so",
+      "do",
+      "ki"
+    ],
+    [
+      "ma",
+      "ni",
+      "tl"
+    ],
+    [
+      "be",
+      "ar",
+      "dz"
     ],
     [
       "ru",
       "sn",
-      "pw"
-    ],
-    [
-      "vn",
-      "kg",
-      "sv"
-    ],
-    [
-      "be",
-      "az",
-      "lt"
+      "bt"
     ],
     [
       "pl",
-      "gt",
-      "la"
+      "ga",
+      "kh"
     ],
     [
-      "ro",
-      "eg",
-      "ly"
+      "bd",
+      "ml",
+      "sr"
+    ],
+    [
+      "it",
+      "sl",
+      "ag"
+    ],
+    [
+      "dk",
+      "gq",
+      "sb"
+    ],
+    [
+      "ee",
+      "zm",
+      "md"
+    ],
+    [
+      "gh",
+      "id",
+      "ro"
     ],
     [
       "co",
-      "md",
-      "fi"
+      "gn",
+      "sz"
     ],
     [
-      "id",
-      "py",
-      "ml"
+      "de",
+      "ci",
+      "mz"
     ],
     [
       "at",
-      "ci",
-      "td"
+      "cm",
+      "km"
+    ],
+    [
+      "se",
+      "bo",
+      "ug"
+    ],
+    [
+      "nl",
+      "na",
+      "bi"
+    ],
+    [
+      "ng",
+      "cv",
+      "mm"
     ],
     [
       "ua",
-      "ma",
-      "gh"
-    ],
-    [
-      "jp",
-      "ne",
-      "lu"
-    ],
-    [
-      "mx",
-      "mc",
+      "vn",
       "bg"
     ],
     [
       "fr",
-      "se",
-      "hr"
+      "ye",
+      "st"
     ],
     [
-      "it",
-      "cm",
-      "sm"
+      "hu",
+      "gt",
+      "kg"
     ],
     [
-      "de",
       "pe",
-      "ad"
-    ],
-    [
-      "tr",
-      "ec",
-      "so"
-    ],
-    [
-      "ar",
-      "am",
-      "sl"
-    ],
-    [
-      "bd",
-      "et",
+      "lt",
       "pw"
     ],
     [
-      "nl",
-      "sv",
-      "gn"
+      "fi",
+      "la",
+      "bf"
+    ],
+    [
+      "td",
+      "az",
+      "li"
     ]
   ],
   "replays": {

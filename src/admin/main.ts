@@ -16,7 +16,7 @@ const GAME_NAMES: Record<string, string> = {
   'country-craft': 'Country Craft',
   countrygories: 'Countrygories',
 };
-const PAGE_NAMES: Record<string, string> = { '/': 'Home', '/about': 'About', '/account': 'Account', '/privacy': 'Privacy', '/terms': 'Terms', other: 'Other' };
+const PAGE_NAMES: Record<string, string> = { '/': 'Home', '/about': 'About', '/account': 'You', '/friends': 'Friends', '/privacy': 'Privacy', '/terms': 'Terms', other: 'Other' };
 const GRADE_BANDS = ['A', 'B', 'C', 'D', 'F'] as const;
 
 interface Day { day: string; visitors: number; players: number; views: number; secs: number; feedback: number; games: number; signups?: number; signins?: number }

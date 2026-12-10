@@ -4,43 +4,22 @@ import { signInForm } from '../shared/signin';
 import { me, accountsEnabled, history, signOut, deleteAccount, downloadData, setEmailPrefs, addPasskey, removePasskeys, passkeysAvailable, biometricName, isCancel, type Me, type Score } from '../shared/account';
 import { GAMES, gradeFor, bandOf } from '../shared/grades';
 import { reminderControl, pushKey } from '../shared/reminders';
+import { traveller, travellerBuilder, myLook } from '../shared/avatar';
+import { saveAvatar, syncLook, markLookUnsaved } from '../shared/account';
+import { streakNow } from '../shared/streak';
+import { streakFlame, nextMilestone } from '../shared/flame';
+import { haptic } from '../shared/haptics';
+import { refreshTabFace } from '../shared/nav';
+import '../shared/growth.css';
 
 const root = document.getElementById('account')!;
 
-/* ---------- Invite links: /account?add=<code> ---------- */
-// Kept for this browser tab, so it survives signing in (which can take a trip to the inbox).
-const ADD_KEY = 'gg:add';
+/* ---------- Invite links (/account?add=<code>) now live on the Friends tab ---------- */
 {
-  const u = new URL(location.href);
-  const add = u.searchParams.get('add');
-  if (add && /^[A-Za-z0-9_-]{10}$/.test(add)) {
-    try {
-      sessionStorage.setItem(ADD_KEY, add);
-    } catch {
-      /* storage blocked: the link still works this once */
-      (window as unknown as { __add?: string }).__add = add;
-    }
-  }
-  if (u.searchParams.has('add')) {
-    u.searchParams.delete('add');
-    window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
-  }
+  const add = new URL(location.href).searchParams.get('add');
+  if (add) location.replace(`/friends?add=${encodeURIComponent(add)}`);
 }
-function pendingAdd(): string | null {
-  try {
-    return sessionStorage.getItem(ADD_KEY) ?? (window as unknown as { __add?: string }).__add ?? null;
-  } catch {
-    return (window as unknown as { __add?: string }).__add ?? null;
-  }
-}
-function clearPendingAdd() {
-  try {
-    sessionStorage.removeItem(ADD_KEY);
-  } catch {
-    /* nothing kept */
-  }
-  delete (window as unknown as { __add?: string }).__add;
-}
+const leaving = new URL(location.href).searchParams.has('add');
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
   const n = document.createElement(tag);
@@ -143,24 +122,65 @@ async function signedOut() {
   const h1 = el('h1', '', 'Sign in');
   const lede = el('p', 'account-lede', "Keep your daily scores on every device and see how you're improving. New here? The same two steps create your account.");
   const form = signInForm({ autofill: true, onDone: () => void render(true) });
-  root.replaceChildren(el('p', 'eyebrow', 'Your account'), h1, lede, form);
-  // Opened from an invite link: say whose, and add them right after signing in.
-  const code = pendingAdd();
-  if (code) {
-    const { invitePreview } = await import('../shared/account');
-    invitePreview(code).then(
-      (p) => {
-        h1.textContent = `Add ${p.name} on Trotle`;
-        lede.textContent = `Sign in or create a free account, and you and ${p.name} can see each other's daily scores and streaks. The same two steps create your account.`;
-      },
-      () => clearPendingAdd(),
-    );
-  }
+  root.replaceChildren(el('p', 'eyebrow', 'You'), travellerCard(false), h1, lede, form, aboutLink());
   document.title = 'Sign in · Trotle';
+}
+
+/** Your traveller, your streak, and the builder to change how you look. */
+function travellerCard(signedInNow: boolean): HTMLElement {
+  const card = el('section', 'tv-card');
+  card.setAttribute('aria-label', 'Your traveller');
+  const face = el('div', 'tv-face');
+  face.append(traveller(myLook(), 96));
+  const s = streakNow();
+  const info = el('div');
+  const line = el('p', 'tv-streak', s.current >= 1 ? `${s.current}-day streak` : 'No streak yet');
+  line.prepend(streakFlame(s.current, 44));
+  const next = nextMilestone(s.current);
+  const grows = s.current >= 1 && next ? `Your flame grows at ${next} days.` : s.current ? 'Your flame is as big as it gets.' : 'Play any game each day to light your flame.';
+  info.append(line, el('p', 'tv-note', s.best > s.current ? `${grows} Your best is ${s.best} days.` : grows));
+  const change = button('Change look');
+  change.setAttribute('aria-expanded', 'false');
+  info.append(change);
+  const top = el('div', 'tv-top');
+  top.append(face, info);
+  const msg = el('p', 'tv-note tv-error');
+  msg.setAttribute('role', 'status');
+  let timer = 0;
+  const builder = travellerBuilder((look) => {
+    haptic.select();
+    face.replaceChildren(traveller(look, 96));
+    refreshTabFace(look);
+    if (!signedInNow) return;
+    markLookUnsaved(); // in case they leave before the save below runs
+    // Save once the tapping settles.
+    clearTimeout(timer);
+    msg.textContent = '';
+    timer = window.setTimeout(() => void saveAvatar(look).catch(() => (msg.textContent = "Couldn't save your look to your account just now. It's kept on this device.")), 600);
+  });
+  builder.hidden = true;
+  change.addEventListener('click', () => {
+    haptic.tap();
+    builder.hidden = !builder.hidden;
+    change.setAttribute('aria-expanded', String(!builder.hidden));
+    change.textContent = builder.hidden ? 'Change look' : 'Done';
+  });
+  card.append(top, builder, msg);
+  return card;
+}
+
+function aboutLink(): HTMLElement {
+  const p = el('p', 'account-text');
+  const a = el('a', '', 'About Trotle');
+  a.href = '/about';
+  p.append(a);
+  return p;
 }
 
 async function signedIn(who: Me) {
   document.title = 'Your account · Trotle';
+  await syncLook(who);
+  refreshTabFace(myLook());
   const h1 = el('h1', '', 'Your account');
   const as = el('p', 'account-lede');
   as.append('Signed in as ', Object.assign(el('strong'), { textContent: who.email ?? 'you' }), '.');
@@ -318,29 +338,12 @@ async function signedIn(who: Me) {
   });
   mail.append(mailH, mailLabel, mailNote, mailMsg);
 
-  /* ---------- Friends ---------- */
-  const fr = el('section', 'account-section');
-  fr.setAttribute('aria-labelledby', 'acct-friends');
-  fr.id = 'friends';
-  const frH = el('h2', '', 'Friends');
-  frH.id = 'acct-friends';
-  const frBody = el('div', 'fr-body');
-  fr.append(frH, frBody);
-  const { renderFriends, inviteCard } = await import('../shared/friends');
-  await renderFriends(frBody, { manage: true });
+  /* ---------- Friends have their own tab ---------- */
+  const friendsLink = el('a', 'btn', 'Your friends');
+  friendsLink.href = '/friends';
+  const settings = el('h2', 'acct-group', 'Settings');
 
-  // Opened from someone's invite link: ask first.
-  const code = pendingAdd();
-  const invite = code
-    ? await inviteCard(code, () => {
-        clearPendingAdd();
-        invite?.remove();
-        void renderFriends(frBody, { manage: true });
-      })
-    : null;
-  if (code && invite && !invite.querySelector('button')) clearPendingAdd();
-
-  root.replaceChildren(h1, as, ...(invite ? [invite] : []), fr, record, face, remind, mail, data);
+  root.replaceChildren(h1, as, travellerCard(true), friendsLink, record, settings, face, remind, mail, data, aboutLink());
 }
 
 function recordTable(scores: Score[]): HTMLElement {
@@ -382,4 +385,5 @@ function recordTable(scores: Score[]): HTMLElement {
   return wrap;
 }
 
-void render();
+// On the way to the Friends tab: don't start loading this page.
+if (!leaving) void render();

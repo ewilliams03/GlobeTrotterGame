@@ -189,7 +189,7 @@ test.describe('streaks', () => {
     await playedOn(page, [-1, -2, -3]);
     await page.reload();
     const streak = page.locator('#report-streak');
-    await expect(streak).toContainText('🔥 3-day streak');
+    await expect(streak).toContainText('3-day streak');
     await expect(streak).toContainText('Play any game today to keep it going.');
     await expect(page.locator('#report-remind .remind')).toBeVisible();
     await expect(page.locator('#report-remind .remind-btn')).toHaveText('Turn on reminders');
@@ -218,7 +218,7 @@ test.describe('streaks', () => {
     await page.goto('/games/flag-dash');
     await page.getByRole('button', { name: 'Start' }).click();
     await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
-    await expect(page.locator('.grade-streak')).toHaveText('🔥 2-day streak. Come back tomorrow to make it 3.');
+    await expect(page.locator('.grade-streak')).toHaveText('2-day streak. Come back tomorrow to make it 3.');
     await expect(page.locator('#result .remind')).toBeVisible();
     if (info.project.name === 'laptop') {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -226,7 +226,7 @@ test.describe('streaks', () => {
       await expect(page.locator('#result-msg')).toContainText('copied');
       const text = await page.evaluate(() => navigator.clipboard.readText());
       const origin = await page.evaluate(() => location.origin);
-      expect(text.endsWith(`🔥 2-day streak\n${origin}/games/flag-dash?src=share`)).toBe(true);
+      expect(text.endsWith(`2-day streak\n${origin}/games/flag-dash?src=share`)).toBe(true);
     }
     expect(problems).toEqual([]);
   });

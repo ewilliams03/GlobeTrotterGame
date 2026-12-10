@@ -6,6 +6,8 @@ import { friends, setUsername, inviteCode, inviteUrl, invitePreview, addFriend, 
 import { GAMES, type GameId } from './grades';
 import { dayKey } from './daily';
 import { haptic } from './haptics';
+import { traveller, lookFor } from './avatar';
+import { streakFlame } from './flame';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
   const n = document.createElement(tag);
@@ -26,6 +28,13 @@ const yesterday = (day: string) => {
   return d.toISOString().slice(0, 10);
 };
 /** A friend's streak as it stands for the viewer today (0 once a day has been missed). */
+/** A friend's streak: the flame and the number (read aloud as "6-day streak"). */
+export function streakBadge(days: number): HTMLElement {
+  const badge = el('span', 'fr-streak');
+  badge.append(streakFlame(days, 26), String(days), el('span', 'visually-hidden', '-day streak'));
+  return badge;
+}
+
 export const liveStreak = (f: Friend, today = dayKey()) => (f.sday && f.sday >= yesterday(today) ? f.streak : 0);
 const gameName = (id: string) => GAMES.find((g) => g.id === id)?.name ?? id;
 
@@ -105,7 +114,7 @@ function friendRow(f: Friend, day: string, manage: boolean, refresh: () => void)
   const played = Object.keys(f.today) as GameId[];
   const who = el('div', 'fr-who');
   who.append(el('span', 'fr-name-text', f.name));
-  if (streak >= 1) who.append(el('span', 'fr-streak', `🔥 ${streak}`));
+  if (streak >= 1) who.append(streakBadge(streak));
   let what: HTMLElement = el('p', 'fr-today');
   if (played.length) {
     const avg = Math.round(played.reduce((s, g) => s + (f.today[g] ?? 0), 0) / played.length);
@@ -161,7 +170,7 @@ function friendRow(f: Friend, day: string, manage: boolean, refresh: () => void)
     });
     actions.append(rm);
   }
-  li.append(who, what, actions, status);
+  li.append(traveller(f.avatar ?? lookFor(f.name), 40), who, what, actions, status);
   return li;
 }
 
@@ -246,6 +255,7 @@ export async function inviteCard(code: string, onDone: () => void): Promise<HTML
   const card = el('section', 'account-section fr-invite');
   card.setAttribute('aria-live', 'polite');
   let name: string;
+  let look: string;
   try {
     const p = await invitePreview(code);
     if (p.self) {
@@ -253,6 +263,7 @@ export async function inviteCard(code: string, onDone: () => void): Promise<HTML
       return card;
     }
     name = p.name;
+    look = p.avatar ?? lookFor(p.name);
   } catch (err) {
     card.append(el('h2', '', 'Invite link not found'), el('p', 'account-text', errText(err)));
     return card;
@@ -271,7 +282,7 @@ export async function inviteCard(code: string, onDone: () => void): Promise<HTML
     try {
       const r = await addFriend(code);
       haptic.success();
-      card.replaceChildren(el('h2', '', r.already ? `You and ${r.name} are already friends` : `You and ${r.name} are now friends`), el('p', 'account-text', 'You’ll find them in your friends list below and on the home page.'));
+      card.replaceChildren(el('h2', '', r.already ? `You and ${r.name} are already friends` : `You and ${r.name} are now friends`), el('p', 'account-text', 'You’ll find them in your friends list.'));
       setTimeout(onDone, 1200);
     } catch (err) {
       add.disabled = false;
@@ -287,6 +298,6 @@ export async function inviteCard(code: string, onDone: () => void): Promise<HTML
     haptic.tap();
     void doAdd();
   });
-  card.append(h, text, actions, msg);
+  card.append(traveller(look, 72), h, text, actions, msg);
   return card;
 }

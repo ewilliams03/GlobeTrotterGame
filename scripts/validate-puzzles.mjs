@@ -135,7 +135,7 @@ function replayCheck(name, days, replays) {
   return (p) => p >= from && p <= to;
 }
 // A country may star again in the same game only after a cooldown (question master policy).
-const COOLDOWN = { 'mystery-passport': 30, 'outline-sketch': 30, 'flag-forge': 16 };
+const COOLDOWN = { 'mystery-passport': 30, 'outline-sketch': 30, 'flag-forge': 45 };
 
 // ---------- Mystery Passport ----------
 const passport = JSON.parse(read('src/games/mystery-passport/passport.json'));
@@ -195,9 +195,9 @@ outline.days.forEach((codes, d) => {
 
 // ---------- Flag Forge ----------
 const ff = JSON.parse(read('src/games/flag-forge/flags.json'));
-const SLOTS = { plain: 1, h2: 2, v2: 2, h3: 3, v3: 3, nordic: 2 };
-const FF_COLOURS = ['red', 'white', 'blue', 'lightblue', 'green', 'yellow', 'black', 'orange'];
-const COLOURED = ['star', 'crescent', 'sun', 'disc'];
+const SLOTS = { plain: 1, h2: 2, h3: 3, v2: 2, v3: 3, nordic: 2, h121: 3, v121: 3, bands5: 4, stripe: 2, sideBar: 2, barH2: 3, barH3: 4, canton: 2, cantonStripes: 3, unionCanton: 1, quarters: 4, frame: 2, cross: 3, nordic2: 3, saltire: 3, tri2: 3, tri3: 4, arrow: 3, serrated: 2, diagUp: 4, diagDown: 4, splitUp: 2, splitDown: 2, union: 3, diamond: 2, h4: 4, h4bar: 5, h6: 3, tri4: 5, tri5: 3, tri7: 5, longtri: 3, triplecross: 4, lowbars: 4, twobands: 3, rays: 3, fan: 5, pall: 5, yfork: 4, vee: 4, peak: 4, framedSaltire: 3, waves: 3, pennants: 2, panels: 4 };
+const FF_COLOURS = ['red', 'white', 'blue', 'lightblue', 'green', 'yellow', 'black', 'orange', 'maroon'];
+const COLOURED = ['star', 'stars', 'crescent', 'sun', 'disc', 'cross', 'bird', 'tree', 'writing', 'wheel'];
 const ffLast = {};
 const ffReplay = replayCheck('flag-forge', ff.days, ff.replays);
 ff.days.forEach((codes, d) => {

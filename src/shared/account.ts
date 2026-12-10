@@ -5,6 +5,7 @@
 import { load, save, remove } from './storage';
 import type { GameId } from './grades';
 import { signupTags } from './visitor';
+import { savedLook, saveLook, isLook } from './avatar';
 
 /** This device's time zone, so streak emails arrive in the player's evening. */
 const localTz = () => {
@@ -21,7 +22,7 @@ function setHint(on: boolean) {
   if (on) save(HINT, true);
   else remove(HINT);
   // Keep the header link and phone tab in step without a reload.
-  document.querySelectorAll<HTMLElement>('.nav-account, .tabbar a[href="/account"] span').forEach((n) => (n.textContent = on ? 'Account' : 'Sign in'));
+  document.querySelectorAll<HTMLElement>('.nav-account, .tabbar a[href="/account"]').forEach((n) => (n.dataset.signed = on ? 'yes' : 'no'));
 }
 
 export class ApiError extends Error {
@@ -65,6 +66,8 @@ export interface Me {
   created?: number | null;
   /** Opted in to new-game and streak emails. */
   news?: boolean;
+  /** Your traveller's look, as saved on the account. */
+  avatar?: string | null;
 }
 let meCache: Promise<Me> | null = null;
 export function me(fresh = false): Promise<Me> {
@@ -109,6 +112,7 @@ export async function signOut() {
   } finally {
     setHint(false);
     remove('acct-days'); // the account's streak days (see streak.ts) stay with the account
+    forgetLook(); // so the next person to sign in here doesn't take this traveller
     meCache = null;
     historyCache = null;
     // Re-register this device's reminders without an account, so the account's nudges stop reaching it.
@@ -120,6 +124,7 @@ export async function deleteAccount() {
   await api('delete', { confirm: 'DELETE' });
   setHint(false);
   remove('acct-days');
+  forgetLook();
   meCache = null;
   historyCache = null;
 }
@@ -296,6 +301,7 @@ export async function passkeySignIn(autofill = false, opts: { news?: () => boole
 export interface Friend {
   id: string;
   name: string;
+  avatar?: string | null;
   streak: number;
   /** The last day that counted toward their streak (their own local date). */
   sday: string | null;
@@ -312,10 +318,29 @@ export interface FriendsInfo {
 export const friends = (day: string) => api<FriendsInfo>(`friends&day=${encodeURIComponent(day)}`);
 export const setUsername = (name: string) => api<{ ok: boolean; name: string }>('profile', { name });
 export const inviteCode = (rotate = false) => api<{ code: string }>('invite', rotate ? { rotate: true } : {});
-export const invitePreview = (code: string) => api<{ name: string; self: boolean }>('invitePreview', { code });
+export const invitePreview = (code: string) => api<{ name: string; self: boolean; avatar?: string | null }>('invitePreview', { code });
 export const addFriend = (code: string) => api<{ ok: boolean; name: string; already?: boolean }>('addFriend', { code });
 export const removeFriend = (id: string) => api<{ ok: boolean }>('removeFriend', { id });
 export const nudge = (id: string, day: string) => api<{ ok: boolean; delivered: boolean }>('nudge', { id, day });
+/** A change that hasn't reached the account yet. Until it does, this device's look wins. */
+const UNSAVED = 'avatar-unsaved';
+export const markLookUnsaved = () => save(UNSAVED, true);
+function forgetLook() {
+  remove('avatar');
+  remove(UNSAVED);
+}
+export async function saveAvatar(avatar: string) {
+  await api<{ ok: boolean }>('avatar', { avatar });
+  // A newer look picked while this one was uploading is still unsaved.
+  if (savedLook() === avatar) remove(UNSAVED);
+}
+/** The account's traveller wins, unless this device has a newer one still to upload. */
+export async function syncLook(who: Me): Promise<void> {
+  if (!who.signedIn) return;
+  if (isLook(who.avatar) && !load(UNSAVED, false)) return saveLook(who.avatar);
+  const local = savedLook();
+  if (local) await saveAvatar(local).catch(() => {});
+}
 export const inviteUrl = (code: string) => `${location.origin}/account?add=${encodeURIComponent(code)}`;
 
 /** A cancelled Face ID prompt isn't an error worth showing. */

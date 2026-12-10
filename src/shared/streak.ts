@@ -63,7 +63,7 @@ export function computeStreak(days: Iterable<string>, today = dayKey()): Streak 
 
 export const streakNow = (): Streak => computeStreak([...localDays(), ...accountDays]);
 
-/** "🔥 6-day streak", or '' below 2 days (one day isn't a streak yet). */
+/** "6-day streak", or '' below 2 days (one day isn't a streak yet). */
 export function streakLabel(s: Streak = streakNow()): string {
-  return s.current >= 2 ? `🔥 ${s.current}-day streak` : '';
+  return s.current >= 2 ? `${s.current}-day streak` : '';
 }

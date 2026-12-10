@@ -27,7 +27,7 @@
   width: 100%;
   max-width: 330px;
   height: auto;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 4 / 3;
   border-radius: 10px;
   box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.14), 0 14px 30px -18px oklch(23% 0.035 265 / 0.55);
   transform: rotate(-1.2deg);
@@ -105,8 +105,12 @@
 .slot {
   appearance: none;
   flex: 1;
-  max-width: 120px;
+  max-width: 160px;
+  min-width: 96px;
   min-height: 44px;
+  text-align: left;
+  line-height: 1.15;
+  padding-block: 7px;
   padding: 0 10px;
   border: 0;
   border-radius: 12px;
@@ -162,6 +166,7 @@
 .swatch[data-color='yellow'] { background: #fcd116; }
 .swatch[data-color='black'] { background: #141414; }
 .swatch[data-color='orange'] { background: #ff8200; }
+.swatch[data-color='maroon'] { background: #8a1538; }
 
 /* ---------- Checklist after forging ---------- */
 .checklist {
@@ -227,7 +232,7 @@
 }
 .recap-flag .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .recap-flag svg,
-.recap-flag img { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 6px; box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.14); object-fit: cover; }
+.recap-flag img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 6px; box-shadow: 0 0 0 1px oklch(23% 0.035 265 / 0.14); object-fit: cover; }
 .recap-flag div:last-child { display: flex; justify-content: space-between; align-items: baseline; }
 .recap-flag h3 { font-size: 1.15rem; letter-spacing: -0.03em; }
 .recap-flag strong { font-family: var(--font-mono); }

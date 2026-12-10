@@ -1,0 +1,31 @@
+/* ---------- The traveller and its builder ---------- */
+.traveller { flex: none; border-radius: 50%; display: block; }
+
+.tv-card { display: grid; gap: 12px; padding: 18px; border-radius: var(--r-lg); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+.tv-top { display: flex; align-items: center; gap: 16px; }
+.tv-top > div { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.tv-streak { font-weight: 700; color: var(--ink); }
+.tv-note { font-size: 0.88rem; color: var(--ink-2); }
+.tv-builder { display: grid; gap: 12px; }
+.tv-builder[hidden] { display: none; }
+.tv-row { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tv-row legend { font-size: 0.8rem; font-weight: 650; color: var(--ink-3); margin-bottom: 6px; }
+.tv-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.tv-option {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.tv-option:active { transform: scale(0.95); }
+.tv-option[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--signal); }
+.tv-swatch { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.tv-surprise { justify-self: start; }

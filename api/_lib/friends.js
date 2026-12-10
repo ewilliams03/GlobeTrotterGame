@@ -2,7 +2,7 @@
 // Friendship is mutual and made only through an invite link. Usernames are shown only to friends.
 //
 // Redis:
-//   acct:user:<uid>      uname, inv (invite code), streak, sday (last day that counted for the streak)
+//   acct:user:<uid>      uname, avatar (traveller look), inv (invite code), streak, sday (last day that counted for the streak)
 //   acct:uname:<lower>   uid (keeps usernames unique)
 //   acct:inv:<code>      uid
 //   acct:friends:<uid>   set of uids
@@ -18,6 +18,7 @@ const GAMES = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const UNAME = /^[A-Za-z0-9_]{3,20}$/;
 const CODE = /^[A-Za-z0-9_-]{10}$/;
+const LOOK = /^[0-4][0-5][0-4][0-4]$/;
 const UID = /^[A-Za-z0-9_-]{8,64}$/;
 
 // Names nobody may take: staff-looking names and a short list of slurs and obscenities
@@ -107,6 +108,15 @@ async function rename(user, name) {
 
 /** Account actions for friends. Each gets the signed-in user (or null) and the request body. */
 export const friendActions = {
+  /** Save your traveller's look: four digits (skin, hair, hat, jacket), as in src/shared/avatar.ts. */
+  async avatar(user, body) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    if (typeof body.avatar !== 'string' || !LOOK.test(body.avatar)) return json(400, { error: 'Bad request.' });
+    if (!(await allow('avatar', user.uid, 300, 3600))) return json(429, { error: 'Slow down a little.' });
+    await pipeline([['HSET', `acct:user:${user.uid}`, 'avatar', body.avatar]]);
+    return json(200, { ok: true });
+  },
+
   /** Choose or change your username. */
   async profile(user, body) {
     if (!user) return json(401, { error: 'Not signed in.' });
@@ -136,9 +146,9 @@ export const friendActions = {
     if (!(await allow('invprev', ip, 60, 3600))) return json(429, { error: 'Slow down a little.' });
     const [uid] = await pipeline([['GET', `acct:inv:${body.code}`]]);
     if (!uid) return json(404, { error: 'That invite link has expired or is wrong.' });
-    const [[name]] = await pipeline([['HMGET', `acct:user:${uid}`, 'uname']]);
+    const [[name, avatar]] = await pipeline([['HMGET', `acct:user:${uid}`, 'uname', 'avatar']]);
     if (!name) return json(404, { error: 'That invite link has expired or is wrong.' });
-    return json(200, { name, self: user?.uid === uid });
+    return json(200, { name, avatar: avatar || null, self: user?.uid === uid });
   },
 
   /** Accept an invite link: you and its owner become friends. */
@@ -193,7 +203,7 @@ export const friendActions = {
     const res = list.length
       ? await pipeline(
           list.flatMap((id) => [
-            ['HMGET', `acct:user:${id}`, 'uname', 'streak', 'sday'],
+            ['HMGET', `acct:user:${id}`, 'uname', 'streak', 'sday', 'avatar'],
             ['HMGET', `acct:scores:${id}`, ...fields],
             ['SCARD', `acct:push:${id}`],
             ['EXISTS', `nudge:${user.uid}:${id}:${day}`],
@@ -202,13 +212,13 @@ export const friendActions = {
       : [];
     const friends = [];
     list.forEach((id, i) => {
-      const [[name, streak, sday] = [], scores = [], devices, nudged] = res.slice(i * 4, i * 4 + 4);
+      const [[name, streak, sday, avatar] = [], scores = [], devices, nudged] = res.slice(i * 4, i * 4 + 4);
       if (!name) return; // account deleted
       const today = {};
       GAMES.forEach((g, j) => {
         if (scores?.[j] != null) today[g] = Number(scores[j]);
       });
-      friends.push({ id, name, streak: Number(streak) || 0, sday: sday || null, today, nudgeable: Number(devices) > 0 && pushReady(), nudged: Number(nudged) > 0 });
+      friends.push({ id, name, avatar: avatar || null, streak: Number(streak) || 0, sday: sday || null, today, nudgeable: Number(devices) > 0 && pushReady(), nudged: Number(nudged) > 0 });
     });
     return json(200, { name: uname || null, code: inv || null, friends });
   },
@@ -241,8 +251,8 @@ export const friendActions = {
 
 /** Everything about friends for the data download. */
 export async function exportFriends(uid) {
-  const [[uname, inv, streak, sday], ids, devices, blocked] = await pipeline([
-    ['HMGET', `acct:user:${uid}`, 'uname', 'inv', 'streak', 'sday'],
+  const [[uname, inv, streak, sday, avatar], ids, devices, blocked] = await pipeline([
+    ['HMGET', `acct:user:${uid}`, 'uname', 'inv', 'streak', 'sday', 'avatar'],
     ['SMEMBERS', `acct:friends:${uid}`],
     ['SCARD', `acct:push:${uid}`],
     ['SCARD', `acct:blocked:${uid}`],
@@ -252,6 +262,7 @@ export async function exportFriends(uid) {
   return {
     streak: { days: Number(streak) || 0, lastDayCounted: sday || null },
     username: uname || null,
+    travellerLook: avatar || null,
     inviteCode: inv || null,
     friends: names.filter(Boolean),
     removedFriendsCount: Number(blocked) || 0,

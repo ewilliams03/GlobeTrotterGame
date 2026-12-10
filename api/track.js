@@ -11,7 +11,7 @@ import { pipeline, redisReady, redisSecret, dayKey, TTL } from './_lib/redis.js'
 import { consentRegion, tagOf, validVid, netOf } from './_lib/region.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
-const PAGES = new Set(['/', '/about', '/account', '/privacy', '/terms', ...[...GAMES].map((g) => `/games/${g}`)]);
+const PAGES = new Set(['/', '/about', '/account', '/friends', '/privacy', '/terms', ...[...GAMES].map((g) => `/games/${g}`)]);
 const ok = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
 const answer = (body) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 

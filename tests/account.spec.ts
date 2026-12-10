@@ -71,7 +71,7 @@ const calls = (fake: Fake, action: string) => fake.calls.filter((c) => c.action 
 
 /** The visible "Sign in" / "Account" link: in the header on a laptop, in the bottom tab bar on a phone. */
 const accountLabel = (page: Page, info: TestInfo) =>
-  info.project.name === 'iphone' ? page.locator('.tabbar a[href="/account"] span') : page.locator('.site-nav .nav-account');
+  info.project.name === 'iphone' ? page.locator('.tabbar a[href="/account"]') : page.locator('.site-nav .nav-account');
 
 /** Sets the browser's "signed in" hint, then reloads so pages start from it. */
 async function setHint(page: Page, on: boolean) {
@@ -86,7 +86,7 @@ test.describe('account page', () => {
     await expect(page.locator('h1')).toHaveText('Sign in');
     await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible();
-    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     await expect(accountLabel(page, info)).toBeVisible();
     await expect(page).toHaveTitle('Sign in · Trotle');
     await page.waitForLoadState('networkidle');
@@ -125,7 +125,7 @@ test.describe('account page', () => {
     await codeInput.fill(GOOD_CODE);
     await expect(page.locator('h1')).toHaveText('Your account');
     await expect(page.locator('.account-lede')).toContainText(`Signed in as ${EMAIL}`);
-    await expect(accountLabel(page, info)).toHaveText('Account');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'yes');
     expect(await hint(page)).toBe('true');
     expect(calls(fake, 'verify').at(-1)?.body).toMatchObject({ email: EMAIL, code: GOOD_CODE });
     // This device's earlier score went up with it.
@@ -135,7 +135,7 @@ test.describe('account page', () => {
 
     // Reload: the "server" still has the session, and the label says Account before it answers.
     await page.reload();
-    await expect(accountLabel(page, info)).toHaveText('Account');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'yes');
     await expect(page.locator('h1')).toHaveText('Your account');
     await expect(page).toHaveTitle('Your account · Trotle');
     await page.waitForLoadState('networkidle');
@@ -162,7 +162,7 @@ test.describe('account page', () => {
     await setHint(page, true);
     await page.goto('/account');
     await expect(page.locator('h1')).toHaveText('Sign in');
-    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     expect(await hint(page)).toBeNull();
     expect(problems).toEqual([]);
   });
@@ -171,10 +171,10 @@ test.describe('account page', () => {
     const fake = await fakeServer(page, { signedIn: true });
     await page.goto('/account');
     await expect(page.locator('h1')).toHaveText('Your account');
-    await expect(accountLabel(page, info)).toHaveText('Account');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'yes');
     await page.getByRole('button', { name: 'Sign out' }).click();
     await expect(page.locator('h1')).toHaveText('Sign in');
-    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     expect(calls(fake, 'logout')).toHaveLength(1);
     expect(calls(fake, 'logout')[0].method).toBe('POST');
     expect(await hint(page)).toBeNull();
@@ -210,7 +210,7 @@ test.describe('account page', () => {
     await expect(page.getByRole('link', { name: 'Back to the games' })).toHaveAttribute('href', '/');
     expect(calls(fake, 'delete')).toHaveLength(1);
     expect(calls(fake, 'delete')[0].body).toEqual({ confirm: 'DELETE' });
-    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     expect(await hint(page)).toBeNull();
     expect(problems).toEqual([]);
   });
@@ -223,7 +223,7 @@ test.describe('header label and saved scores on other pages', () => {
     await setHint(page, true);
     await page.goto('/');
     // The hint makes the hub ask for history; the 401 flips the label back.
-    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     expect(calls(fake, 'history').length).toBeGreaterThan(0);
     expect(await hint(page)).toBeNull();
     expect(problems).toEqual([]);
@@ -252,7 +252,7 @@ test.describe('header label and saved scores on other pages', () => {
     await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
     await expect(page.locator('#result')).toBeVisible();
     await expect(page.locator('.save-offer')).toBeVisible();
-    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     expect(await hint(page)).toBeNull();
     await expectNoSidewaysScroll(page);
     expect(problems).toEqual([]);
@@ -274,7 +274,7 @@ test.describe('account bugs fixed 2026-12-09', () => {
     await fakeServer(page, { signedIn: true });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await expect(accountLabel(page, info)).toHaveText('Account', { timeout: 2000 });
+    await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'yes', { timeout: 2000 });
   });
 
   test('with a valid session but no hint, a finished game is saved, not offered sign-in', async ({ page }) => {

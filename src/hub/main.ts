@@ -7,20 +7,22 @@ import { COUNTRIES } from '../data/countries';
 import { haptic } from '../shared/haptics';
 import { depart, warm, type Rotation } from '../shared/travel';
 import { GAMES, readToday, overall, bandOf, type GameId, type DayResult } from '../shared/grades';
-import { betterThan, signedInHint, history, pastFor } from '../shared/account';
+import { betterThan, signedInHint, history, pastFor, friends } from '../shared/account';
 import { dayKey } from '../shared/daily';
 import { watchDayChange } from '../shared/session';
 import { streakNow, addAccountDays, type Streak } from '../shared/streak';
 import { reminderControl, reminderState } from '../shared/reminders';
+import { traveller, myLook, lookFor } from '../shared/avatar';
+import { streakFlame } from '../shared/flame';
 
 /** The streak line in the report card, and a reminder offer while reminders are off. */
 function renderStreak(s: Streak = streakNow()) {
   const line = document.getElementById('report-streak');
   if (line) {
     if (s.current >= 1) {
-      const head = s.current >= 2 ? `🔥 ${s.current}-day streak` : '🔥 1-day streak';
+      const head = `${s.current}-day streak`;
       const note = s.playedToday ? `Come back tomorrow to make it ${s.current + 1}.` : 'Play any game today to keep it going.';
-      line.replaceChildren(head, Object.assign(document.createElement('small'), { textContent: note }));
+      line.replaceChildren(streakFlame(s.current, 44), head, Object.assign(document.createElement('small'), { textContent: note }));
     } else line.replaceChildren(s.best >= 2 ? `Best streak: ${s.best} days. Play any game to start a new one.` : '');
   }
   const slot = document.getElementById('report-remind');
@@ -43,51 +45,43 @@ if (clock) {
 document.querySelectorAll('a.route-link, .hero-actions .btn').forEach((el) => el.addEventListener('click', () => haptic.tap()));
 
 /* ---------- Today's report card (this browser's results, compared with today's players and your history) ---------- */
-/** Departures board: each route says whether today's game is done. */
+/** Departures board: each route shows today's grade, or that it's still to play. */
 function renderDepartures(results: ReturnType<typeof readToday>) {
   for (const g of GAMES) {
-    const status = document.querySelector<HTMLElement>(`a[href="/games/${g.id}"] .route-status`);
+    const status = document.querySelector<HTMLElement>(`.routes a[href="/games/${g.id}"] .route-status`);
     const text = status?.querySelector('.route-status-text');
     if (!status || !text) continue;
-    const done = Boolean(results[g.id]);
-    status.classList.toggle('is-done', done);
-    text.textContent = done ? 'Played today' : 'Not played today';
+    const r = results[g.id];
+    status.classList.toggle('is-done', Boolean(r));
+    if (r) {
+      status.dataset.band = bandOf(r.grade);
+      status.title = `${r.pct}% of a perfect game`;
+    } else {
+      delete status.dataset.band;
+      status.removeAttribute('title');
+    }
+    text.textContent = r ? `Grade ${r.grade}` : 'Not played today';
+    setMeta(g.id, '');
   }
+}
+
+/** The small line under a game's description: how you did against others, or your usual score. */
+function setMeta(game: GameId, text: string) {
+  const main = document.querySelector(`.routes a[href="/games/${game}"] .route-main`);
+  if (!main) return;
+  let meta = main.querySelector<HTMLElement>('.route-meta');
+  if (!meta) {
+    meta = document.createElement('span');
+    meta.className = 'route-meta';
+    main.append(meta);
+  }
+  meta.textContent = text;
 }
 
 function renderReport() {
   const results = readToday();
   renderDepartures(results);
-  const list = document.getElementById('report-list');
-  if (!list) return;
-  list.replaceChildren(
-    ...GAMES.map((g) => {
-      const r = results[g.id];
-      const li = document.createElement('li');
-      li.dataset.game = g.id;
-      const name = document.createElement('span');
-      name.className = 'report-game';
-      const a = document.createElement('a');
-      a.href = `/games/${g.id}`;
-      a.textContent = g.name;
-      const meta = document.createElement('span');
-      meta.className = 'report-meta';
-      name.append(a, meta);
-      const chip = document.createElement('span');
-      chip.className = 'report-chip';
-      if (r) {
-        chip.textContent = r.grade;
-        chip.dataset.band = bandOf(r.grade);
-        chip.title = `${r.pct}% of a perfect game`;
-        chip.setAttribute('aria-label', `Grade ${r.grade}, ${r.pct}%`);
-      } else {
-        chip.classList.add('is-empty');
-        chip.textContent = 'Not played';
-      }
-      li.append(name, chip);
-      return li;
-    }),
-  );
+  document.getElementById('report-me')?.replaceChildren(traveller(myLook(), 64));
   const total = overall(results);
   const played = Object.keys(results).length;
   const box = document.getElementById('report-overall')!;
@@ -103,6 +97,8 @@ function renderReport() {
     letter.textContent = '–';
     sub.textContent = 'Play any game today and your grades show up here.';
   }
+  // With a streak running, the line under it already says to play today.
+  sub.hidden = !total && streakNow().current >= 1;
   renderStreak();
   void compare(results, total);
 }
@@ -122,19 +118,18 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   if (past.length) {
     addAccountDays(past.map((s) => s.day));
     renderStreak();
+    const sub = document.getElementById('report-sub');
+    if (sub && !total) sub.hidden = streakNow().current >= 1;
   }
   played.forEach((g, i) => {
-    const meta = document.querySelector<HTMLElement>(`#report-list li[data-game="${g.id}"] .report-meta`);
-    if (!meta) return;
     const mine = pastFor(past, g.id, today);
-    meta.textContent = `Better than ${ranks[i]}%` + (mine ? ` · your avg ${mine.avg}%` : '');
+    setMeta(g.id, `Better than ${ranks[i]}%` + (mine ? ` · your avg ${mine.avg}%` : ''));
   });
   if (signedInHint()) {
     for (const g of GAMES) {
       if (results[g.id]) continue;
       const mine = pastFor(past, g.id, today);
-      const meta = document.querySelector<HTMLElement>(`#report-list li[data-game="${g.id}"] .report-meta`);
-      if (meta && mine) meta.textContent = `Your avg ${mine.avg}%`;
+      if (mine) setMeta(g.id, `Your avg ${mine.avg}%`);
     }
   }
   const line = document.getElementById('report-compare');
@@ -155,17 +150,41 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   }
   line.textContent = parts.join(' · ');
 }
+// Returning players start at their streak and the games; the welcome globe moves below them.
+if (streakNow().best >= 1) {
+  const hero = document.querySelector('.hero');
+  const games = document.getElementById('departures');
+  if (hero && games) {
+    games.after(hero);
+    document.getElementById('main')?.classList.add('is-returning');
+  }
+}
+
 renderReport();
 
-/** Signed-in players see their friends' day under the report card (loaded only for them). */
+/** One line about your friends' day, linking to the Friends tab (only signed-in players ask). */
 function renderFriendsSection() {
-  const section = document.getElementById('friends');
-  const body = document.getElementById('friends-body');
-  if (!section || !body || !signedInHint()) return;
-  void import('../shared/friends').then(async ({ renderFriends }) => {
-    await renderFriends(body);
-    section.hidden = !body.childElementCount;
-  });
+  const text = document.getElementById('friends-text');
+  const faces = document.getElementById('friends-faces');
+  if (!text || !faces || !signedInHint()) return;
+  void friends(dayKey()).then(
+    (info) => {
+      if (!info.friends.length) {
+        text.textContent = 'Invite a friend and compare scores';
+        return;
+      }
+      const played = info.friends.filter((f) => Object.keys(f.today).length);
+      const shown = (played.length ? played : info.friends).slice(0, 3);
+      faces.replaceChildren(...shown.map((f) => traveller(f.avatar ?? lookFor(f.name), 32)));
+      const others = played.length - 1;
+      text.textContent = !played.length
+        ? 'None of your friends have played yet today'
+        : others
+          ? `${played[0].name} and ${others} ${others === 1 ? 'other' : 'others'} played today`
+          : `${played[0].name} played today`;
+    },
+    () => {},
+  );
 }
 renderFriendsSection();
 // Left open past midnight: start the new day with a fresh report card.

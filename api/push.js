@@ -123,7 +123,7 @@ const actions = {
           const [claim] = await pipeline([['SET', `push:sent:${id}:${today}`, '1', 'NX', 'EX', 172_800]]);
           if (claim !== 'OK') return false;
           const body = n >= 2 ? `Your ${n}-day streak ends at midnight. Today's puzzles take a few minutes.` : "Play today to make it a 2-day streak. Today's puzzles are ready.";
-          const ok = await sendTo(id, { title: n >= 2 ? `🔥 Keep your ${n}-day streak` : '🔥 Keep your streak going', body, url: '/?src=push&c=streak', tag: 'streak' });
+          const ok = await sendTo(id, { title: n >= 2 ? `Keep your ${n}-day streak` : 'Keep your streak going', body, url: '/?src=push&c=streak', tag: 'streak' });
           if (ok) await pipeline([['HSET', `push:dev:${id}`, 'reminded', today]]);
           return ok;
         }),

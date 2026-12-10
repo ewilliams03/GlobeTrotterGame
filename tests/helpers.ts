@@ -15,7 +15,7 @@ export const GAMES = [
   'countrygories',
 ] as const;
 
-export const PAGES = ['/', '/about', '/account', '/privacy', '/terms', ...GAMES.map((g) => `/games/${g}`)];
+export const PAGES = ['/', '/about', '/account', '/friends', '/privacy', '/terms', ...GAMES.map((g) => `/games/${g}`)];
 
 /** A country's display name, e.g. "ad" -> "Andorra". */
 export const nameOf = (code: string) => (WORLD as Record<string, { name: string }>)[code].name;

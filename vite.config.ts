@@ -104,6 +104,7 @@ export default defineConfig({
         about: resolve(root, 'about.html'),
         admin: resolve(root, 'admin.html'),
         account: resolve(root, 'account.html'),
+        friends: resolve(root, 'friends.html'),
         terms: resolve(root, 'terms.html'),
         notFound: resolve(root, '404.html'),
       },

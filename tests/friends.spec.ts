@@ -60,6 +60,8 @@ async function fakeServer(page: Page, init: Partial<Fake> = {}): Promise<Fake> {
         return auth() ?? route.fulfill(reply(200, { ok: true, saved: 0 }));
       case 'friends':
         return auth() ?? route.fulfill(reply(200, { name: fake.name, code: fake.name ? MY_CODE : null, friends: fake.friends }));
+      case 'avatar':
+        return auth() ?? route.fulfill(reply(200, { ok: true }));
       case 'invite':
         return auth() ?? route.fulfill(reply(200, { code: MY_CODE }));
       case 'profile':
@@ -96,7 +98,7 @@ const callsTo = (fake: Fake, action: string) => fake.calls.filter((c) => c.actio
 test.describe('friends', () => {
   test('a new player picks a username, then gets an invite link', async ({ page, context, problems }, info) => {
     const fake = await fakeServer(page, { name: null });
-    await page.goto('/');
+    await page.goto('/friends');
     const section = page.locator('#friends');
     await expect(section).toBeVisible();
     await expect(section.getByLabel('Pick a username your friends will see')).toBeVisible();
@@ -122,13 +124,17 @@ test.describe('friends', () => {
     expect(problems).toEqual([]);
   });
 
-  test('signed-out players see no friends section', async ({ page, problems }) => {
+  test('signed-out players see an example and a sign-in form, and nothing is asked of the server', async ({ page, problems }) => {
     const fake = await fakeServer(page, { signedIn: false });
     await page.addInitScript(() => localStorage.removeItem('gg:acct'));
     await page.goto('/');
-    await expect(page.locator('#report-overall')).toBeVisible();
-    await expect(page.locator('#friends')).toBeHidden();
+    await expect(page.locator('#friends-line')).toContainText('Play with friends');
+    await page.locator('#friends-line').click();
+    await expect(page).toHaveURL(/\/friends$/);
+    await expect(page.locator('.fr-example')).toContainText('Example');
+    await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
     expect(callsTo(fake, 'friends')).toHaveLength(0);
+    await expectNoSidewaysScroll(page);
     expect(problems).toEqual([]);
   });
 
@@ -159,7 +165,7 @@ test.describe('friends', () => {
     expect(problems).toEqual([]);
   });
 
-  test("home shows friends' scores and streaks, and a nudge works once", async ({ page, problems }) => {
+  test("the Friends tab shows scores and streaks, and a nudge works once", async ({ page, problems }) => {
     const today = localDay();
     const fake = await fakeServer(page, {
       friends: [
@@ -169,11 +175,13 @@ test.describe('friends', () => {
       ],
     });
     await page.goto('/');
+    await expect(page.locator('#friends-text')).toHaveText('Tom played today');
+    await page.goto('/friends');
     const rows = page.locator('#friends .fr-row');
     await expect(rows).toHaveCount(3);
     // Played today first, then live streaks, then everyone else.
     await expect(rows.nth(0)).toContainText('Tom');
-    await expect(rows.nth(0)).toContainText('🔥 3');
+    await expect(rows.nth(0).locator('.fr-streak')).toHaveText('3-day streak');
     await expect(rows.nth(0)).toContainText('2 games today · 70% average');
     // Each game's score is a tap away (phones have no hover tooltips).
     await rows.nth(0).locator('summary').click();
@@ -199,13 +207,13 @@ test.describe('friends', () => {
     expect(problems).toEqual([]);
   });
 
-  test('the account page lists friends and can remove one', async ({ page, problems }) => {
+  test('the Friends tab can remove a friend', async ({ page, problems }) => {
     const fake = await fakeServer(page, {
       friends: [{ id: 'sam-uid-0001', name: 'Sam', streak: 2, sday: localDay(), today: { 'flag-dash': 50 }, nudgeable: true, nudged: false }],
     });
-    await page.goto('/account');
+    await page.goto('/friends');
     const sec = page.locator('#friends');
-    await expect(sec.locator('h2')).toHaveText('Friends');
+    await expect(page.locator('h1')).toHaveText('Friends');
     await expect(sec).toContainText('Friends see you as map_nerd.');
     page.once('dialog', (d) => void d.accept());
     await sec.getByRole('button', { name: 'Remove Sam from your friends' }).click();

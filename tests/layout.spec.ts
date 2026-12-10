@@ -1,0 +1,162 @@
+// The three tabs (Play, Friends, You) and the traveller you can dress up without an account.
+import type { Page } from '@playwright/test';
+import { test, expect, expectNoSidewaysScroll } from './helpers';
+import { flameLevel } from '../src/shared/milestones';
+
+test('Play, Friends and You are one tap apart', async ({ page, problems }, info) => {
+  await page.goto('/');
+  const nav = page.locator(info.project.name === 'iphone' ? '.tabbar' : '.site-nav');
+  await expect(nav.locator('a')).toHaveText(['Play', 'Friends', 'You']);
+  await nav.getByRole('link', { name: 'Friends' }).click();
+  await expect(page).toHaveURL(/\/friends$/);
+  await expect(nav.locator('a[aria-current="page"]')).toHaveText('Friends');
+  await nav.getByRole('link', { name: 'You' }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  // About moved to the footer.
+  await expect(page.locator('.site-footer').getByRole('link', { name: 'About', exact: true })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('the home page lists each game once, with its grade once played', async ({ page, problems }) => {
+  await page.goto('/');
+  await expect(page.locator('a.route-link')).toHaveCount(9);
+  await expect(page.locator('#report-list')).toHaveCount(0);
+  await expect(page.locator('#report-me .traveller')).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  expect(problems).toEqual([]);
+});
+
+test('a returning player lands on their streak, above the welcome globe', async ({ page, problems }) => {
+  await page.addInitScript(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('gg:acct-days', JSON.stringify([day]));
+  });
+  await page.goto('/');
+  await expect(page.locator('#main > section').first()).toHaveAttribute('id', 'report');
+  await expect(page.locator('#report-streak')).toBeInViewport();
+  expect(problems).toEqual([]);
+});
+
+test('a guest can change their traveller, and it stays', async ({ page, problems }) => {
+  // The test server has no API: answer as the live one does for someone signed out.
+  await page.route('**/api/account**', (route) => route.fulfill({ json: route.request().url().includes('a=daily') ? { accounts: true, hist: {} } : { signedIn: false } }));
+  await page.goto('/account');
+  const card = page.locator('.tv-card');
+  await card.getByRole('button', { name: 'Change look' }).click();
+  await card.getByRole('button', { name: 'Explorer' }).click();
+  await card.getByRole('button', { name: 'Jacket: Green' }).click();
+  await expect(card.getByRole('button', { name: 'Explorer' })).toHaveAttribute('aria-pressed', 'true');
+  await expectNoSidewaysScroll(page);
+  const look = await card.locator('.tv-face .traveller').getAttribute('data-look');
+  expect(look).toMatch(/^[0-4][0-5]12$/);
+  await page.goto('/');
+  await expect(page.locator('#report-me .traveller')).toHaveAttribute('data-look', look!);
+  expect(problems).toEqual([]);
+});
+
+test('an old invite link lands on the Friends tab', async ({ page }) => {
+  await page.goto('/account?add=AbCdEf1234');
+  await expect(page).toHaveURL(/\/friends$/);
+});
+
+test('the streak flame grows at each milestone', async ({ page }) => {
+  expect([0, 1, 2, 3, 7, 14, 30, 100, 500].map(flameLevel)).toEqual([0, 1, 1, 2, 3, 4, 5, 6, 6]);
+  await page.addInitScript(() => {
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - i - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    });
+    localStorage.setItem('gg:acct-days', JSON.stringify(days));
+  });
+  await page.goto('/');
+  await expect(page.locator('#report-streak')).toContainText('7-day streak');
+  await expect(page.locator('#report-streak .streak-flame')).toHaveAttribute('data-level', '3');
+});
+
+/** A signed-in account API that records what gets uploaded. */
+async function account(page: Page, state: { signedIn: boolean; avatar: string | null; saved: string[]; failSave?: boolean }) {
+  await page.route('**/api/account**', async (route) => {
+    const a = new URL(route.request().url()).searchParams.get('a');
+    if (a === 'daily') return route.fulfill({ json: { accounts: true, hist: {} } });
+    if (a === 'me') return route.fulfill({ json: state.signedIn ? { signedIn: true, email: 'player@example.com', passkeys: 0, avatar: state.avatar } : { signedIn: false } });
+    if (a === 'logout') state.signedIn = false;
+    if (a === 'avatar') {
+      if (state.failSave) return route.fulfill({ status: 500, json: { error: 'no' } });
+      state.avatar = String(route.request().postDataJSON().avatar);
+      state.saved.push(state.avatar);
+    }
+    return route.fulfill({ json: a === 'history' ? { scores: [] } : { ok: true } });
+  });
+}
+
+test('signing out takes your traveller with you, so the next account does not get it', async ({ page }) => {
+  const state = { signedIn: true, avatar: '1013' as string | null, saved: [] as string[] };
+  await account(page, state);
+  await page.goto('/account');
+  await expect(page.locator('.tv-face .traveller')).toHaveAttribute('data-look', '1013');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.locator('h1')).toHaveText('Sign in');
+  expect(await page.evaluate(() => localStorage.getItem('gg:avatar'))).toBeNull();
+  // Someone with no traveller yet signs in on the same device.
+  Object.assign(state, { signedIn: true, avatar: null });
+  await page.reload();
+  await expect(page.locator('h1')).toHaveText('Your account');
+  expect(state.saved).toEqual([]);
+});
+
+test("a new look that couldn't upload is kept, and uploads next time", async ({ page }) => {
+  const state = { signedIn: true, avatar: '1013' as string | null, saved: [] as string[], failSave: true };
+  await account(page, state);
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Change look' }).click();
+  await page.getByRole('button', { name: 'Beanie' }).click();
+  await expect(page.locator('.tv-error')).toContainText("Couldn't save");
+  state.failSave = false;
+  await page.reload();
+  await expect(page.locator('.tv-face .traveller')).toHaveAttribute('data-look', '1033');
+  expect(state.saved).toEqual(['1033']);
+});
+
+/** Six friends at every flame size, and a 30-day streak of your own. */
+async function flameServer(page: Page) {
+  const day = (o: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + o);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const friends = [1, 3, 7, 14, 30, 100].map((s, i) => ({ id: `f-uid-00${i}`, name: `F${s}`, streak: s, sday: day(-1), today: {}, nudgeable: true, nudged: false }));
+  await page.route('**/api/account**', (route) => {
+    const a = new URL(route.request().url()).searchParams.get('a');
+    if (a === 'daily') return route.fulfill({ json: { day: day(0), hist: {}, accounts: true } });
+    if (a === 'me') return route.fulfill({ json: { signedIn: true, email: 'p@example.com', passkeys: 0, avatar: '1013' } });
+    if (a === 'friends') return route.fulfill({ json: { name: 'me_me', code: 'ABCDEFGH', friends } });
+    if (a === 'history') return route.fulfill({ json: { scores: [] } });
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.addInitScript((days) => localStorage.setItem('gg:acct-days', JSON.stringify(days)), Array.from({ length: 30 }, (_, i) => day(-i - 1)));
+}
+const flameAudit = (page: Page) =>
+  page.evaluate(() => {
+    const ids = [...document.querySelectorAll('.streak-flame [id]')].map((e) => e.id);
+    const broken = [...document.querySelectorAll('.streak-flame [fill^="url("]')].filter((e) => {
+      const target = document.getElementById(e.getAttribute('fill')!.slice(5, -1));
+      return !target || !e.closest('svg')!.contains(target);
+    }).length;
+    const moving = [...document.querySelectorAll('.streak-flame *')].filter((e) => getComputedStyle(e).animationName !== 'none').length;
+    return { marks: document.querySelectorAll('.streak-flame').length, dupes: ids.length - new Set(ids).size, broken, moving };
+  });
+
+test('many flames on one page each keep their own colours, and they hold still for reduced motion', async ({ page }) => {
+  await flameServer(page);
+  await page.goto('/friends');
+  await expect(page.locator('.fr-streak .streak-flame')).toHaveCount(6);
+  const r = await flameAudit(page);
+  expect(r.dupes).toBe(0);
+  expect(r.broken).toBe(0);
+  expect(r.moving).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect((await flameAudit(page)).moving).toBe(0);
+});
