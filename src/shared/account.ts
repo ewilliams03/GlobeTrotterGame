@@ -224,7 +224,8 @@ let dailyCache: Promise<Daily> | null = null;
 function daily(): Promise<Daily> {
   if (!dailyCache) {
     dailyCache = fetch('/api/account?a=daily', { credentials: 'omit' })
-      .then((r) => (r.ok ? r.json() : {}))
+      // Always read the body: an unread error reply stays open in the browser.
+      .then((r) => r.json().catch(() => ({})).then((d) => (r.ok ? d : {})))
       .catch(() => ({}));
   }
   return dailyCache;

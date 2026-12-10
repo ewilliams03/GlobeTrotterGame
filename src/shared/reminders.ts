@@ -51,7 +51,11 @@ const lastPlayed = (): string | undefined => {
 let keyPromise: Promise<string | null> | null = null;
 export function pushKey(): Promise<string | null> {
   keyPromise ??= fetch('/api/push?a=key', { credentials: 'same-origin' })
-    .then(async (r) => (r.ok ? ((await r.json()) as { key?: string }).key || null : null))
+    // Always read the body: an unread error reply stays open in the browser.
+    .then(async (r) => {
+      const data = (await r.json().catch(() => ({}))) as { key?: string };
+      return r.ok ? data.key || null : null;
+    })
     .catch(() => {
       keyPromise = null;
       return null;

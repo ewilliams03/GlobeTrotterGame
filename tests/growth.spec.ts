@@ -225,7 +225,8 @@ test.describe('streaks', () => {
       await page.locator('#share').click();
       await expect(page.locator('#result-msg')).toContainText('copied');
       const text = await page.evaluate(() => navigator.clipboard.readText());
-      expect(text).toMatch(/🔥 2-day streak\nhttp:\/\/localhost:\d+\/games\/flag-dash\?src=share$/);
+      const origin = await page.evaluate(() => location.origin);
+      expect(text.endsWith(`🔥 2-day streak\n${origin}/games/flag-dash?src=share`)).toBe(true);
     }
     expect(problems).toEqual([]);
   });

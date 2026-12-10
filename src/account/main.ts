@@ -102,6 +102,7 @@ function showEmailNotice() {
       try {
         const q = new URLSearchParams({ a: 'unsub', u: unsubLink.u, t: unsubLink.t });
         const r = await fetch(`/api/account?${q}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+        await r.text().catch(() => '');
         if (!r.ok) throw new Error('unsub failed');
         stop.remove();
         msg.dataset.kind = 'ok';
