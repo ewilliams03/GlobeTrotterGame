@@ -31,7 +31,8 @@ export async function enhance(box: HTMLElement, game: GameId, pct: number, day: 
   // 2. Signed in: save today's score and compare with past days.
   const mine = el('p', 'grade-mine');
   info.append(mine);
-  if (signedInHint()) {
+  // The hint can be missing while the sign-in cookie is still good, so ask the server when unsure.
+  if (signedInHint() || (await me().catch(() => ({ signedIn: false }))).signedIn) {
     try {
       await saveScores([{ day, game, pct }]);
       await showMine(mine, game, pct, day);
@@ -54,7 +55,7 @@ export async function enhance(box: HTMLElement, game: GameId, pct: number, day: 
 }
 
 async function showMine(p: HTMLElement, game: GameId, pct: number, day: string, firstText = "Saved to your account. From tomorrow you'll see how each day compares.") {
-  const past = pastFor(await history(), game, day);
+  const past = pastFor(await history().catch(() => []), game, day);
   if (!past) {
     p.textContent = firstText;
     return;
@@ -117,7 +118,7 @@ async function done(game: GameId, pct: number, day: string): Promise<HTMLElement
   out.append(title, mine);
   await showMine(mine, game, pct, day, "From tomorrow you'll see how each day compares with your usual.").catch(() => mine.remove());
   // Offer Face ID / Touch ID / Windows Hello for next time, if this device has it and none is set up.
-  const [can, who] = await Promise.all([passkeysAvailable(), me(true)]);
+  const [can, who] = await Promise.all([passkeysAvailable(), me(true).catch(() => ({ signedIn: false, passkeys: 0 }))]);
   if (can && who.signedIn && !who.passkeys) {
     const name = biometricName();
     const btn = el('button', 'btn btn-ghost save-face', `Use ${name} next time`);

@@ -6,8 +6,12 @@ const token = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_R
 export const redisReady = () => Boolean(url() && token());
 export const redisSecret = () => token() || '';
 
-/** Run several commands in one round trip. Returns each command's result (or null on error). */
-export async function pipeline(commands) {
+/**
+ * Run several commands in one round trip. Returns each command's result (or null on error).
+ * With `strict`, a failed command throws instead, for reads where null would be taken as "not found"
+ * (e.g. a session lookup, where a hiccup must not look like being signed out).
+ */
+export async function pipeline(commands, { strict = false } = {}) {
   if (!redisReady() || !commands.length) return [];
   const res = await fetch(`${url()}/pipeline`, {
     method: 'POST',
@@ -16,6 +20,7 @@ export async function pipeline(commands) {
   });
   if (!res.ok) throw new Error(`redis ${res.status}`);
   const out = await res.json();
+  if (strict && out.some((r) => r && 'error' in r)) throw new Error('redis command failed');
   return out.map((r) => (r && 'result' in r ? r.result : null));
 }
 

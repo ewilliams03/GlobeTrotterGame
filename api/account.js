@@ -282,7 +282,12 @@ const actions = {
     const [uid] = await pipeline([['GET', `acct:pkidx:${credId}`]]);
     const [raw] = uid ? await pipeline([['HGET', `acct:pk:${uid}`, credId]]) : [null];
     if (!uid || !raw) return json(400, { error: "That passkey isn't linked to an account here. Sign in with your email instead." });
-    const rec = JSON.parse(raw);
+    let rec;
+    try {
+      rec = JSON.parse(raw);
+    } catch {
+      return json(400, { error: "That passkey can't be used. Sign in with your email instead." });
+    }
     const { rpID, origin } = rp(request);
     let v;
     try {

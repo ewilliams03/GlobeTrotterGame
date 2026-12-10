@@ -95,7 +95,7 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   const today = dayKey();
   const [ranks, past] = await Promise.all([
     Promise.all(played.map((g) => betterThan(g.id, results[g.id]!.pct))),
-    signedInHint() ? history() : Promise.resolve([]),
+    signedInHint() ? history().catch(() => []) : Promise.resolve([]),
   ]);
   if (run !== compareRun) return;
   played.forEach((g, i) => {

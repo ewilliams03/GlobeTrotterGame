@@ -28,9 +28,30 @@ const fail = (p: HTMLElement, err: unknown) => {
 };
 
 async function render(fresh = false) {
-  const who = await me(fresh);
+  let who: Me;
+  try {
+    who = await me(fresh);
+  } catch {
+    return unreachable();
+  }
   if (who.signedIn) await signedIn(who);
   else await signedOut();
+}
+
+/** The server couldn't be asked. Say so, rather than showing a signed-in player the sign-in form. */
+function unreachable() {
+  const retry = button('Try again', 'btn btn-primary');
+  retry.addEventListener('click', () => {
+    retry.disabled = true;
+    void render(true);
+  });
+  root.replaceChildren(
+    el('p', 'eyebrow', 'Your account'),
+    el('h1', '', "Couldn't reach your account"),
+    el('p', 'account-lede', 'Check your connection and try again. Your scores are safe, and games keep working in the meantime.'),
+    retry,
+  );
+  document.title = 'Your account · Trotle';
 }
 
 async function signedOut() {
@@ -56,7 +77,7 @@ async function signedIn(who: Me) {
   record.setAttribute('aria-labelledby', 'acct-record');
   const recH = el('h2', '', 'Your record');
   recH.id = 'acct-record';
-  record.append(recH, recordTable(await history()));
+  record.append(recH, await history().then(recordTable, () => el('p', 'account-text', "Couldn't load your record just now. Reload the page to try again.")));
 
   /* ---------- Face ID ---------- */
   const face = el('section', 'account-section');

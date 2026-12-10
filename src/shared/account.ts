@@ -62,7 +62,12 @@ export function me(fresh = false): Promise<Me> {
         setHint(!!m.signedIn);
         return m;
       })
-      .catch(() => ({ signedIn: false }) as Me);
+      .catch((e) => {
+        // A server or network error is not "signed out": keep the hint, let the caller decide,
+        // and ask again next time.
+        meCache = null;
+        throw e;
+      });
   }
   return meCache;
 }
@@ -149,7 +154,14 @@ export async function uploadLocalScores() {
 
 let historyCache: Promise<Score[]> | null = null;
 export function history(): Promise<Score[]> {
-  if (!historyCache) historyCache = api<{ scores: Score[] }>('history').then((r) => r.scores ?? []).catch(() => []);
+  // A failed load rejects (and isn't cached), so the account page never shows "No saved scores" by mistake.
+  if (!historyCache)
+    historyCache = api<{ scores: Score[] }>('history')
+      .then((r) => r.scores ?? [])
+      .catch((e) => {
+        historyCache = null;
+        throw e;
+      });
   return historyCache;
 }
 

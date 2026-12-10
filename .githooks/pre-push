@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs before every `git push`. Pushing to main deploys the live site, so the push only goes
+# ahead when the build, the puzzle checks and the laptop + iPhone browser tests all pass.
+# Emergency only: `git push --no-verify` skips this.
+echo "Checking the site before it goes live (build + laptop & iPhone tests)..."
+if ! npm test --silent; then
+  echo ""
+  echo "Push stopped: something failed above. Run 'npm run test:report' to see what and where."
+  exit 1
+fi

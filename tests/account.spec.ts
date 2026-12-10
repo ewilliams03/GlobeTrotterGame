@@ -1,0 +1,289 @@
+// Accounts, client side: the account page, the two-step sign-in form, the header / tab-bar label,
+// sign out, delete, and the "save your scores" offer under a finished game.
+// /api/account is answered by a small fake server in the test (no real account, email or cookie is
+// ever touched, so this is also safe with `npm run test:live`). The fake keeps "signed in" in memory,
+// standing in for the session cookie, so reloads behave like the real site.
+import type { Page, Request, TestInfo } from '@playwright/test';
+import { test, expect, editState, expectNoSidewaysScroll } from './helpers';
+
+const EMAIL = 'player@example.com';
+const GOOD_CODE = '123456';
+
+interface Fake {
+  signedIn: boolean;
+  passkeys: number;
+  scores: { day: string; game: string; pct: number }[];
+  /** Force `me` to fail with this HTTP status (simulates a server or database hiccup). */
+  meStatus?: number;
+  calls: { action: string; method: string; body: Record<string, unknown> | null }[];
+}
+
+async function fakeServer(page: Page, init: Partial<Fake> = {}): Promise<Fake> {
+  const fake: Fake = { signedIn: false, passkeys: 0, scores: [], calls: [], ...init };
+  const reply = (status: number, body: unknown) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route('**/api/account**', async (route) => {
+    const req: Request = route.request();
+    const action = new URL(req.url()).searchParams.get('a') ?? '';
+    let body: Record<string, unknown> | null = null;
+    try {
+      body = req.postDataJSON();
+    } catch {
+      body = null;
+    }
+    fake.calls.push({ action, method: req.method(), body });
+    const today = new Date().toISOString().slice(0, 10);
+    switch (action) {
+      case 'daily':
+        return route.fulfill(reply(200, { day: today, hist: {}, accounts: true }));
+      case 'me':
+        if (fake.meStatus) return route.fulfill(reply(fake.meStatus, { error: 'Something went wrong. Please try again.' }));
+        return route.fulfill(reply(200, fake.signedIn ? { signedIn: true, email: EMAIL, passkeys: fake.passkeys, created: Date.now() } : { signedIn: false }));
+      case 'start':
+        return route.fulfill(reply(200, { ok: true, message: 'If that email is right, a code is on its way.' }));
+      case 'verify':
+        if (body?.code !== GOOD_CODE) return route.fulfill(reply(400, { error: "That code doesn't match. Check the email and try again." }));
+        fake.signedIn = true;
+        return route.fulfill(reply(200, { ok: true, signedIn: true, passkeys: 0, newAccount: true }));
+      case 'history':
+        if (!fake.signedIn) return route.fulfill(reply(401, { error: 'Not signed in.' }));
+        return route.fulfill(reply(200, { scores: fake.scores }));
+      case 'save':
+        if (!fake.signedIn) return route.fulfill(reply(401, { error: 'Not signed in.' }));
+        fake.scores.push(...((body?.scores as Fake['scores']) ?? []));
+        return route.fulfill(reply(200, { ok: true, saved: (body?.scores as unknown[] | undefined)?.length ?? 0 }));
+      case 'logout':
+        fake.signedIn = false;
+        return route.fulfill(reply(200, { ok: true }));
+      case 'delete':
+        if (!fake.signedIn) return route.fulfill(reply(401, { error: 'Not signed in.' }));
+        if (body?.confirm !== 'DELETE') return route.fulfill(reply(400, { error: 'Confirmation missing.' }));
+        fake.signedIn = false;
+        return route.fulfill(reply(200, { ok: true }));
+      default:
+        // Passkeys and anything else: not part of these tests.
+        return route.fulfill(reply(400, { error: 'Not available in tests.' }));
+    }
+  });
+  return fake;
+}
+
+const calls = (fake: Fake, action: string) => fake.calls.filter((c) => c.action === action);
+
+/** The visible "Sign in" / "Account" link: in the header on a laptop, in the bottom tab bar on a phone. */
+const accountLabel = (page: Page, info: TestInfo) =>
+  info.project.name === 'iphone' ? page.locator('.tabbar a[href="/account"] span') : page.locator('.site-nav .nav-account');
+
+/** Sets the browser's "signed in" hint, then reloads so pages start from it. */
+async function setHint(page: Page, on: boolean) {
+  await page.evaluate((v) => (v ? localStorage.setItem('gg:acct', 'true') : localStorage.removeItem('gg:acct')), on);
+}
+const hint = (page: Page) => page.evaluate(() => localStorage.getItem('gg:acct'));
+
+test.describe('account page', () => {
+  test('signed out: shows the sign-in form and a "Sign in" label', async ({ page, problems }, info) => {
+    await fakeServer(page);
+    await page.goto('/account');
+    await expect(page.locator('h1')).toHaveText('Sign in');
+    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible();
+    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toBeVisible();
+    await expect(page).toHaveTitle('Sign in · Trotle');
+    await page.waitForLoadState('networkidle');
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+
+  test('sign in: email step, wrong code, right code, then still signed in after a reload', async ({ page, problems }, info) => {
+    const fake = await fakeServer(page);
+    await page.goto('/account');
+    // A score from an earlier day on this device, which should be uploaded after signing in.
+    await page.evaluate(() => localStorage.setItem('gg:summary:2026-12-01', JSON.stringify({ 'flag-dash': { pct: 72 } })));
+
+    // Step 1: a malformed address is caught before anything is sent.
+    const emailInput = page.getByLabel('Email');
+    await emailInput.fill('not-an-email');
+    await page.getByRole('button', { name: 'Email me a code' }).click();
+    await expect(page.locator('.si-status')).toContainText('Enter your email address');
+    expect(calls(fake, 'start')).toHaveLength(0);
+
+    await emailInput.fill(EMAIL);
+    await page.getByRole('button', { name: 'Email me a code' }).click();
+    // Step 2: the code form, naming the address.
+    await expect(page.locator('.si-sent')).toContainText(EMAIL);
+    const codeInput = page.getByLabel('6-digit code');
+    await expect(codeInput).toBeVisible();
+    await expect(codeInput).toBeFocused();
+    expect(calls(fake, 'start')[0].body).toEqual({ email: EMAIL });
+
+    // A wrong code (sent automatically once six digits are typed) shows the server's message.
+    await codeInput.fill('111111');
+    await expect(page.locator('.si-status')).toContainText("doesn't match");
+    await expect(page.locator('h1')).toHaveText('Sign in');
+
+    // The right code signs in; the page switches to the account view and the label follows at once.
+    await codeInput.fill(GOOD_CODE);
+    await expect(page.locator('h1')).toHaveText('Your account');
+    await expect(page.locator('.account-lede')).toContainText(`Signed in as ${EMAIL}`);
+    await expect(accountLabel(page, info)).toHaveText('Account');
+    expect(await hint(page)).toBe('true');
+    expect(calls(fake, 'verify').at(-1)?.body).toEqual({ email: EMAIL, code: GOOD_CODE });
+    // This device's earlier score went up with it.
+    expect(calls(fake, 'save').at(-1)?.body).toEqual({ scores: [{ day: '2026-12-01', game: 'flag-dash', pct: 72 }] });
+    await expect(page.locator('.account-record')).toBeVisible();
+    await expect(page.locator('.account-section .account-text').first()).toHaveText('1 game over 1 day.');
+
+    // Reload: the "server" still has the session, and the label says Account before it answers.
+    await page.reload();
+    await expect(accountLabel(page, info)).toHaveText('Account');
+    await expect(page.locator('h1')).toHaveText('Your account');
+    await expect(page).toHaveTitle('Your account · Trotle');
+    await page.waitForLoadState('networkidle');
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+
+  test('sign in: "Use a different email" goes back to the email step', async ({ page, problems }) => {
+    await fakeServer(page);
+    await page.goto('/account');
+    await page.getByLabel('Email').fill(EMAIL);
+    await page.getByRole('button', { name: 'Email me a code' }).click();
+    await expect(page.getByLabel('6-digit code')).toBeVisible();
+    await page.getByRole('button', { name: 'Use a different email' }).click();
+    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByLabel('Email')).toBeFocused();
+    await expect(page.getByLabel('6-digit code')).toBeHidden();
+    expect(problems).toEqual([]);
+  });
+
+  test('a stale "signed in" hint is corrected when the server says signed out', async ({ page, problems }, info) => {
+    await fakeServer(page, { signedIn: false });
+    await page.goto('/about');
+    await setHint(page, true);
+    await page.goto('/account');
+    await expect(page.locator('h1')).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    expect(await hint(page)).toBeNull();
+    expect(problems).toEqual([]);
+  });
+
+  test('sign out returns to the sign-in form and clears the label', async ({ page, problems }, info) => {
+    const fake = await fakeServer(page, { signedIn: true });
+    await page.goto('/account');
+    await expect(page.locator('h1')).toHaveText('Your account');
+    await expect(accountLabel(page, info)).toHaveText('Account');
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.locator('h1')).toHaveText('Sign in');
+    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    expect(calls(fake, 'logout')).toHaveLength(1);
+    expect(calls(fake, 'logout')[0].method).toBe('POST');
+    expect(await hint(page)).toBeNull();
+    // Still signed out after a reload.
+    await page.reload();
+    await expect(page.locator('h1')).toHaveText('Sign in');
+    expect(problems).toEqual([]);
+  });
+
+  test('delete account asks first, "Keep my account" backs out, "Delete everything" deletes', async ({ page, problems }, info) => {
+    const fake = await fakeServer(page, { signedIn: true, scores: [{ day: '2026-12-01', game: 'flag-dash', pct: 80 }] });
+    await page.goto('/account');
+    await expect(page.locator('h1')).toHaveText('Your account');
+    const del = page.getByRole('button', { name: 'Delete account' });
+
+    await del.click();
+    const confirmBox = page.getByRole('group', { name: 'Confirm deleting your account' });
+    await expect(confirmBox).toBeVisible();
+    await expect(confirmBox).toContainText('for good');
+    await expect(del).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Keep my account' })).toBeFocused();
+    await expectNoSidewaysScroll(page);
+
+    await page.getByRole('button', { name: 'Keep my account' }).click();
+    await expect(confirmBox).toHaveCount(0);
+    await expect(del).toBeVisible();
+    await expect(del).toBeFocused();
+    expect(calls(fake, 'delete')).toHaveLength(0);
+
+    await del.click();
+    await page.getByRole('button', { name: 'Delete everything' }).click();
+    await expect(page.locator('h1')).toHaveText('Account deleted');
+    await expect(page.getByRole('link', { name: 'Back to the games' })).toHaveAttribute('href', '/');
+    expect(calls(fake, 'delete')).toHaveLength(1);
+    expect(calls(fake, 'delete')[0].body).toEqual({ confirm: 'DELETE' });
+    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    expect(await hint(page)).toBeNull();
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe('header label and saved scores on other pages', () => {
+  test('home page: a stale hint is cleared when the server answers 401', async ({ page, problems }, info) => {
+    const fake = await fakeServer(page, { signedIn: false });
+    await page.goto('/about');
+    await setHint(page, true);
+    await page.goto('/');
+    // The hint makes the hub ask for history; the 401 flips the label back.
+    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    expect(calls(fake, 'history').length).toBeGreaterThan(0);
+    expect(await hint(page)).toBeNull();
+    expect(problems).toEqual([]);
+  });
+
+  test('finished game, signed in: the score is saved to the account', async ({ page, problems }) => {
+    const fake = await fakeServer(page, { signedIn: true });
+    await page.goto('/about');
+    await setHint(page, true);
+    await page.goto('/games/flag-dash');
+    await page.getByRole('button', { name: 'Start' }).click();
+    await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
+    await expect(page.locator('#result')).toBeVisible();
+    await expect(page.locator('.grade-mine')).toContainText('Saved to your account');
+    expect(calls(fake, 'save').at(-1)?.body).toMatchObject({ scores: [{ game: 'flag-dash' }] });
+    await expect(page.locator('.save-offer')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('finished game, session gone (401): offers sign-in and clears the hint', async ({ page, problems }, info) => {
+    await fakeServer(page, { signedIn: false });
+    await page.goto('/about');
+    await setHint(page, true);
+    await page.goto('/games/flag-dash');
+    await page.getByRole('button', { name: 'Start' }).click();
+    await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
+    await expect(page.locator('#result')).toBeVisible();
+    await expect(page.locator('.save-offer')).toBeVisible();
+    await expect(accountLabel(page, info)).toHaveText('Sign in');
+    expect(await hint(page)).toBeNull();
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+});
+
+// Regression tests for the bugs found in the first QA audit (2026-12-09), fixed the same day.
+test.describe('account bugs fixed 2026-12-09', () => {
+  test('a server hiccup on "me" does not show a signed-in player the sign-in form', async ({ page }) => {
+    await fakeServer(page, { signedIn: true, meStatus: 500 });
+    await page.goto('/about');
+    await setHint(page, true);
+    await page.goto('/account');
+    await expect(page.locator('.account-loading')).toHaveCount(0);
+    await expect(page.locator('h1')).not.toHaveText('Sign in', { timeout: 2000 });
+  });
+
+  test('with a valid session but no hint, other pages learn the player is signed in', async ({ page }, info) => {
+    await fakeServer(page, { signedIn: true });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await expect(accountLabel(page, info)).toHaveText('Account', { timeout: 2000 });
+  });
+
+  test('with a valid session but no hint, a finished game is saved, not offered sign-in', async ({ page }) => {
+    const fake = await fakeServer(page, { signedIn: true });
+    await page.goto('/games/flag-dash');
+    await page.getByRole('button', { name: 'Start' }).click();
+    await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
+    await expect(page.locator('#result')).toBeVisible();
+    await expect(page.locator('.save-offer')).toHaveCount(0, { timeout: 2000 });
+    expect(calls(fake, 'save')).toHaveLength(1);
+  });
+});

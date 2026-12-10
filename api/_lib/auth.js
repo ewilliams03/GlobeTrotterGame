@@ -98,9 +98,15 @@ export async function currentUser(request) {
   const token = readCookie(request, COOKIE);
   if (!token || token.length < 40 || token.length > 64 || !/^[\w-]+$/.test(token)) return null;
   const h = tokenHash(token);
-  const [uid] = await pipeline([['GET', `acct:sess:${h}`]]);
+  const [uid] = await pipeline([['GET', `acct:sess:${h}`]], { strict: true });
   if (!uid) return null;
-  await pipeline([['EXPIRE', `acct:sess:${h}`, SESSION_TTL], ['HSET', `acct:user:${uid}`, 'seen', Date.now()]]);
+  // Keep the user's list of sessions alive as long as any session is in use, so deleting the
+  // account can always find and end every one of them.
+  await pipeline([
+    ['EXPIRE', `acct:sess:${h}`, SESSION_TTL],
+    ['EXPIRE', `acct:usess:${uid}`, SESSION_TTL],
+    ['HSET', `acct:user:${uid}`, 'seen', Date.now()],
+  ]);
   return { uid, token, hash: h };
 }
 export async function endSession(user) {

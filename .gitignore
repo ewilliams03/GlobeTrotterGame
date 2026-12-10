@@ -4,3 +4,6 @@ dist
 .vercel
 content-staging/_scratch
 brag-output*/
+test-results
+test-report
+qa-reports

@@ -21,7 +21,7 @@ document.querySelectorAll<HTMLElement>('[data-year]').forEach((el) => {
 });
 
 /* ---------- A quiet "Sign in" / "Account" link at the end of the header nav ---------- */
-import { signedInHint } from './account';
+import { signedInHint, me } from './account';
 (() => {
   const nav = document.querySelector<HTMLElement>('.site-nav');
   if (!nav || location.pathname.startsWith('/admin')) return;
@@ -79,3 +79,20 @@ import { icon } from './icons';
     });
   }
 })();
+
+/* ---------- Ask the server once per visit who's signed in ---------- */
+// The labels above come from a hint saved in this browser, which can be lost (Safari clears site
+// storage after 7 days away, a new home-screen app starts empty). Checking once per visit puts
+// the labels right and also renews the 180-day sign-in cookie. Signed-out visitors cost nothing:
+// without a cookie the server answers before touching the database.
+(() => {
+  if (location.pathname.startsWith('/admin') || location.pathname.replace(/\/$/, '') === '/account') return;
+  try {
+    if (sessionStorage.getItem('gg:me-checked')) return;
+    sessionStorage.setItem('gg:me-checked', '1');
+  } catch {
+    /* storage blocked: check anyway */
+  }
+  void me().catch(() => {});
+})();
+

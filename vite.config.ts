@@ -61,6 +61,11 @@ function dailyFiles(): Plugin {
   };
 }
 
+function localHeaders(): Record<string, string> {
+  const { 'Strict-Transport-Security': _hsts, ...rest } = securityHeaders as Record<string, string>;
+  return { ...rest, 'Content-Security-Policy': rest['Content-Security-Policy'].replace(/;\s*upgrade-insecure-requests/, '') };
+}
+
 export default defineConfig({
   // How many days each bank has, baked into the code so a page knows which file is today's.
   define: { __BANK_SIZES__: JSON.stringify(bankSizes(buildBanks(root))) },
@@ -74,7 +79,9 @@ export default defineConfig({
     lightningcss: { targets: browserslistToTargets(browserslist('>= 0.25%, last 3 versions, safari >= 15, ios_saf >= 15, not dead')) },
   },
   // `vite preview` serves the production build with the same headers Vercel will send.
-  preview: { headers: securityHeaders },
+  // The local preview is plain http, so the two https-only rules are left out there: Safari/WebKit
+  // would otherwise upgrade every script request to https://localhost and the pages would never load.
+  preview: { headers: localHeaders() },
   build: {
     cssMinify: 'lightningcss',
     // Modern browsers only (top-level await is used to load today's puzzle file).
