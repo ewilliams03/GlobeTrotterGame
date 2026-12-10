@@ -48,14 +48,47 @@ test('a guest can change their traveller, and it stays', async ({ page, problems
   await page.goto('/account');
   const card = page.locator('.tv-card');
   await card.getByRole('button', { name: 'Change look' }).click();
-  await card.getByRole('button', { name: 'Explorer' }).click();
+  await card.getByRole('tab', { name: 'Hat', exact: true }).click();
+  await card.getByRole('button', { name: 'Hat: Beanie' }).click();
+  await card.getByRole('tab', { name: 'Jacket' }).click();
   await card.getByRole('button', { name: 'Jacket: Green' }).click();
-  await expect(card.getByRole('button', { name: 'Explorer' })).toHaveAttribute('aria-pressed', 'true');
+  await card.getByRole('tab', { name: 'Hat', exact: true }).click();
+  await expect(card.getByRole('button', { name: 'Hat: Beanie' })).toHaveAttribute('aria-pressed', 'true');
   await expectNoSidewaysScroll(page);
   const look = await card.locator('.tv-face .traveller').getAttribute('data-look');
-  expect(look).toMatch(/^[0-4][0-5]12$/);
+  expect(look).toMatch(/^[0-7][0-9ab][0-9][0-5][0-8]32[0-7]$/);
   await page.goto('/');
   await expect(page.locator('#report-me .traveller')).toHaveAttribute('data-look', look!);
+  expect(problems).toEqual([]);
+});
+
+test('the traveller builder: short ginger hair, a face, glasses and a background, one tab at a time', async ({ page, problems }) => {
+  await page.route('**/api/account**', (route) => route.fulfill({ json: route.request().url().includes('a=daily') ? { accounts: true, hist: {} } : { signedIn: false } }));
+  await page.goto('/account');
+  const card = page.locator('.tv-card');
+  await card.getByRole('button', { name: 'Change look' }).click();
+  // Hair is open first, and its choices are drawn without a hat so you can see them.
+  await expect(card.getByRole('tab', { name: 'Hair', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(card.getByRole('button', { name: 'Hat: Explorer' })).toBeHidden();
+  expect(await card.locator('.tv-thumb .traveller').first().getAttribute('data-look')).toMatch(/^.{5}0/);
+  await card.getByRole('button', { name: 'Hair: Short' }).click();
+  await card.getByRole('tab', { name: 'Hair colour' }).click();
+  await card.getByRole('button', { name: 'Hair colour: Ginger' }).click();
+  // Arrow keys move between tabs.
+  await card.getByRole('tab', { name: 'Hair colour' }).press('ArrowRight');
+  await expect(card.getByRole('tab', { name: 'Face' })).toBeFocused();
+  await card.getByRole('button', { name: 'Face: Wink' }).click();
+  await card.getByRole('tab', { name: 'Extras' }).click();
+  await card.getByRole('button', { name: 'Extras: Glasses' }).click();
+  await card.getByRole('tab', { name: 'Background' }).click();
+  await card.getByRole('button', { name: 'Background: Mint' }).click();
+  await expect(card.locator('.tv-face .traveller')).toHaveAttribute('data-look', /^.2431..2$/);
+  for (const w of [375, 1280]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await expectNoSidewaysScroll(page);
+  }
+  await page.goto('/');
+  await expect(page.locator('#report-me .traveller')).toHaveAttribute('data-look', /^.2431..2$/);
   expect(problems).toEqual([]);
 });
 
@@ -99,7 +132,8 @@ test('signing out takes your traveller with you, so the next account does not ge
   const state = { signedIn: true, avatar: '1013' as string | null, saved: [] as string[] };
   await account(page, state);
   await page.goto('/account');
-  await expect(page.locator('.tv-face .traveller')).toHaveAttribute('data-look', '1013');
+  // An old four-digit look (light skin, short dark hair, explorer hat, pink jacket) still shows.
+  await expect(page.locator('.tv-face .traveller')).toHaveAttribute('data-look', '22100130');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.locator('h1')).toHaveText('Sign in');
   expect(await page.evaluate(() => localStorage.getItem('gg:avatar'))).toBeNull();
@@ -115,12 +149,13 @@ test("a new look that couldn't upload is kept, and uploads next time", async ({ 
   await account(page, state);
   await page.goto('/account');
   await page.getByRole('button', { name: 'Change look' }).click();
-  await page.getByRole('button', { name: 'Beanie' }).click();
+  await page.getByRole('tab', { name: 'Hat', exact: true }).click();
+  await page.getByRole('button', { name: 'Hat: Beanie' }).click();
   await expect(page.locator('.tv-error')).toContainText("Couldn't save");
   state.failSave = false;
   await page.reload();
-  await expect(page.locator('.tv-face .traveller')).toHaveAttribute('data-look', '1033');
-  expect(state.saved).toEqual(['1033']);
+  await expect(page.locator('.tv-face .traveller')).toHaveAttribute('data-look', '22100330');
+  expect(state.saved).toEqual(['22100330']);
 });
 
 /** Six friends at every flame size, and a 30-day streak of your own. */
