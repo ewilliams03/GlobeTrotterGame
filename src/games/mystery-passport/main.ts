@@ -3,6 +3,7 @@ import '../../shared/game.css';
 import './mp.css';
 import { COUNTRIES } from '../../data/countries';
 import { WORLD, normalise } from '../../data/world';
+import { didYouMean, didYouMeanText } from '../../shared/spelling';
 import { dayIndex, dayKey, msUntilTomorrow } from '../../shared/daily';
 import { load, save } from '../../shared/storage';
 import { shareText } from '../../shared/share';
@@ -334,8 +335,11 @@ const isExact = (e: (typeof ENTRIES)[number], q: string) => e.keys.includes(q) |
 let matches: typeof ENTRIES = [];
 let active = -1;
 let navigated = false; // true once the player picks a suggestion with the arrow keys
+let correcting = false; // the list is offering spelling fixes
+let blurTimer = 0;
 
 function suggest() {
+  correcting = false;
   const q = norm(input.value);
   const p = state.passports[state.cursor];
   if (!q) {
@@ -370,7 +374,7 @@ function drawList() {
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(idx === active));
       li.dataset.code = m.code;
-      li.textContent = m.name;
+      li.textContent = correcting ? `Did you mean ${m.name}?` : m.name;
       return li;
     }),
   );
@@ -422,6 +426,7 @@ function unlock(type: ClueType, viaKeyboard = false) {
 }
 
 function guess() {
+  clearTimeout(blurTimer);
   const i = state.cursor;
   const p = state.passports[i];
   if (busy || finished(p)) return;
@@ -432,6 +437,18 @@ function guess() {
     const some = matches.length || (typed && findMatches(typed, p.misses).length);
     // Typed text that only fits countries already guessed wrongly ("bol" after Bolivia).
     const tried = !some && typed ? findMatches(typed, []) : [];
+    const fixes = !some && !tried.length ? didYouMean(input.value) : [];
+    if (fixes.length) {
+      matches = fixes.map((c) => ENTRIES.find((e) => e.code === c)!);
+      active = matches.length === 1 ? 0 : -1;
+      correcting = true;
+      drawList();
+      haptic.tap();
+      statusEl.textContent = didYouMeanText(fixes);
+      // Keep the keyboard on the box, so Enter confirms.
+      input.focus({ preventScroll: true });
+      return;
+    }
     statusEl.textContent = !typed
       ? 'Type a country first.'
       : some
@@ -628,6 +645,8 @@ input.addEventListener('keydown', (e) => {
     navigated = true;
     drawList();
   } else if (e.key === 'Enter') {
+    // A held key must not confirm a "Did you mean" before it has been read.
+    if (e.repeat) return e.preventDefault();
     // Enter that confirms an accent or IME composition is not a guess.
     if (e.isComposing || e.keyCode === 229) return;
     e.preventDefault();
@@ -636,7 +655,8 @@ input.addEventListener('keydown', (e) => {
     closeList();
   }
 });
-input.addEventListener('blur', () => setTimeout(closeList, 120));
+// Pressing Guess blurs the box; guess() cancels this so its "Did you mean" offer stays up.
+input.addEventListener('blur', () => (blurTimer = window.setTimeout(closeList, 120)));
 // Keep focus in the input when pressing a suggestion, but only commit on a real click/tap
 // (so starting to scroll the list on a phone never submits a guess).
 listEl.addEventListener('pointerdown', (e) => e.preventDefault());

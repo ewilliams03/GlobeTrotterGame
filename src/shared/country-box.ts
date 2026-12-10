@@ -2,6 +2,7 @@
 // hints at an answer). Used by the timed games, where speed matters: a name typed in full can be
 // accepted straight away, without pressing Enter.
 import { WORLD, normalise } from '../data/world';
+import { didYouMean } from './spelling';
 
 // "&" reads as "and" (Trinidad & Tobago); the compact form ignores spaces and dots (U.S.A., U.K.).
 const norm = (s: string) => normalise(s.replace(/&/g, ' and '));
@@ -39,12 +40,15 @@ export interface CountryBoxOptions {
   onSubmit: (code: string | null, typed: string) => void;
   /** Called as soon as a name is typed in full. Return true to accept it (the box then clears). */
   onTyped?: (code: string) => boolean;
+  /** Enter on a misspelling: the box now offers these, and Enter again takes a single one. */
+  onSuggest: (codes: string[]) => void;
 }
 
-export function countryBox({ input, list, onSubmit, onTyped }: CountryBoxOptions) {
+export function countryBox({ input, list, onSubmit, onTyped, onSuggest }: CountryBoxOptions) {
   let matches: Entry[] = [];
   let active = -1;
   let navigated = false;
+  let correcting = false; // the list is offering spelling fixes
 
   function close() {
     matches = [];
@@ -63,7 +67,7 @@ export function countryBox({ input, list, onSubmit, onTyped }: CountryBoxOptions
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', String(idx === active));
         li.dataset.code = m.code;
-        li.textContent = m.name;
+        li.textContent = correcting ? `Did you mean ${m.name}?` : m.name;
         return li;
       }),
     );
@@ -91,10 +95,29 @@ export function countryBox({ input, list, onSubmit, onTyped }: CountryBoxOptions
   function submit() {
     const typed = input.value.trim();
     const code = resolve();
+    if (!code && typed && !findMatches(norm(typed)).length) {
+      const codes = didYouMean(typed);
+      if (codes.length) {
+        matches = codes.map((c) => ENTRIES.find((e) => e.code === c)!);
+        active = matches.length === 1 ? 0 : -1;
+        navigated = false;
+        correcting = true;
+        draw();
+        onSuggest(codes);
+        return;
+      }
+    }
+    // A taken correction replaces the misspelling, and the offer goes away.
+    if (code && correcting) {
+      correcting = false;
+      input.value = countryName(code);
+      close();
+    }
     onSubmit(code, typed);
   }
 
   input.addEventListener('input', () => {
+    correcting = false;
     const q = norm(input.value);
     if (!q) return close();
     const done = onTyped ? finishedName(q) : null;
@@ -118,6 +141,8 @@ export function countryBox({ input, list, onSubmit, onTyped }: CountryBoxOptions
       // Enter that confirms an accent or IME composition is not an answer.
       if (e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
+      // A held key must not confirm a "Did you mean" before it has been read.
+      if (e.repeat) return;
       submit();
     } else if (e.key === 'Escape') {
       close();

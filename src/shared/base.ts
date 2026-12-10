@@ -33,6 +33,44 @@ import { signedInHint, me } from './account';
   nav.append(a);
 })();
 
+/* ---------- Sound on/off, in the header on every page ---------- */
+import { soundOn, setSound, sound } from './sound';
+(() => {
+  const bar = document.querySelector<HTMLElement>('.site-header .wrap');
+  if (!bar || location.pathname.startsWith('/admin')) return;
+  const SVG = 'http://www.w3.org/2000/svg';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'sound-toggle';
+  button.setAttribute('aria-label', 'Sound effects');
+  const draw = () => {
+    const on = soundOn();
+    button.setAttribute('aria-pressed', String(on));
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', `M4 9.5h3.5L12 5.5v13l-4.5-4H4z${on ? 'M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11' : 'M16 9.5l5 5m0-5-5 5'}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.8');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.append(path);
+    button.replaceChildren(svg);
+  };
+  button.addEventListener('click', () => {
+    setSound(!soundOn());
+    draw();
+    // Give the audio a beat to wake before the preview ding.
+    if (soundOn()) setTimeout(() => sound.right(), 30);
+  });
+  draw();
+  bar.append(button);
+})();
+
 /* ---------- Bottom tab bar for phones (and the installed app, which has no browser back button) ---------- */
 import { icon } from './icons';
 (() => {

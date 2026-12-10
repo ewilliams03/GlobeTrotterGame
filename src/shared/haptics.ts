@@ -1,5 +1,8 @@
-// Light tactile feedback on devices that support the Vibration API (mostly Android).
-// Silently does nothing elsewhere, and never fires for reduced-motion users.
+// Feedback for taps and answers: a sound everywhere (unless turned off), plus a vibration on
+// devices that support the Vibration API (Android; iPhone browsers don't allow it).
+// Vibration never fires for reduced-motion users.
+import { sound } from './sound';
+
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function buzz(pattern: number | number[]): void {
@@ -15,8 +18,20 @@ function buzz(pattern: number | number[]): void {
 }
 
 export const haptic = {
-  tap: () => buzz(6),
-  select: () => buzz(4),
-  success: () => buzz([10, 40, 18]),
-  error: () => buzz([24, 30, 24]),
+  tap: () => {
+    sound.tap();
+    buzz(6);
+  },
+  select: () => {
+    sound.select();
+    buzz(4);
+  },
+  success: () => {
+    sound.right();
+    buzz([10, 40, 18]);
+  },
+  error: () => {
+    sound.wrong();
+    buzz([70, 50, 70]);
+  },
 };

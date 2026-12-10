@@ -603,3 +603,10 @@ img, svg { -webkit-touch-callout: none; }
 @media (max-width: 640px) and (prefers-reduced-transparency: reduce) {
   .tabbar { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ---------- Sound on/off button (header) ---------- */
+.brand { margin-right: auto; }
+.sound-toggle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; transition: transform 160ms var(--ease-out); }
+.sound-toggle:active { transform: scale(0.95); }
+.sound-toggle[aria-pressed="false"] { color: var(--ink-3, var(--ink-2)); opacity: 0.6; }
+@media (hover: hover) and (pointer: fine) { .sound-toggle:hover { background: var(--paper-2); color: var(--ink); } }

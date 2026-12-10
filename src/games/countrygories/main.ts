@@ -13,6 +13,7 @@ import { addTestReset } from '../../shared/testing';
 import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop } from '../../shared/session';
 import { loadToday, showLoadError } from '../../shared/bank';
 import { countryBox, countryName } from '../../shared/country-box';
+import { didYouMeanText } from '../../shared/spelling';
 import { runClock, idleClock } from '../../shared/clock';
 
 /* ---------- Rules & data ---------- */
@@ -215,7 +216,8 @@ function answer(code: string | null, typed: string) {
     box.clear();
     return;
   }
-  haptic.error();
+  // An Enter on an empty box (the name already counted itself) isn't a wrong answer.
+  if (typed) haptic.error();
   statusEl.textContent = !typed
     ? 'Type a country.'
     : !code
@@ -270,6 +272,10 @@ const box = countryBox({
   input,
   list: $<HTMLUListElement>('guess-list'),
   onSubmit: answer,
+  onSuggest: (codes) => {
+    haptic.tap();
+    statusEl.textContent = didYouMeanText(codes);
+  },
   // A fitting name typed in full counts at once; anything else waits for Enter.
   onTyped: (code) => (state.startedAt !== null && !state.over[state.round] ? take(code) : false),
 });

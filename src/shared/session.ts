@@ -1,6 +1,7 @@
 // Small helpers every game shares: day rollover, safe stats, and focus management.
 import { dayKey } from './daily';
 import { load, save } from './storage';
+import { sound } from './sound';
 
 /**
  * Reload when the player's local date changes (tab left open overnight, laptop asleep,
@@ -48,6 +49,7 @@ export function recordDay(key: string, today: number, score: number): DayStats {
   st.streak = st.lastDay === today - 1 ? st.streak + 1 : 1;
   st.lastDay = today;
   save(key, st);
+  sound.finish();
   return st;
 }
 
