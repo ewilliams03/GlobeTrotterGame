@@ -121,12 +121,29 @@ rank.days.forEach((day, d) => {
   });
 });
 
+// ---------- Shared: replays and cooldowns ----------
+// When a bank ran dry, players were shown old days again (day % size). Those positions are kept in
+// the bank as exact copies ("replays": { from, to, of } means positions from..to, 0-based, repeat
+// day % of), so the bank records what players really saw. Replays skip the freshness rules below
+// but still count as a country's last appearance.
+function replayCheck(name, days, replays) {
+  if (!replays) return () => false;
+  const { from, to, of } = replays;
+  for (let p = from; p <= to; p++) {
+    if (JSON.stringify(days[p]) !== JSON.stringify(days[p % of])) errors.push(`${name} day ${p + 1}: listed as a replay but is not a copy of day ${(p % of) + 1}`);
+  }
+  return (p) => p >= from && p <= to;
+}
+// A country may star again in the same game only after a cooldown (question master policy).
+const COOLDOWN = { 'mystery-passport': 30, 'outline-sketch': 30, 'flag-forge': 16 };
+
 // ---------- Mystery Passport ----------
 const passport = JSON.parse(read('src/games/mystery-passport/passport.json'));
 const worldNames = Object.fromEntries([...read('src/data/world.ts').matchAll(/^  ([a-z]{2}): \{ name: '((?:[^'\\]|\\.)*)'|^  ([a-z]{2}): \{ name: "([^"]*)"/gm)].map((m) => [m[1] ?? m[3], (m[2] ?? m[4]).replace(/\\'/g, "'")]));
 const worldCodes = new Set(Object.keys(worldNames));
 const CLUE_TYPES = ['nature', 'food', 'phrase', 'currency', 'landmark', 'neighbour'];
-const mpSeen = new Set();
+const mpLast = {};
+const mpReplay = replayCheck('mystery-passport', passport.days, passport.replays);
 passport.days.forEach((day, d) => {
   const at = `mystery-passport day ${d + 1}`;
   if (day.countries?.length !== 3) errors.push(`${at}: needs exactly 3 countries`);
@@ -135,8 +152,14 @@ passport.days.forEach((day, d) => {
     if (!worldCodes.has(m.country)) errors.push(`${where}: not in src/data/world.ts`);
     if (!countryCodes.has(m.country)) errors.push(`${where}: missing from src/data/countries.ts (needed for the globe)`);
     if (!existsSync(join(root, 'node_modules/flag-icons/flags/4x3', `${m.country}.svg`))) errors.push(`${where}: no flag file`);
-    if (mpSeen.has(m.country)) errors.push(`${where}: country already used on another day`);
-    mpSeen.add(m.country);
+    const prev = mpLast[m.country];
+    if (prev && !mpReplay(d)) {
+      if (d - prev.d < COOLDOWN['mystery-passport']) errors.push(`${where}: back after only ${d - prev.d} days (cooldown ${COOLDOWN['mystery-passport']})`);
+      // A returning country gets fresh clues; only the currency may stay the same.
+      for (const c of m.clues ?? []) if (c.type !== 'currency' && prev.texts.includes(c.text)) errors.push(`${where}/${c.type}: same clue as its last appearance; write a fresh one`);
+    }
+    if (day.countries.filter((o) => o.country === m.country).length > 1) errors.push(`${where}: country appears twice in one day`);
+    mpLast[m.country] = { d, texts: (m.clues ?? []).map((c) => c.text) };
     if (!m.continent) errors.push(`${where}: needs a continent for the hint`);
     const types = (m.clues ?? []).map((c) => c.type).sort().join();
     if (types !== [...CLUE_TYPES].sort().join()) errors.push(`${where}: needs exactly one clue of each type`);
@@ -154,7 +177,8 @@ passport.days.forEach((day, d) => {
 const outline = JSON.parse(read('src/games/outline-sketch/outline.json'));
 const atlasIds = new Set(JSON.parse(read('node_modules/world-atlas/countries-50m.json')).objects.countries.geometries.map((g) => g.id));
 const DISPUTED_SHAPES = ['in', 'cn', 'pk', 'ma', 'ua', 'il', 'cy', 'rs', 'ge', 'md', 'az', 'am', 'so', 'sd', 'ss', 'kr', 'kp', 'jp'];
-const osSeen = new Set();
+const osLast = {};
+const osReplay = replayCheck('outline-sketch', outline.days, outline.replays);
 outline.days.forEach((codes, d) => {
   const at = `outline-sketch day ${d + 1}`;
   if (codes.length !== 3) errors.push(`${at}: needs exactly 3 countries`);
@@ -163,8 +187,9 @@ outline.days.forEach((codes, d) => {
     if (!worldCodes.has(c)) errors.push(`${at}: "${c}" not in src/data/world.ts`);
     if (!countryCodes.has(c)) errors.push(`${at}: "${c}" missing from src/data/countries.ts (needed for the hint and globe)`);
     if (DISPUTED_SHAPES.includes(c)) errors.push(`${at}: "${c}" has a disputed or sensitive border; leave it out`);
-    if (osSeen.has(c)) errors.push(`${at}: "${c}" already used on another day`);
-    osSeen.add(c);
+    if (!osReplay(d) && osLast[c] !== undefined && d - osLast[c] < COOLDOWN['outline-sketch']) errors.push(`${at}: "${c}" back after only ${d - osLast[c]} days (cooldown ${COOLDOWN['outline-sketch']})`);
+    if (codes.filter((x) => x === c).length > 1) errors.push(`${at}: "${c}" appears twice in one day`);
+    osLast[c] = d;
   });
 });
 
@@ -173,7 +198,8 @@ const ff = JSON.parse(read('src/games/flag-forge/flags.json'));
 const SLOTS = { plain: 1, h2: 2, v2: 2, h3: 3, v3: 3, nordic: 2 };
 const FF_COLOURS = ['red', 'white', 'blue', 'lightblue', 'green', 'yellow', 'black', 'orange'];
 const COLOURED = ['star', 'crescent', 'sun', 'disc'];
-const ffSeen = new Set();
+const ffLast = {};
+const ffReplay = replayCheck('flag-forge', ff.days, ff.replays);
 ff.days.forEach((codes, d) => {
   const at = `flag-forge day ${d + 1}`;
   if (codes.length !== 3) errors.push(`${at}: needs exactly 3 flags`);
@@ -183,13 +209,30 @@ ff.days.forEach((codes, d) => {
     if (!worldCodes.has(c)) errors.push(`${at}: "${c}" not in src/data/world.ts`);
     if (!existsSync(join(root, 'node_modules/flag-icons/flags/4x3', `${c}.svg`))) errors.push(`${at}: no flag file for "${c}"`);
     if (!ff.sources?.[c]) errors.push(`${at}: "${c}" needs a source article`);
-    if (ffSeen.has(c)) errors.push(`${at}: "${c}" already used on another day`);
-    ffSeen.add(c);
+    if (!ffReplay(d) && ffLast[c] !== undefined && d - ffLast[c] < COOLDOWN['flag-forge']) errors.push(`${at}: "${c}" back after only ${d - ffLast[c]} days (cooldown ${COOLDOWN['flag-forge']})`);
+    if (codes.filter((x) => x === c).length > 1) errors.push(`${at}: "${c}" appears twice in one day`);
+    ffLast[c] = d;
     if (spec.colors?.length !== SLOTS[spec.layout]) errors.push(`${at}: "${c}" layout ${spec.layout} needs ${SLOTS[spec.layout]} colours`);
     if (!spec.colors.every((x) => FF_COLOURS.includes(x))) errors.push(`${at}: "${c}" uses an unknown colour`);
     if (COLOURED.includes(spec.symbol) !== !!spec.symbolColor) errors.push(`${at}: "${c}" symbol colour missing or not needed`);
   });
 });
+
+// Two flags that the builder draws identically, or two coat-of-arms flags, make a dull day.
+ff.days.forEach((codes, d) => {
+  if (ffReplay(d)) return;
+  const specs = codes.map((c) => JSON.stringify(ff.flags[c]));
+  if (new Set(specs).size < specs.length) errors.push(`flag-forge day ${d + 1}: two flags are built the same way`);
+  if (codes.filter((c) => ff.flags[c]?.symbol === 'emblem').length > 1) errors.push(`flag-forge day ${d + 1}: more than one coat-of-arms flag`);
+});
+
+// ---------- Across games ----------
+// The same country shouldn't be the answer in Mystery Passport and Outline Drop on the same day.
+// Checked from the end of the replays on (earlier days are already played and can't change).
+for (let d = Math.max(passport.replays?.to ?? -1, outline.replays?.to ?? -1) + 1; d < Math.min(passport.days.length, outline.days.length); d++) {
+  if (mpReplay(d) || osReplay(d)) continue;
+  for (const c of outline.days[d]) if (passport.days[d].countries.some((m) => m.country === c)) errors.push(`day ${d + 1}: "${c}" is the answer in both Mystery Passport and Outline Drop`);
+}
 
 /* ---------- Countrygories ---------- */
 const cg = JSON.parse(read('src/games/countrygories/topics.json'));

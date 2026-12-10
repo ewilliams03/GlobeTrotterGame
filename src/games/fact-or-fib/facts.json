@@ -4041,10 +4041,10 @@
         "country": "sv",
         "statements": [
           {
-            "text": "El Salvador uses the euro.",
+            "text": "El Salvador has a long coastline on the Caribbean Sea.",
             "fib": true,
-            "truth": "El Salvador uses the US dollar, which it adopted in 2001.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/El_Salvador"
+            "truth": "El Salvador is the only Central American country with no Caribbean coast; its whole coastline faces the Pacific.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Central_America"
           },
           {
             "text": "Pupusas, stuffed corn tortillas, are El Salvador's national dish.",
@@ -4072,9 +4072,9 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Garfield_Sobers"
           },
           {
-            "text": "Spanish is the main language of Barbados.",
+            "text": "Barbados lies in the Pacific Ocean.",
             "fib": true,
-            "truth": "English is the official language of Barbados, and many people speak Bajan Creole.",
+            "truth": "Barbados is in the Atlantic Ocean, just east of the Caribbean Sea.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Barbados"
           }
         ]
@@ -4148,9 +4148,9 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Victoria_Falls"
           },
           {
-            "text": "Portuguese is the official language of Zambia.",
+            "text": "Zambia has a coastline on the Indian Ocean.",
             "fib": true,
-            "truth": "English is Zambia's official language, and many local languages such as Bemba and Nyanja are widely spoken.",
+            "truth": "Zambia is landlocked.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Zambia"
           }
         ]
@@ -4190,10 +4190,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Transf%C4%83g%C4%83r%C4%83%C8%99an"
           },
           {
-            "text": "Romania's capital is Budapest.",
+            "text": "Romania's capital is Constanța.",
             "fib": true,
-            "truth": "Bucharest is Romania's capital. Budapest is the capital of Hungary.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Bucharest"
+            "truth": "Bucharest is Romania's capital. Constanța is its main port on the Black Sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Constan%C8%9Ba"
           }
         ]
       },
@@ -4342,9 +4342,9 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Dominica"
           },
           {
-            "text": "Spanish is the official language of Dominica.",
+            "text": "Dominica has no rivers.",
             "fib": true,
-            "truth": "English is Dominica's official language, and many people also speak a French-based creole.",
+            "truth": "Dominica is often said to have 365 rivers.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Dominica"
           },
           {
@@ -4388,10 +4388,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/San_Salvador_Island"
           },
           {
-            "text": "The Bahamas uses the euro.",
+            "text": "The Bahamas is a single large island.",
             "fib": true,
-            "truth": "The Bahamas uses the Bahamian dollar, which is worth the same as one US dollar.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Bahamian_dollar"
+            "truth": "The Bahamas is made up of hundreds of islands and thousands of smaller cays and islets.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/The_Bahamas"
           }
         ]
       },
@@ -4426,10 +4426,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Fallout_shelter"
           },
           {
-            "text": "Switzerland uses the euro.",
+            "text": "Switzerland has only one official language.",
             "fib": true,
-            "truth": "Switzerland is not in the EU and uses its own currency, the Swiss franc.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Swiss_franc"
+            "truth": "Switzerland has four national languages: German, French, Italian and Romansh.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Languages_of_Switzerland"
           }
         ]
       },
@@ -4517,10 +4517,10 @@
         "country": "ao",
         "statements": [
           {
-            "text": "Lagos is the capital of Angola.",
+            "text": "Angola's capital is Benguela.",
             "fib": true,
-            "truth": "Luanda is Angola's capital. Lagos is a huge city in Nigeria.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Luanda"
+            "truth": "Luanda is Angola's capital. Benguela is a city on its central coast.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Benguela"
           },
           {
             "text": "Angola is the second-largest Portuguese-speaking country in the world, after Brazil.",

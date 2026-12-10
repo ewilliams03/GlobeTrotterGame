@@ -424,6 +424,142 @@
       ],
       "symbol": "crescent",
       "symbolColor": "white"
+    },
+    "mc": {
+      "layout": "h2",
+      "colors": [
+        "red",
+        "white"
+      ],
+      "symbol": "none"
+    },
+    "ne": {
+      "layout": "h3",
+      "colors": [
+        "orange",
+        "white",
+        "green"
+      ],
+      "symbol": "disc",
+      "symbolColor": "orange"
+    },
+    "td": {
+      "layout": "v3",
+      "colors": [
+        "blue",
+        "yellow",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "co": {
+      "layout": "h3",
+      "colors": [
+        "yellow",
+        "blue",
+        "red"
+      ],
+      "symbol": "none"
+    },
+    "la": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "blue",
+        "red"
+      ],
+      "symbol": "disc",
+      "symbolColor": "white"
+    },
+    "ly": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "black",
+        "green"
+      ],
+      "symbol": "crescent",
+      "symbolColor": "white"
+    },
+    "eg": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "white",
+        "black"
+      ],
+      "symbol": "emblem"
+    },
+    "ad": {
+      "layout": "v3",
+      "colors": [
+        "blue",
+        "yellow",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "md": {
+      "layout": "v3",
+      "colors": [
+        "blue",
+        "yellow",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "sm": {
+      "layout": "h2",
+      "colors": [
+        "white",
+        "lightblue"
+      ],
+      "symbol": "emblem"
+    },
+    "ec": {
+      "layout": "h3",
+      "colors": [
+        "yellow",
+        "blue",
+        "red"
+      ],
+      "symbol": "emblem"
+    },
+    "py": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "white",
+        "blue"
+      ],
+      "symbol": "emblem"
+    },
+    "sv": {
+      "layout": "h3",
+      "colors": [
+        "blue",
+        "white",
+        "blue"
+      ],
+      "symbol": "emblem"
+    },
+    "hr": {
+      "layout": "h3",
+      "colors": [
+        "red",
+        "white",
+        "blue"
+      ],
+      "symbol": "emblem"
+    },
+    "et": {
+      "layout": "h3",
+      "colors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "symbol": "emblem"
     }
   },
   "sources": {
@@ -474,7 +610,22 @@
     "sl": "Flag_of_Sierra_Leone",
     "bo": "Flag_of_Bolivia",
     "pw": "Flag_of_Palau",
-    "az": "Flag_of_Azerbaijan"
+    "az": "Flag_of_Azerbaijan",
+    "mc": "Flag_of_Monaco",
+    "ne": "Flag_of_Niger",
+    "td": "Flag_of_Chad",
+    "co": "Flag_of_Colombia",
+    "la": "Flag_of_Laos",
+    "ly": "Flag_of_Libya",
+    "eg": "Flag_of_Egypt",
+    "ad": "Flag_of_Andorra",
+    "md": "Flag_of_Moldova",
+    "sm": "Flag_of_San_Marino",
+    "ec": "Flag_of_Ecuador",
+    "py": "Flag_of_Paraguay",
+    "sv": "Flag_of_El_Salvador",
+    "hr": "Flag_of_Croatia",
+    "et": "Flag_of_Ethiopia"
   },
   "days": [
     [
@@ -556,6 +707,426 @@
       "bo",
       "pw",
       "az"
+    ],
+    [
+      "fr",
+      "jp",
+      "gh"
+    ],
+    [
+      "de",
+      "se",
+      "mx"
+    ],
+    [
+      "it",
+      "tr",
+      "ar"
+    ],
+    [
+      "nl",
+      "bd",
+      "sn"
+    ],
+    [
+      "ie",
+      "dk",
+      "ng"
+    ],
+    [
+      "hu",
+      "vn",
+      "ru"
+    ],
+    [
+      "be",
+      "kg",
+      "lt"
+    ],
+    [
+      "ro",
+      "pl",
+      "gt"
+    ],
+    [
+      "ml",
+      "fi",
+      "lu"
+    ],
+    [
+      "ci",
+      "ma",
+      "bg"
+    ],
+    [
+      "pe",
+      "am",
+      "cm"
+    ],
+    [
+      "gn",
+      "id",
+      "at"
+    ],
+    [
+      "ua",
+      "so",
+      "ga"
+    ],
+    [
+      "ee",
+      "bf",
+      "ye"
+    ],
+    [
+      "dz",
+      "mm",
+      "sl"
+    ],
+    [
+      "bo",
+      "pw",
+      "az"
+    ],
+    [
+      "fr",
+      "jp",
+      "gh"
+    ],
+    [
+      "de",
+      "se",
+      "mx"
+    ],
+    [
+      "it",
+      "tr",
+      "ar"
+    ],
+    [
+      "nl",
+      "bd",
+      "sn"
+    ],
+    [
+      "ie",
+      "dk",
+      "ng"
+    ],
+    [
+      "hu",
+      "vn",
+      "ru"
+    ],
+    [
+      "be",
+      "kg",
+      "lt"
+    ],
+    [
+      "ro",
+      "pl",
+      "gt"
+    ],
+    [
+      "co",
+      "la",
+      "td"
+    ],
+    [
+      "eg",
+      "mc",
+      "ne"
+    ],
+    [
+      "fi",
+      "sm",
+      "ly"
+    ],
+    [
+      "at",
+      "id",
+      "md"
+    ],
+    [
+      "ua",
+      "py",
+      "ml"
+    ],
+    [
+      "et",
+      "lu",
+      "ci"
+    ],
+    [
+      "sv",
+      "ma",
+      "sl"
+    ],
+    [
+      "hr",
+      "bg",
+      "pw"
+    ],
+    [
+      "gh",
+      "az",
+      "ad"
+    ],
+    [
+      "jp",
+      "ec",
+      "cm"
+    ],
+    [
+      "fr",
+      "mx",
+      "pe"
+    ],
+    [
+      "se",
+      "am",
+      "gn"
+    ],
+    [
+      "de",
+      "so",
+      "ga"
+    ],
+    [
+      "it",
+      "bf",
+      "ee"
+    ],
+    [
+      "tr",
+      "ye",
+      "mm"
+    ],
+    [
+      "ar",
+      "dz",
+      "bo"
+    ],
+    [
+      "nl",
+      "td",
+      "bd"
+    ],
+    [
+      "dk",
+      "ng",
+      "sn"
+    ],
+    [
+      "ie",
+      "kg",
+      "ne"
+    ],
+    [
+      "hu",
+      "lt",
+      "mc"
+    ],
+    [
+      "vn",
+      "gt",
+      "ru"
+    ],
+    [
+      "be",
+      "la",
+      "sm"
+    ],
+    [
+      "pl",
+      "et",
+      "sl"
+    ],
+    [
+      "ro",
+      "sv",
+      "pw"
+    ],
+    [
+      "co",
+      "eg",
+      "ly"
+    ],
+    [
+      "fi",
+      "md",
+      "az"
+    ],
+    [
+      "id",
+      "ml",
+      "py"
+    ],
+    [
+      "at",
+      "ci",
+      "ua"
+    ],
+    [
+      "gh",
+      "lu",
+      "ma"
+    ],
+    [
+      "jp",
+      "hr",
+      "bg"
+    ],
+    [
+      "mx",
+      "cm",
+      "pe"
+    ],
+    [
+      "fr",
+      "se",
+      "ad"
+    ],
+    [
+      "it",
+      "ec",
+      "td"
+    ],
+    [
+      "de",
+      "am",
+      "so"
+    ],
+    [
+      "tr",
+      "gn",
+      "ne"
+    ],
+    [
+      "ar",
+      "ga",
+      "mc"
+    ],
+    [
+      "bd",
+      "bf",
+      "ee"
+    ],
+    [
+      "nl",
+      "sm",
+      "mm"
+    ],
+    [
+      "ng",
+      "dk",
+      "ye"
+    ],
+    [
+      "ie",
+      "dz",
+      "et"
+    ],
+    [
+      "hu",
+      "bo",
+      "sl"
+    ],
+    [
+      "ru",
+      "sn",
+      "pw"
+    ],
+    [
+      "vn",
+      "kg",
+      "sv"
+    ],
+    [
+      "be",
+      "az",
+      "lt"
+    ],
+    [
+      "pl",
+      "gt",
+      "la"
+    ],
+    [
+      "ro",
+      "eg",
+      "ly"
+    ],
+    [
+      "co",
+      "md",
+      "fi"
+    ],
+    [
+      "id",
+      "py",
+      "ml"
+    ],
+    [
+      "at",
+      "ci",
+      "td"
+    ],
+    [
+      "ua",
+      "ma",
+      "gh"
+    ],
+    [
+      "jp",
+      "ne",
+      "lu"
+    ],
+    [
+      "mx",
+      "mc",
+      "bg"
+    ],
+    [
+      "fr",
+      "se",
+      "hr"
+    ],
+    [
+      "it",
+      "cm",
+      "sm"
+    ],
+    [
+      "de",
+      "pe",
+      "ad"
+    ],
+    [
+      "tr",
+      "ec",
+      "so"
+    ],
+    [
+      "ar",
+      "am",
+      "sl"
+    ],
+    [
+      "bd",
+      "et",
+      "pw"
+    ],
+    [
+      "nl",
+      "sv",
+      "gn"
     ]
-  ]
+  ],
+  "replays": {
+    "from": 16,
+    "to": 39,
+    "of": 16
+  }
 }
