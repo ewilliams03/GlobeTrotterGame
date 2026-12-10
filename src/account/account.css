@@ -2,6 +2,7 @@
 .account-panel { max-width: 640px; display: grid; gap: 14px; }
 .account-panel h1 {
   font-family: var(--font-display);
+  overflow-wrap: anywhere;
   font-size: clamp(2rem, 5vw, 2.8rem);
   line-height: 1.05;
   letter-spacing: -0.03em;

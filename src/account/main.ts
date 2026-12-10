@@ -1,9 +1,9 @@
 import '../shared/base';
 import './account.css';
 import { signInForm } from '../shared/signin';
-import { me, accountsEnabled, history, signOut, deleteAccount, downloadData, addPasskey, removePasskeys, passkeysAvailable, biometricName, isCancel, type Me, type Score } from '../shared/account';
+import { me, accountsEnabled, history, signOut, deleteAccount, downloadData, setEmailPrefs, addPasskey, removePasskeys, passkeysAvailable, biometricName, isCancel, type Me, type Score } from '../shared/account';
 import { GAMES, gradeFor, bandOf } from '../shared/grades';
-import { reminderControl } from '../shared/reminders';
+import { reminderControl, pushKey } from '../shared/reminders';
 
 const root = document.getElementById('account')!;
 
@@ -72,6 +72,24 @@ async function render(fresh = false) {
   }
   if (who.signedIn) await signedIn(who);
   else await signedOut();
+  showEmailNotice();
+}
+
+/* ---------- Arrived from an email's unsubscribe link (/account?emails=off) ---------- */
+const emailNotice = (() => {
+  const u = new URL(location.href);
+  const v = u.searchParams.get('emails');
+  if (v === null) return null;
+  u.searchParams.delete('emails');
+  window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+  return v === 'off' ? 'You’re unsubscribed. Trotle won’t send you streak or news emails; sign-in codes still work.' : 'That unsubscribe link didn’t work. Sign in and untick “Email me” on this page.';
+})();
+function showEmailNotice() {
+  if (!emailNotice || root.querySelector('.acct-notice')) return;
+  const p = el('p', 'si-status acct-notice', emailNotice);
+  p.dataset.kind = 'ok';
+  p.setAttribute('role', 'status');
+  root.prepend(p);
 }
 
 /** The server couldn't be asked. Say so, rather than showing a signed-in player the sign-in form. */
@@ -180,6 +198,8 @@ async function signedIn(who: Me) {
   remindH.id = 'acct-remind';
   const control = reminderControl("One evening reminder on this device, only on days you haven't played yet.");
   remind.append(remindH, control ?? el('p', 'account-text', "This browser can't show notifications. On iPhone, add Trotle to your Home Screen from Safari's share menu first."));
+  // Reminders aren't set up on the server yet: hide the whole section, not just the button.
+  if (control) void pushKey().then((k) => { if (!k) remind.hidden = true; });
 
   /* ---------- Data and sign out ---------- */
   const data = el('section', 'account-section');
@@ -187,7 +207,7 @@ async function signedIn(who: Me) {
   const dataH = el('h2', '', 'Your data');
   dataH.id = 'acct-data';
   const dataText = el('p', 'account-text');
-  dataText.append('We keep your email (encrypted), your scores, and when your account was made and last used. ');
+  dataText.append('We keep your email (encrypted), your scores and streak, your username and friends if you use them, your email choice, and when your account was made and last used. ');
   const pl = el('a', '', 'How we handle it');
   pl.href = '/privacy#accounts';
   dataText.append(pl, '.');
@@ -243,6 +263,34 @@ async function signedIn(who: Me) {
   dataActions.append(dl, out, del);
   data.append(dataH, dataText, dataActions, dataMsg);
 
+  /* ---------- Emails ---------- */
+  const mail = el('section', 'account-section');
+  mail.setAttribute('aria-labelledby', 'acct-mail');
+  const mailH = el('h2', '', 'Emails');
+  mailH.id = 'acct-mail';
+  const mailLabel = el('label', 'si-check');
+  const mailBox = el('input');
+  Object.assign(mailBox, { type: 'checkbox', id: 'acct-news', checked: who.news === true });
+  mailLabel.append(mailBox, el('span', '', 'Email me about new games and when my streak is about to end.'));
+  const mailNote = el('p', 'si-note', 'At most one streak email a day, only on days you haven’t played and only if reminders aren’t on for any of your devices. Sign-in codes are always sent.');
+  const mailMsg = statusLine();
+  mailBox.addEventListener('change', async () => {
+    const want = mailBox.checked;
+    mailBox.disabled = true;
+    mailMsg.textContent = '';
+    try {
+      await setEmailPrefs(want);
+      mailMsg.dataset.kind = 'ok';
+      mailMsg.textContent = want ? 'Done. We’ll email you about new games and your streak.' : 'Done. No more emails except sign-in codes.';
+    } catch (err) {
+      mailBox.checked = !want;
+      fail(mailMsg, err);
+    } finally {
+      mailBox.disabled = false;
+    }
+  });
+  mail.append(mailH, mailLabel, mailNote, mailMsg);
+
   /* ---------- Friends ---------- */
   const fr = el('section', 'account-section');
   fr.setAttribute('aria-labelledby', 'acct-friends');
@@ -265,7 +313,7 @@ async function signedIn(who: Me) {
     : null;
   if (code && invite && !invite.querySelector('button')) clearPendingAdd();
 
-  root.replaceChildren(h1, as, ...(invite ? [invite] : []), fr, record, face, remind, data);
+  root.replaceChildren(h1, as, ...(invite ? [invite] : []), fr, record, face, remind, mail, data);
 }
 
 function recordTable(scores: Score[]): HTMLElement {

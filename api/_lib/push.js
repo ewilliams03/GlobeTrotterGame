@@ -41,9 +41,15 @@ export async function sendTo(id, payload) {
 }
 
 /** Every device linked to an account. */
+/** The account's live reminder devices. Ids whose device record expired (60 days) are dropped. */
 export async function devicesOf(uid) {
   const [ids] = await pipeline([['SMEMBERS', `acct:push:${uid}`]]);
-  return Array.isArray(ids) ? ids : [];
+  const list = Array.isArray(ids) ? ids : [];
+  if (!list.length) return [];
+  const alive = await pipeline(list.map((id) => ['EXISTS', `push:dev:${id}`]));
+  const dead = list.filter((_, i) => !Number(alive[i]));
+  if (dead.length) await pipeline([['SREM', `acct:push:${uid}`, ...dead]]);
+  return list.filter((_, i) => Number(alive[i]));
 }
 
 export async function forget(id) {

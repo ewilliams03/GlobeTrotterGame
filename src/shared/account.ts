@@ -6,6 +6,15 @@ import { load, save, remove } from './storage';
 import type { GameId } from './grades';
 import { signupTags } from './visitor';
 
+/** This device's time zone, so streak emails arrive in the player's evening. */
+const localTz = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
+};
+
 const HINT = 'acct';
 export const signedInHint = () => load<boolean>(HINT, false) === true;
 function setHint(on: boolean) {
@@ -54,6 +63,8 @@ export interface Me {
   email?: string;
   passkeys?: number;
   created?: number | null;
+  /** Opted in to new-game and streak emails. */
+  news?: boolean;
 }
 let meCache: Promise<Me> | null = null;
 export function me(fresh = false): Promise<Me> {
@@ -78,7 +89,7 @@ export const startEmail = (email: string) => api<{ ok: boolean; message: string 
 
 export async function verifyEmail(email: string, code: string, opts: { news?: boolean } = {}) {
   // Where this player first came from (if known), so sign-ups can be counted per source.
-  const r = await api<{ ok: boolean; passkeys: number; newAccount: boolean }>('verify', { email, code, ...signupTags(), ...(opts.news ? { news: true } : {}) });
+  const r = await api<{ ok: boolean; passkeys: number; newAccount: boolean }>('verify', { email, code, tz: localTz(), ...signupTags(), ...(opts.news ? { news: true } : {}) });
   await afterSignIn();
   return r;
 }
@@ -100,6 +111,8 @@ export async function signOut() {
     remove('acct-days'); // the account's streak days (see streak.ts) stay with the account
     meCache = null;
     historyCache = null;
+    // Re-register this device's reminders without an account, so the account's nudges stop reaching it.
+    await import('./reminders').then((m) => m.relinkReminders()).catch(() => {});
   }
 }
 
@@ -129,7 +142,8 @@ export interface Score {
   game: GameId;
   pct: number;
 }
-export const saveScores = (scores: Score[]) => api<{ ok: boolean; saved: number }>('save', { scores });
+export const saveScores = (scores: Score[]) => api<{ ok: boolean; saved: number }>('save', { scores, tz: localTz() });
+export const setEmailPrefs = (news: boolean) => api<{ ok: boolean; news: boolean }>('prefs', { news });
 
 /** Every day's grades this browser remembers, sent up once after signing in. */
 export async function uploadLocalScores() {

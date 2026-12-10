@@ -106,11 +106,15 @@ function friendRow(f: Friend, day: string, manage: boolean, refresh: () => void)
   const who = el('div', 'fr-who');
   who.append(el('span', 'fr-name-text', f.name));
   if (streak >= 1) who.append(el('span', 'fr-streak', `🔥 ${streak}`));
-  const what = el('p', 'fr-today');
+  let what: HTMLElement = el('p', 'fr-today');
   if (played.length) {
     const avg = Math.round(played.reduce((s, g) => s + (f.today[g] ?? 0), 0) / played.length);
-    what.textContent = `${played.length} ${played.length === 1 ? 'game' : 'games'} today · ${avg}% average`;
-    what.title = played.map((g) => `${gameName(g)}: ${f.today[g]}%`).join('\n');
+    // Tap to see each game's score (works on phones, unlike a hover tooltip).
+    what = el('details', 'fr-today');
+    const sum = el('summary', '', `${played.length} ${played.length === 1 ? 'game' : 'games'} today · ${avg}% average`);
+    const list = el('ul', 'fr-games');
+    for (const g of played) list.append(el('li', '', `${gameName(g)}: ${f.today[g]}%`));
+    what.append(sum, list);
   } else {
     what.textContent = streak >= 1 ? "Hasn't played yet. Streak at risk." : "Hasn't played yet today.";
     what.dataset.idle = '';
@@ -226,7 +230,7 @@ export async function renderFriends(root: HTMLElement, opts: { manage?: boolean 
   if (opts.manage) {
     const you = el('p', 'account-text fr-you');
     you.append('Friends see you as ', Object.assign(el('strong'), { textContent: info.name }), '. ');
-    const change = button('Change', 'si-link');
+    const change = button('Change', 'si-link fr-change');
     change.addEventListener('click', () => you.replaceWith(usernameForm(refresh, info.name)));
     you.append(change);
     parts.unshift(you);

@@ -80,9 +80,14 @@
 .fr-today { grid-area: today; font-size: 0.88rem; color: var(--ink); }
 .fr-today[data-idle] { color: var(--ink-3); }
 .fr-actions { grid-area: actions; display: flex; align-items: center; gap: 12px; }
-.fr-nudge { min-height: 40px; padding-inline: 16px; }
+.fr-nudge { min-height: 44px; padding-inline: 16px; }
+.fr-remove, .fr-change { min-height: 44px; padding-inline: 8px; }
+details.fr-today summary { cursor: pointer; width: fit-content; list-style-position: outside; }
+details.fr-today summary::-webkit-details-marker { color: var(--ink-3); }
+.fr-games { margin: 6px 0 2px; padding-left: 18px; font-size: 0.84rem; color: var(--ink-2); display: grid; gap: 2px; }
 .fr-note { font-size: 0.8rem; color: var(--ink-3); white-space: nowrap; }
 .fr-status { grid-area: status; font-size: 0.82rem; color: var(--ink-2); }
 .fr-status:empty { display: none; }
 .fr-you strong { color: var(--ink); }
+.fr-invite h2, .fr-invite h3 { overflow-wrap: anywhere; }
 .fr-invite { border-top: 0; margin-top: 8px; padding: 18px; border-radius: var(--r-md); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }

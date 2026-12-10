@@ -7,6 +7,7 @@
 //   acct:inv:<code>      uid
 //   acct:friends:<uid>   set of uids
 //   nudge:<from>:<to>:<day>  one nudge per friend per day (2-day expiry)
+//   acct:blocked:<uid>   people this account removed (they can't re-add themselves with an old link)
 import { randomBytes } from 'node:crypto';
 import { pipeline } from './redis.js';
 import { allow, json } from './auth.js';
@@ -26,15 +27,33 @@ const RESERVED = new Set(['admin', 'administrator', 'trotle', 'support', 'offici
 const BLOCKED = ['fuck', 'shit', 'cunt', 'bitch', 'nigg', 'retard', 'whore', 'slut', 'nazi', 'hitler', 'tranny', 'pussy', 'penis', 'vagina', 'porn'];
 // ...and blocked only as a whole name or a whole part between underscores ("Essex" and "cocktail" are fine).
 const BLOCKED_WORDS = new Set(['sex', 'dick', 'cock', 'fag', 'spic', 'kike', 'chink', 'rape', 'rapist', 'kkk', 'cum', 'ass', 'tits', 'nude', 'nudes', 'sexy', 'anal']);
+// Real places that contain a blocked string.
+const PLACES = ['scunthorpe', 'penistone'];
 const unleet = (s) => s.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
 export function nameProblem(name) {
   if (typeof name !== 'string' || !UNAME.test(name)) return 'Use 3 to 20 letters, numbers or underscores.';
+  if (!/[A-Za-z]/.test(name)) return 'Use at least one letter.';
   const parts = unleet(name).split('_').filter(Boolean);
   const plain = parts.join('');
-  if (RESERVED.has(name.toLowerCase()) || RESERVED.has(plain)) return 'That name is taken. Try another.';
-  if (BLOCKED.some((w) => plain.includes(w)) || [plain, ...parts].some((p) => BLOCKED_WORDS.has(p))) return "That name isn't allowed. Try another.";
+  // Staff-looking names: "trotle" anywhere, or a reserved word as the whole name or one part.
+  const raw = name.toLowerCase().split('_').filter(Boolean).map((p) => p.replace(/\d+$/, ''));
+  if (plain.includes('trotle') || [name.toLowerCase(), plain, ...parts, ...raw].some((p) => RESERVED.has(p))) return 'That name is taken. Try another.';
+  const checked = PLACES.reduce((t, p) => t.split(p).join(''), plain);
+  if (BLOCKED.some((w) => checked.includes(w)) || [plain, ...parts].some((p) => BLOCKED_WORDS.has(p))) return "That name isn't allowed. Try another.";
   return null;
 }
+
+const shift = (d, n) => {
+  const t = new Date(`${d}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+};
+/** A player's local "today" is always within a day of the UTC date; anything else is refused. */
+const nearToday = (d) => {
+  if (!DAY.test(String(d))) return false;
+  const utc = new Date().toISOString().slice(0, 10);
+  return d >= shift(utc, -1) && d <= shift(utc, 1);
+};
 
 const dayAfter = (d) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -85,6 +104,12 @@ export const friendActions = {
     const [set] = await pipeline([['SET', `acct:uname:${name.toLowerCase()}`, user.uid, 'NX']]);
     if (set !== 'OK') return json(409, { error: 'That name is taken. Try another.' });
     await pipeline([['HSET', `acct:user:${user.uid}`, 'uname', name], ...(old ? [['DEL', `acct:uname:${old.toLowerCase()}`]] : [])]);
+    // Two renames at once: only the name that ended up stored stays claimed.
+    const [now] = await pipeline([['HGET', `acct:user:${user.uid}`, 'uname']]);
+    if (now !== name) {
+      await pipeline([['DEL', `acct:uname:${name.toLowerCase()}`]]);
+      return json(409, { error: 'Your name changed at the same time. Reload and try again.' });
+    }
     return json(200, { ok: true, name });
   },
 
@@ -115,24 +140,34 @@ export const friendActions = {
     if (!myName) return json(409, { error: 'Choose a username first.', needName: true });
     if (!owner) return json(404, { error: 'That invite link has expired or is wrong.' });
     if (owner === user.uid) return json(400, { error: "That's your own invite link." });
-    const [[theirName], mine, theirs, already] = await pipeline([
+    const [[theirName], mine, theirs, already, blocked] = await pipeline([
       ['HMGET', `acct:user:${owner}`, 'uname'],
       ['SCARD', `acct:friends:${user.uid}`],
       ['SCARD', `acct:friends:${owner}`],
       ['SISMEMBER', `acct:friends:${user.uid}`, owner],
+      ['SISMEMBER', `acct:blocked:${owner}`, user.uid],
     ]);
+    // Someone who was removed can't come back through an old link (same reply as a dead link).
+    if (Number(blocked)) return json(404, { error: 'That invite link has expired or is wrong.' });
     if (!theirName) return json(404, { error: 'That invite link has expired or is wrong.' });
     if (Number(already)) return json(200, { ok: true, name: theirName, already: true });
     if (Number(mine) >= MAX_FRIENDS) return json(409, { error: `You have ${MAX_FRIENDS} friends, the most allowed. Remove one first.` });
     if (Number(theirs) >= MAX_FRIENDS) return json(409, { error: `${theirName} already has ${MAX_FRIENDS} friends, the most allowed.` });
-    await pipeline([['SADD', `acct:friends:${user.uid}`, owner], ['SADD', `acct:friends:${owner}`, user.uid]]);
+    // Choosing to add someone you once removed lifts that block.
+    await pipeline([['SADD', `acct:friends:${user.uid}`, owner], ['SADD', `acct:friends:${owner}`, user.uid], ['SREM', `acct:blocked:${user.uid}`, owner]]);
     return json(200, { ok: true, name: theirName });
   },
 
   async removeFriend(user, body) {
     if (!user) return json(401, { error: 'Not signed in.' });
     if (!UID.test(String(body.id))) return json(400, { error: 'Bad request.' });
-    await pipeline([['SREM', `acct:friends:${user.uid}`, body.id], ['SREM', `acct:friends:${body.id}`, user.uid]]);
+    const [was] = await pipeline([['SISMEMBER', `acct:friends:${user.uid}`, body.id]]);
+    await pipeline([
+      ['SREM', `acct:friends:${user.uid}`, body.id],
+      ['SREM', `acct:friends:${body.id}`, user.uid],
+      // They still hold your invite link; stop it working for them.
+      ...(Number(was) ? [['SADD', `acct:blocked:${user.uid}`, body.id]] : []),
+    ]);
     return json(200, { ok: true });
   },
 
@@ -140,7 +175,8 @@ export const friendActions = {
   async friends(user, _body, _ip, request) {
     if (!user) return json(401, { error: 'Not signed in.' });
     const q = new URL(request.url).searchParams.get('day') || '';
-    const day = DAY.test(q) ? q : new Date().toISOString().slice(0, 10);
+    // Only around today: friends see today's scores, not your history.
+    const day = nearToday(q) ? q : new Date().toISOString().slice(0, 10);
     const [[uname, inv], ids] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'uname', 'inv'], ['SMEMBERS', `acct:friends:${user.uid}`]]);
     const list = Array.isArray(ids) ? ids.slice(0, MAX_FRIENDS) : [];
     const fields = GAMES.map((g) => `${day}|${g}`);
@@ -170,7 +206,7 @@ export const friendActions = {
   /** Remind a friend to play today. Once per friend per day; delivered to their reminder devices. */
   async nudge(user, body) {
     if (!user) return json(401, { error: 'Not signed in.' });
-    if (!UID.test(String(body.id)) || !DAY.test(String(body.day))) return json(400, { error: 'Bad request.' });
+    if (!UID.test(String(body.id)) || !nearToday(body.day)) return json(400, { error: 'Bad request.' });
     const [[myName], isFriend] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'uname'], ['SISMEMBER', `acct:friends:${user.uid}`, body.id]]);
     if (!myName || !Number(isFriend)) return json(403, { error: 'You can only nudge your friends.' });
     if (!(await allow('nudge', user.uid, 60, 86_400))) return json(429, { error: "That's a lot of nudges for one day." });
@@ -195,10 +231,22 @@ export const friendActions = {
 
 /** Everything about friends for the data download. */
 export async function exportFriends(uid) {
-  const [[uname, inv], ids] = await pipeline([['HMGET', `acct:user:${uid}`, 'uname', 'inv'], ['SMEMBERS', `acct:friends:${uid}`]]);
+  const [[uname, inv, streak, sday], ids, devices, blocked] = await pipeline([
+    ['HMGET', `acct:user:${uid}`, 'uname', 'inv', 'streak', 'sday'],
+    ['SMEMBERS', `acct:friends:${uid}`],
+    ['SCARD', `acct:push:${uid}`],
+    ['SCARD', `acct:blocked:${uid}`],
+  ]);
   const list = Array.isArray(ids) ? ids : [];
   const names = list.length ? await pipeline(list.map((id) => ['HGET', `acct:user:${id}`, 'uname'])) : [];
-  return { username: uname || null, inviteCode: inv || null, friends: names.filter(Boolean) };
+  return {
+    streak: { days: Number(streak) || 0, lastDayCounted: sday || null },
+    username: uname || null,
+    inviteCode: inv || null,
+    friends: names.filter(Boolean),
+    removedFriendsCount: Number(blocked) || 0,
+    reminderDevicesLinked: Number(devices) || 0,
+  };
 }
 
 /** Commands that remove friends data when an account is deleted. */
@@ -209,5 +257,6 @@ export async function deleteFriendsCommands(uid) {
     ...(inv ? [['DEL', `acct:inv:${inv}`]] : []),
     ...(Array.isArray(ids) ? ids.map((id) => ['SREM', `acct:friends:${id}`, uid]) : []),
     ['DEL', `acct:friends:${uid}`],
+    ['DEL', `acct:blocked:${uid}`],
   ];
 }

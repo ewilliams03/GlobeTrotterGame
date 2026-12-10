@@ -30,7 +30,7 @@ function k() {
   const secret = authSecret();
   if (secret.length < 32) throw new Error('AUTH_SECRET missing or too short');
   const derive = (label) => Buffer.from(hkdfSync('sha256', Buffer.from(secret), Buffer.from('globetrotter-games'), Buffer.from(label), 32));
-  keys = { lookup: derive('email-lookup'), enc: derive('email-encrypt'), code: derive('login-code'), ip: derive('ip-limit') };
+  keys = { lookup: derive('email-lookup'), enc: derive('email-encrypt'), code: derive('login-code'), ip: derive('ip-limit'), unsub: derive('email-unsub') };
   return keys;
 }
 
@@ -41,6 +41,8 @@ export function normaliseEmail(v) {
   return e.length <= 254 && EMAIL.test(e) ? e : null;
 }
 export const emailId = (email) => createHmac('sha256', k().lookup).update(email).digest('hex');
+/** Signature for one-click unsubscribe links (no sign-in needed, can't be forged for another account). */
+export const unsubToken = (uid) => createHmac('sha256', k().unsub).update(`unsub|${uid}`).digest('base64url').slice(0, 32);
 export function encryptEmail(email) {
   const iv = randomBytes(12);
   const c = createCipheriv('aes-256-gcm', k().enc, iv);

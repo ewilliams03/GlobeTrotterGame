@@ -84,7 +84,7 @@ test.describe('account page', () => {
     await fakeServer(page);
     await page.goto('/account');
     await expect(page.locator('h1')).toHaveText('Sign in');
-    await expect(page.getByLabel('Email')).toBeVisible();
+    await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible();
     await expect(accountLabel(page, info)).toHaveText('Sign in');
     await expect(accountLabel(page, info)).toBeVisible();
@@ -101,7 +101,7 @@ test.describe('account page', () => {
     await page.evaluate(() => localStorage.setItem('gg:summary:2026-12-01', JSON.stringify({ 'flag-dash': { pct: 72 } })));
 
     // Step 1: a malformed address is caught before anything is sent.
-    const emailInput = page.getByLabel('Email');
+    const emailInput = page.getByLabel('Email', { exact: true });
     await emailInput.fill('not-an-email');
     await page.getByRole('button', { name: 'Email me a code' }).click();
     await expect(page.locator('.si-status')).toContainText('Enter your email address');
@@ -127,9 +127,9 @@ test.describe('account page', () => {
     await expect(page.locator('.account-lede')).toContainText(`Signed in as ${EMAIL}`);
     await expect(accountLabel(page, info)).toHaveText('Account');
     expect(await hint(page)).toBe('true');
-    expect(calls(fake, 'verify').at(-1)?.body).toEqual({ email: EMAIL, code: GOOD_CODE });
+    expect(calls(fake, 'verify').at(-1)?.body).toMatchObject({ email: EMAIL, code: GOOD_CODE });
     // This device's earlier score went up with it.
-    expect(calls(fake, 'save').at(-1)?.body).toEqual({ scores: [{ day: '2026-12-01', game: 'flag-dash', pct: 72 }] });
+    expect(calls(fake, 'save').at(-1)?.body).toMatchObject({ scores: [{ day: '2026-12-01', game: 'flag-dash', pct: 72 }] });
     await expect(page.locator('.account-record')).toBeVisible();
     await expect(page.locator('section[aria-labelledby="acct-record"] .account-text').first()).toHaveText('1 game over 1 day.');
 
@@ -146,12 +146,12 @@ test.describe('account page', () => {
   test('sign in: "Use a different email" goes back to the email step', async ({ page, problems }) => {
     await fakeServer(page);
     await page.goto('/account');
-    await page.getByLabel('Email').fill(EMAIL);
+    await page.getByLabel('Email', { exact: true }).fill(EMAIL);
     await page.getByRole('button', { name: 'Email me a code' }).click();
     await expect(page.getByLabel('6-digit code')).toBeVisible();
     await page.getByRole('button', { name: 'Use a different email' }).click();
-    await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(page.getByLabel('Email')).toBeFocused();
+    await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
     await expect(page.getByLabel('6-digit code')).toBeHidden();
     expect(problems).toEqual([]);
   });

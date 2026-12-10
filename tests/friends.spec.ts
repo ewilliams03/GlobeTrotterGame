@@ -138,7 +138,7 @@ test.describe('friends', () => {
     await page.goto(`/account?add=${CODE}`);
     await expect(page.locator('h1')).toHaveText('Add Sam on Trotle');
     expect(new URL(page.url()).search).toBe('');
-    await page.getByLabel('Email').fill('player@example.com');
+    await page.getByLabel('Email', { exact: true }).fill('player@example.com');
     await page.getByRole('button', { name: 'Email me a code' }).click();
     await page.getByLabel('6-digit code').fill('123456');
     const card = page.locator('.fr-invite');
@@ -175,6 +175,9 @@ test.describe('friends', () => {
     await expect(rows.nth(0)).toContainText('Tom');
     await expect(rows.nth(0)).toContainText('🔥 3');
     await expect(rows.nth(0)).toContainText('2 games today · 70% average');
+    // Each game's score is a tap away (phones have no hover tooltips).
+    await rows.nth(0).locator('summary').click();
+    await expect(rows.nth(0).locator('.fr-games li')).toHaveText([/: 80%$/, /: 60%$/]);
     await expect(rows.nth(1)).toContainText('Priya');
     await expect(rows.nth(1)).toContainText("Hasn't played yet. Streak at risk.");
     await expect(rows.nth(2)).toContainText('Lee');
@@ -208,6 +211,17 @@ test.describe('friends', () => {
     await sec.getByRole('button', { name: 'Remove Sam from your friends' }).click();
     await expect(sec).toContainText('No friends yet');
     expect(callsTo(fake, 'removeFriend').map((c) => c.body)).toEqual([{ id: 'sam-uid-0001' }]);
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+
+  test('a very long username fits the invite pages on a phone', async ({ page, problems }) => {
+    const long = 'W'.repeat(20);
+    await fakeServer(page, { signedIn: false, name: null });
+    await page.route('**/api/account?a=invitePreview', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ name: long, self: false }) }));
+    await page.addInitScript(() => localStorage.removeItem('gg:acct'));
+    await page.goto(`/account?add=${CODE}`);
+    await expect(page.locator('h1')).toHaveText(`Add ${long} on Trotle`);
     await expectNoSidewaysScroll(page);
     expect(problems).toEqual([]);
   });

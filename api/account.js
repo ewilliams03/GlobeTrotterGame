@@ -11,10 +11,11 @@ import { pipeline, redisReady, dayKey, TTL } from './_lib/redis.js';
 import {
   authReady, normaliseEmail, emailId, encryptEmail, decryptEmail, newCode, codeHash, sameHex, newId, newToken,
   tokenHash, readCookie, sessionCookie, clearCookie, createSession, currentUser, endSession, ipKey, allow,
-  sameOrigin, json, readJson, rp, passkeyHostOk, hits, COOKIE, CHAL_COOKIE,
+  sameOrigin, json, readJson, rp, passkeyHostOk, hits, COOKIE, CHAL_COOKIE, unsubToken,
 } from './_lib/auth.js';
 import { consentRegion, tagOf, validVid } from './_lib/region.js';
 import { friendActions, bumpStreak, exportFriends, deleteFriendsCommands } from './_lib/friends.js';
+import { syncNews, forgetContact } from './_lib/mail.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -51,6 +52,24 @@ async function sendCode(email, code) {
 }
 
 /* ---------- helpers ---------- */
+const validTz = (tz) => {
+  if (typeof tz !== 'string' || tz.length > 64) return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+/** Turn news and streak emails on or off, with the time of the choice (proof of consent). */
+async function setNews(uid, email, on) {
+  await pipeline(
+    on
+      ? [['HSET', `acct:user:${uid}`, 'news', '1', 'newsAt', Date.now()], ['SADD', 'acct:news', uid]]
+      : [['HDEL', `acct:user:${uid}`, 'news'], ['HSET', `acct:user:${uid}`, 'newsOffAt', Date.now()], ['SREM', 'acct:news', uid]],
+  );
+  await syncNews(email ?? (await userEmail(uid)), on);
+}
 async function userEmail(uid) {
   const [enc] = await pipeline([['HGET', `acct:user:${uid}`, 'enc']]);
   return enc ? decryptEmail(enc) : null;
@@ -146,17 +165,21 @@ const actions = {
         [uid] = await pipeline([['GET', `acct:email:${eid}`]]);
       }
     }
+    // Ticked "Email me about new games…" on the sign-in form (unticked by default).
+    if (body.news === true) await setNews(uid, email, true);
+    if (validTz(body.tz)) await pipeline([['HSET', `acct:user:${uid}`, 'tz', body.tz]]);
     return signedIn(uid, { newAccount: isNew });
   },
 
   async me(request) {
     const user = await currentUser(request);
     if (!user) return json(200, { signedIn: false });
-    const [created] = await pipeline([['HGET', `acct:user:${user.uid}`, 'created']]);
+    const [row] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'created', 'news']]);
+    const [created, news] = Array.isArray(row) ? row : [];
     // Re-issue the cookie so a device that keeps coming back stays signed in.
     return json(
       200,
-      { signedIn: true, email: await userEmail(user.uid), passkeys: await passkeyCount(user.uid), created: Number(created) || null },
+      { signedIn: true, email: await userEmail(user.uid), passkeys: await passkeyCount(user.uid), created: Number(created) || null, news: news === '1' },
       { 'set-cookie': sessionCookie(user.token) },
     );
   },
@@ -177,6 +200,7 @@ const actions = {
     const fields = scores.flatMap((s) => [`${s.day}|${s.game}`, s.pct]);
     await pipeline([['HSET', `acct:scores:${user.uid}`, ...fields], ['PFADD', `d:${dayKey()}:hll:acct`, user.uid], ['EXPIRE', `d:${dayKey()}:hll:acct`, TTL]]);
     await bumpStreak(user.uid, scores.map((s) => s.day));
+    if (validTz(body.tz)) await pipeline([['HSET', `acct:user:${user.uid}`, 'tz', body.tz]]);
     return json(200, { ok: true, saved: scores.length });
   },
 
@@ -209,7 +233,7 @@ const actions = {
       }
     }).filter(Boolean);
     const [src, campaign] = String(u.src || '').split('|');
-    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, firstCameFrom: u.src ? { source: src, campaign: campaign || null } : null, visitorId: u.vid ?? null, ...(await exportFriends(user.uid)), scores: obj(flat), passkeys };
+    const data = { email: await userEmail(user.uid), created: u.created ? new Date(Number(u.created)).toISOString() : null, firstCameFrom: u.src ? { source: src, campaign: campaign || null } : null, visitorId: u.vid ?? null, emails: { newsAndStreakEmails: u.news === '1', chosenAt: u.newsAt ? new Date(Number(u.newsAt)).toISOString() : null, timeZone: u.tz ?? null }, ...(await exportFriends(user.uid)), scores: obj(flat), passkeys };
     return json(200, data, { 'content-disposition': 'attachment; filename="trotle-data.json"' });
   },
 
@@ -220,6 +244,7 @@ const actions = {
     if (body.confirm !== 'DELETE') return json(400, { error: 'Confirmation missing.' });
     const [eid, sess, pks, devs] = await pipeline([['HGET', `acct:user:${user.uid}`, 'eid'], ['SMEMBERS', `acct:usess:${user.uid}`], ['HKEYS', `acct:pk:${user.uid}`], ['SMEMBERS', `acct:push:${user.uid}`]]);
     const friendCmds = await deleteFriendsCommands(user.uid);
+    await forgetContact(await userEmail(user.uid));
     await pipeline([
       ...friendCmds,
       ...(eid ? [['DEL', `acct:email:${eid}`]] : []),
@@ -229,6 +254,7 @@ const actions = {
       ...(Array.isArray(devs) ? devs.map((id) => ['HDEL', `push:dev:${id}`, 'uid']) : []),
       ['DEL', `acct:user:${user.uid}`, `acct:scores:${user.uid}`, `acct:pk:${user.uid}`, `acct:usess:${user.uid}`, `acct:regchal:${user.uid}`, `acct:push:${user.uid}`],
       ['SREM', 'acct:users', user.uid],
+      ['SREM', 'acct:news', user.uid],
     ]);
     return json(200, { ok: true }, { 'set-cookie': clearCookie(COOKIE) });
   },
@@ -328,12 +354,40 @@ const actions = {
     return json(200, { ok: true, passkeys: 0 });
   },
 
-  /** Today's anonymous score spread per game (public): powers "better than X% of today's players". */
+  /* ----- emails ----- */
+  /** { news: true|false } from the account page toggle. */
+  async prefs(request, body) {
+    const user = await currentUser(request);
+    if (!user) return json(401, { error: 'Not signed in.' });
+    if (typeof body.news !== 'boolean') return json(400, { error: 'Bad request.' });
+    if (!(await allow('prefs', user.uid, 30, 3600))) return json(429, { error: 'Slow down a little.' });
+    await setNews(user.uid, null, body.news);
+    return json(200, { ok: true, news: body.news });
+  },
+
+  /**
+   * One-click unsubscribe from an email link (GET from the link, POST from the mail app's own
+   * Unsubscribe button). No sign-in needed: the link carries a signature for that account only.
+   */
+  async unsub(request) {
+    const q = new URL(request.url).searchParams;
+    const uid = q.get('u') || '';
+    const t = q.get('t') || '';
+    const valid = /^[A-Za-z0-9_-]{8,64}$/.test(uid) && t.length === 32 && sameHex(Buffer.from(t).toString('hex'), Buffer.from(unsubToken(uid)).toString('hex'));
+    if (valid) {
+      const [exists] = await pipeline([['EXISTS', `acct:user:${uid}`]]);
+      if (Number(exists)) await setNews(uid, null, false);
+    }
+    if (request.method === 'POST') return json(valid ? 200 : 400, valid ? { ok: true } : { error: 'Bad link.' });
+    return new Response(null, { status: 303, headers: { location: valid ? '/account?emails=off' : '/account?emails=bad', 'cache-control': 'no-store' } });
+  },
+
   /* ----- friends (api/_lib/friends.js) ----- */
   ...Object.fromEntries(
     Object.entries(friendActions).map(([name, fn]) => [name, async (request, body) => fn(await currentUser(request), body, ipKey(request), request)]),
   ),
 
+  /** Today's anonymous score spread per game (public): powers "better than X% of today's players". */
   async daily() {
     const day = dayKey();
     const games = [...GAMES];
@@ -354,7 +408,7 @@ const actions = {
   },
 };
 
-const READS = new Set(['me', 'history', 'daily', 'friends']);
+const READS = new Set(['me', 'history', 'daily', 'friends', 'unsub']);
 
 async function handle(request, method) {
   if (!redisReady()) return json(503, { error: 'Accounts are not available right now.' });
@@ -368,7 +422,9 @@ async function handle(request, method) {
       if (!READS.has(a)) return json(405, { error: 'Use POST.' }, { allow: 'POST' });
       return await fn(request, {});
     }
-    // Every change must come from this site's own pages (blocks cross-site form posts).
+    // Mail apps' one-click Unsubscribe posts from elsewhere; it's protected by its signed link.
+    if (a === 'unsub') return await fn(request, {});
+    // Every other change must come from this site's own pages (blocks cross-site form posts).
     if (!sameOrigin(request)) return json(403, { error: 'Please use the site directly.' });
     const body = (await readJson(request)) ?? {};
     return await fn(request, body);

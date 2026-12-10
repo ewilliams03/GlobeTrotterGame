@@ -62,6 +62,13 @@ export function signInForm(opts: SignInOptions): HTMLElement {
   note.append(privacy);
   emailForm.append(emailLabel, row);
 
+  // Optional emails: unticked unless the player ticks it.
+  const newsLabel = el('label', 'si-check');
+  const newsBox = el('input');
+  Object.assign(newsBox, { type: 'checkbox', id: `${id}-news`, name: 'news', checked: false });
+  newsLabel.append(newsBox, el('span', '', 'Email me about new games and when my streak is about to end.'));
+  emailForm.append(newsLabel);
+
   const faceBtn = el('button', 'btn btn-ghost si-face');
   faceBtn.type = 'button';
   faceBtn.hidden = true;
@@ -142,7 +149,7 @@ export function signInForm(opts: SignInOptions): HTMLElement {
     working(verifyBtn, true, 'Checking…');
     say('');
     try {
-      const r = await verifyEmail(email, code);
+      const r = await verifyEmail(email, code, { news: newsBox.checked });
       opts.onDone({ newAccount: !!r.newAccount });
     } catch (err) {
       say(err instanceof Error ? err.message : 'Something went wrong.', 'error');
