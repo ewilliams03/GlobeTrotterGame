@@ -39,7 +39,7 @@ async function sendCode(email, code) {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.AUTH_FROM || 'Trotle <codes@dailyworldquiz.com>',
+      from: process.env.AUTH_FROM || 'Trotle <codes@playtrotle.com>',
       to: [email],
       subject: `${code} is your Trotle code`,
       text,

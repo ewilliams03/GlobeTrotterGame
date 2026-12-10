@@ -113,7 +113,7 @@ export async function POST(request) {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: process.env.FEEDBACK_FROM || 'Trotle <onboarding@resend.dev>',
+      from: process.env.FEEDBACK_FROM || 'Trotle <feedback@playtrotle.com>',
       to: [to],
       subject: `Recommendation: ${about}`,
       text, // plain text only, so nothing a visitor writes can be rendered as HTML
