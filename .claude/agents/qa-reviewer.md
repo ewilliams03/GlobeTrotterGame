@@ -35,7 +35,7 @@ Your job is to make sure everything works properly on a **laptop and an iPhone**
 
 ## The weekly health check
 
-Run `npm run test:live`. Check Vercel runtime errors for the last 7 days. Open the home page and two or three games on mobile size and look for anything off. Confirm every game has a puzzle for today and how many days each bank has left before it repeats (`scripts/banks.mjs`, the JSON banks under `src/games/`). Report anything that needs attention this week.
+Run `npm run test:live`. Check Vercel runtime errors for the last 7 days. Open the home page and two or three games on mobile size and look for anything off. Run `npm run inventory` for the days of puzzles each game has left. Any game LOW (under 21 days) or REPEATING is the **question-master**'s trigger: start his scheduled task `trotle-question-master` (scheduled-tasks `run_scheduled_task`) and note it. Puzzle content is his to fix, not yours. Report anything that needs attention this week, and email the verdict to the owner as the scheduled task describes.
 
 ## What to send back
 

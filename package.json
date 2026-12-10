@@ -12,7 +12,8 @@
     "test": "npm run build && playwright test",
     "test:live": "BASE_URL=https://playtrotle.com playwright test",
     "test:report": "playwright show-report test-report",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "inventory": "node scripts/inventory.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.0",

@@ -7,3 +7,4 @@ brag-output*/
 test-results
 test-report
 qa-reports
+.env.local
