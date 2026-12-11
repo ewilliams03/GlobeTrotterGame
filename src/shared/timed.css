@@ -136,3 +136,37 @@
 @media (prefers-reduced-motion: reduce) {
   .combo-list, .guess.is-wrong .combo, .pop-pts { animation: none; }
 }
+
+/* ---------- Phones (Flag Dash, Countrygories) ----------
+   16px+ text so iOS never zooms into the box. The suggestions open on the side with room
+   (country-box.ts sets data-side and a max height) and scroll inside, so the page never moves. */
+@media (max-width: 640px) {
+  .is-game .guess { margin-top: 12px; gap: 8px; }
+  .is-game .combo input { min-height: 50px; padding: 0 16px; font-size: 1.0625rem; }
+  .is-game .combo-list { overflow-y: auto; overscroll-behavior: contain; }
+  .is-game .combo-list[data-side='below'] { top: calc(100% + 6px); bottom: auto; transform-origin: top center; }
+  .is-game .combo-list[data-side='above'] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; }
+  .is-game .clock-text { font-size: 1.1rem; }
+  /* Feedback is a quiet line under the box with its room kept, not a toast: a toast would float up
+     under the top bar here, and the reserved line means nothing shifts when it changes. */
+  .is-game .card > .status {
+    position: static;
+    width: auto;
+    max-width: none;
+    min-height: 1.4em;
+    margin-top: 8px;
+    padding: 0 4px;
+    border-radius: 0;
+    background: none;
+    color: var(--ink-2);
+    box-shadow: none;
+    font-size: 0.92rem;
+    text-align: left;
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+  .is-game .card > .status:empty { transform: none; }
+  .is-game .ready { gap: 12px; padding: 20px 4px; }
+  .is-game .ready-title { font-size: 1.3rem; }
+  .is-game .ready-sub { font-size: 0.98rem; }
+}

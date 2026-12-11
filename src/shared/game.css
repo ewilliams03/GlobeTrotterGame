@@ -658,3 +658,81 @@
 
 /* A finished game hides its board: keep it hidden even where the board is laid out as flex. */
 .board[hidden], .is-game .board[hidden] { display: none; }
+
+/* ---------- Phone fit (game agent) ----------
+   While playing on a phone, the whole game fits one screen below the top bar: a compact card head,
+   the play area in the middle, and the main button at the foot of the board. When a reveal is too
+   long to fit, the board grows and its Next row stays stuck to the bottom of the screen.
+   Everything here is phone-only; laptops keep the layout above. */
+@media (max-width: 640px) {
+  .is-game .board {
+    --board-h: calc(100svh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 4px);
+    --dock-bg: var(--paper-2);
+    padding-bottom: 10px;
+  }
+  .is-game .board-bar { flex-wrap: nowrap; }
+  .is-game .board > .card {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 16px;
+    /* A reveal scrolls the card to just under the board bar, which is where it already sits. */
+    scroll-margin-top: calc(56px + env(safe-area-inset-top) + 56px);
+  }
+  .is-game .board > .card > * { flex: none; }
+
+  /* Card head: one row of flag, name and score. */
+  .is-game .card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 0;
+  }
+  .is-game .card-head > div { display: block; flex: 1; min-width: 0; }
+  .is-game .card-head .card-flag { flex: none; width: 46px; border-radius: 6px; }
+  .is-game .card-head .eyebrow { padding-right: 0; font-size: 0.72rem; }
+  .is-game .card-head h2 {
+    margin-top: 2px;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  /* The trip above the card already shows which stop this is; the eyebrow stays for screen readers. */
+  .is-game .board:has(.trip) .card-head .eyebrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .is-game .card .score { position: static; flex: none; align-self: flex-start; }
+  .is-game .card .score strong { font-size: 1.3rem; }
+  .is-game .rtw-status { min-height: 1.35em; margin-top: 8px; font-size: 0.9rem; line-height: 1.35; }
+
+  /* The Next row after a round: always reachable, pinned to the bottom of the screen if the
+     reveal above it runs long. */
+  .is-game .card .after { margin-top: 14px; gap: 10px; }
+  /* A reveal with its own Next row: the box steps aside so the row can stick within the whole card. */
+  .is-game .card > .after:not([hidden]):has(> .after-row) { display: contents; }
+  .is-game .card > .after:has(> .after-row) > :first-child { margin-top: 14px; animation: rise 300ms var(--ease-out) both; }
+  .is-game .card .after-row,
+  .is-game .card > .after:not(:has(.after-row)) {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    margin: 0 -16px -16px;
+    padding: 10px 16px 16px;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    background: var(--dock-bg);
+    box-shadow: 0 -14px 14px -10px var(--dock-bg);
+  }
+  .is-game .card > .after:not(:has(.after-row)) { margin-top: auto; }
+  .is-game .card .after-row { width: auto; margin-top: 0; flex-wrap: nowrap; }
+  .is-game .card > .after:has(> .after-row) > .after-row:first-child { margin-top: auto; }
+  .is-game .card .after .verdict { font-size: 1.1rem; min-width: 0; }
+  .is-game .card .after .btn { flex: none; }
+
+  /* Globe Links' floating action pill: the tab bar is hidden on game pages, so sit on the screen's edge. */
+  .is-game .board > .actions { margin-top: auto; bottom: max(10px, env(safe-area-inset-bottom)); }
+}

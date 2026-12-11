@@ -31,11 +31,19 @@ test("building today's first flag correctly scores 100", async ({ page, problems
   const today = await page.evaluate(() => Date.now()).then((now) => bank.days[dayIndex(new Date(now)) % bank.days.length]);
   const spec = bank.flags[today[0]];
   await expect(page.locator('#layouts button')).toHaveCount(LAYOUT_CHOICES);
+  // On phones the tools sit behind Layout / Colours / Symbol tabs; on a laptop they are all shown.
+  const tab = async (name: string) => {
+    const t = page.locator(`#tool-tabs [data-tab="${name}"]`);
+    if (await t.isVisible()) await t.click();
+  };
+  await tab('layout');
   await page.locator(`[data-key="layout-${spec.layout}"]`).click();
+  await tab('colours');
   for (const [i, colour] of spec.colors.entries()) {
     await page.locator(`[data-key="slot-${i}"]`).click();
     await page.locator(`[data-key="colour-${colour}"]`).click();
   }
+  await tab('symbol');
   await page.locator(`[data-key="symbol-${spec.symbol}"]`).click();
   if (spec.symbolColor) await page.locator(`[data-key="symcolour-${spec.symbolColor}"]`).click();
   await expectNoSidewaysScroll(page);

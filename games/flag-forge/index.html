@@ -85,17 +85,22 @@
             </figure>
           </div>
 
-          <div class="tools" id="tools">
-            <fieldset class="tool">
+          <div class="tool-tabs" id="tool-tabs" role="tablist" aria-label="Tools">
+            <button type="button" role="tab" id="tab-layout" data-tab="layout" aria-selected="true" aria-controls="tool-layout">Layout</button>
+            <button type="button" role="tab" id="tab-colours" data-tab="colours" aria-selected="false" aria-controls="tool-colours">Colours</button>
+            <button type="button" role="tab" id="tab-symbol" data-tab="symbol" aria-selected="false" aria-controls="tool-symbol">Symbol</button>
+          </div>
+          <div class="tools" id="tools" data-tab="layout">
+            <fieldset class="tool" id="tool-layout" data-tool="layout">
               <legend>Layout</legend>
               <div class="chips" id="layouts"></div>
             </fieldset>
-            <fieldset class="tool">
+            <fieldset class="tool" id="tool-colours" data-tool="colours">
               <legend>Colours <span class="legend-note" id="slot-note"></span></legend>
               <div class="slots" id="slots"></div>
               <div class="swatches" id="swatches"></div>
             </fieldset>
-            <fieldset class="tool">
+            <fieldset class="tool" id="tool-symbol" data-tool="symbol">
               <legend>Symbol</legend>
               <div class="chips" id="symbols"></div>
               <div class="swatches is-small" id="symbol-colors"></div>

@@ -73,3 +73,16 @@
   .fd-stage { min-height: 150px; margin-top: 12px; }
   .fd-flag { max-height: 26vh; }
 }
+
+/* ---------- Phones: clock, flag and box all sit in the top part of the screen, clear of the keyboard ---------- */
+@media (max-width: 640px) {
+  .is-game .fd-card { padding-top: 12px; }
+  .is-game .fd-top { gap: 14px; min-height: 40px; }
+  .is-game .fd-stage {
+    --flag-h: clamp(112px, calc(100svh - 420px), 180px);
+    min-height: var(--flag-h);
+    margin-top: 10px;
+  }
+  .is-game .fd-flag { width: auto; max-width: 100%; height: var(--flag-h); max-height: none; }
+  .is-game .fd .guess .btn { flex: none; min-width: 76px; padding-inline: 16px; }
+}

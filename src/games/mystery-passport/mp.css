@@ -291,3 +291,68 @@
   .reveal { grid-template-columns: 1fr; }
   .reveal img { width: 80px; }
 }
+
+/* ---------- Phones: the passport fits one screen ----------
+   The guess box sits under the title, like a search field, so it is always above the keyboard and
+   never needs the page to move; suggestions open below it over the stamps. The stamps fill the rest. */
+@media (max-width: 640px) {
+  .is-game .mp-head { order: 0; }
+  .is-game .mp .after { order: 1; }
+  .is-game .mp .guess { order: 2; }
+  .is-game .mp .misses { order: 3; }
+  .is-game .mp .rtw-status { order: 4; }
+  .is-game .mp-hint { order: 5; }
+  .is-game .stamps { order: 6; }
+
+  .is-game .mp-head h2 { font-size: 1.4rem; }
+  .is-game .mp .guess {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top) + 6px);
+    z-index: 5;
+    flex-direction: row;
+    gap: 8px;
+    margin-top: 10px;
+    /* A quiet backing, so stamps scrolling under the pinned row never show through its gap. */
+    border-radius: 999px;
+    background: var(--paper-2);
+    box-shadow: 0 0 0 6px var(--paper-2);
+  }
+  .is-game .mp .guess .btn { flex: none; min-width: 88px; padding-inline: 18px; }
+  .is-game .mp .combo input { min-height: 48px; padding: 0 16px; font-size: 1.0625rem; }
+  .is-game .mp .misses { margin-top: 8px; gap: 6px; }
+  .is-game .mp .misses:empty { display: none; }
+  .is-game .mp .misses li { padding: 3px 10px; font-size: 0.86rem; }
+  .is-game .mp .rtw-status { margin-top: 6px; font-size: 0.85rem; color: var(--ink-3); }
+  .is-game .mp-hint { margin-top: 8px; padding: 8px 12px; font-size: 0.92rem; }
+
+  .is-game .stamps { margin-top: 8px; gap: 8px; }
+  .is-game .stamp-slot { min-height: 56px; padding: 9px 11px; gap: 4px; border-radius: 12px; }
+  /* A locked stamp is one compact line: icon and name, with its cost beside them. */
+  .is-game .stamp-slot.is-locked {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-content: center;
+    gap: 4px 8px;
+    padding-block: 8px;
+  }
+  .is-game .stamp-slot.is-locked .stamp-cost { grid-column: 1 / -1; justify-self: center; }
+  .is-game .stamp-icon svg { width: 20px; height: 20px; }
+  .is-game .stamp-label { font-size: 0.66rem; }
+  .is-game .stamp-cost { font-size: 0.74rem; padding: 1px 8px; }
+  .is-game .stamp-text { font-size: 0.94rem; line-height: 1.28; }
+
+  /* The answer shows straight under the title, with Next beside the verdict. */
+  .is-game .mp .card > .after:not([hidden]) { display: flex; margin-top: 12px; }
+  .is-game .mp .card > .after > :first-child { margin-top: 0; animation: none; }
+  .is-game .mp .after-row { position: static; margin: 10px 0 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+  .is-game .reveal { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px 14px; }
+  .is-game .reveal img { width: 64px; }
+  .is-game .reveal h3 { font-size: 1.4rem; padding-right: 70px; }
+  .is-game .reveal p { font-size: 0.92rem; }
+  .is-game .visa { top: 10px; right: 10px; font-size: 0.7rem; padding: 3px 8px; }
+
+  /* Suggestions: placed on the side with room by country-box.ts, scrolling inside if long. */
+  .is-game .mp .combo-list { overflow-y: auto; overscroll-behavior: contain; }
+  .is-game .mp .combo-list[data-side='below'] { top: calc(100% + 6px); bottom: auto; transform-origin: top center; }
+  .is-game .mp .combo-list[data-side='above'] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; }
+}

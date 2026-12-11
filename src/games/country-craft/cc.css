@@ -173,3 +173,15 @@ button.cc-cat:focus-visible { outline: 3px solid var(--focus, var(--ink)); outli
 @media (prefers-reduced-motion: reduce) {
   .cc-cat.is-mine { animation: none; }
 }
+
+/* ---------- Phones: the country and all eight categories on one screen ---------- */
+@media (max-width: 640px) {
+  .is-game .cc-card .prompt { margin-top: 10px; font-size: 0.95rem; }
+  .is-game .cc-cats { margin-top: 10px; gap: 8px; }
+  .is-game .cc-cats > li { display: flex; }
+  .is-game .cc-cat { min-height: 58px; padding: 9px 11px; gap: 2px; }
+  .is-game .cc-cat-title { font-size: 1rem; }
+  .is-game .cc-cat-blurb { font-size: 0.8rem; line-height: 1.25; }
+  .is-game .cc-slot { margin-top: 2px; font-size: 0.86rem; }
+  .is-game .cc-rank { margin-top: 2px; font-size: 0.8rem; padding: 1px 8px; }
+}

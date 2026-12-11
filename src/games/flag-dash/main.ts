@@ -120,7 +120,7 @@ function start() {
   persist();
   renderBoard();
   // Focus inside the tap itself, so a phone opens its keyboard straight away.
-  input.focus();
+  input.focus({ preventScroll: true });
   beginClock();
 }
 
