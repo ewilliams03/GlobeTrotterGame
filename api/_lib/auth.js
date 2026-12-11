@@ -13,7 +13,8 @@ import { createHmac, createHash, createCipheriv, createDecipheriv, randomBytes, 
 import { pipeline } from './redis.js';
 import { netOf } from './region.js';
 
-export const SESSION_DAYS = 180;
+// 400 days is the longest any browser keeps a cookie; every visit starts the count again.
+export const SESSION_DAYS = 400;
 const SESSION_TTL = SESSION_DAYS * 86_400;
 export const COOKIE = '__Host-gg_s';
 export const CHAL_COOKIE = '__Host-gg_c';

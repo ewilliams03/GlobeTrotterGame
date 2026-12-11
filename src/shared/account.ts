@@ -3,7 +3,7 @@
 // The session lives in an HttpOnly cookie this code can never read; the only thing kept in
 // this browser is a yes/no hint so the header can say "Account" before the server answers.
 import { load, save, remove } from './storage';
-import type { GameId } from './grades';
+import { recordFromAccount, forgetAccountResults, type GameId } from './grades';
 import { signupTags } from './visitor';
 import { savedLook, saveLook, isLook } from './avatar';
 
@@ -19,8 +19,16 @@ const localTz = () => {
 const HINT = 'acct';
 export const signedInHint = () => load<boolean>(HINT, false) === true;
 function setHint(on: boolean) {
+  const was = signedInHint();
   if (on) save(HINT, true);
   else remove(HINT);
+  try {
+    sessionStorage.setItem('gg:me', on ? '1' : '0');
+  } catch {
+    /* storage blocked */
+  }
+  // Pages that drew themselves before the server answered (home, friends) redraw on this.
+  if (was !== on) window.dispatchEvent(new CustomEvent('gg:account', { detail: on }));
   // Keep the header link and phone tab in step without a reload.
   document.querySelectorAll<HTMLElement>('.nav-account, .tabbar a[href="/account"]').forEach((n) => (n.dataset.signed = on ? 'yes' : 'no'));
 }
@@ -87,6 +95,43 @@ export function me(fresh = false): Promise<Me> {
   return meCache;
 }
 
+/**
+ * Signed in? Trusts this browser's hint when it says yes (a stale yes corrects itself on the next
+ * account call), and asks the server when it says no: the hint is lost whenever iPhone clears site
+ * data or a new home-screen app starts, while the sign-in cookie lives on. One question per visit.
+ */
+export async function isSignedIn(): Promise<boolean> {
+  if (signedInHint()) return true;
+  try {
+    if (sessionStorage.getItem('gg:me') === '0') return false;
+  } catch {
+    /* storage blocked: ask */
+  }
+  try {
+    return (await me()).signedIn;
+  } catch {
+    // Accounts unreachable: don't ask again on every page of this visit.
+    try {
+      sessionStorage.setItem('gg:me', '0');
+    } catch {
+      /* storage blocked */
+    }
+    return false;
+  }
+}
+
+/**
+ * Today's games played on other devices or browsers (saved to the account) count here too, so the
+ * home page shows them as played and their game pages say so. Returns how many were added.
+ */
+export async function pullToday(today: string): Promise<number> {
+  if (!(await isSignedIn())) return 0;
+  const scores = await history().catch(() => [] as Score[]);
+  let added = 0;
+  for (const s of scores) if (s.day === today && recordFromAccount(s.game, s.pct, today)) added++;
+  return added;
+}
+
 /* ---------- Email code ---------- */
 export const startEmail = (email: string) => api<{ ok: boolean; message: string }>('start', { email });
 
@@ -112,6 +157,7 @@ export async function signOut() {
   } finally {
     setHint(false);
     remove('acct-days'); // the account's streak days (see streak.ts) stay with the account
+    forgetAccountResults(); // and so do scores copied from it, so the next person here starts clean
     forgetLook(); // so the next person to sign in here doesn't take this traveller
     meCache = null;
     historyCache = null;
@@ -124,6 +170,7 @@ export async function deleteAccount() {
   await api('delete', { confirm: 'DELETE' });
   setHint(false);
   remove('acct-days');
+  forgetAccountResults();
   forgetLook();
   meCache = null;
   historyCache = null;
@@ -147,7 +194,11 @@ export interface Score {
   game: GameId;
   pct: number;
 }
-export const saveScores = (scores: Score[]) => api<{ ok: boolean; saved: number }>('save', { scores, tz: localTz() });
+export async function saveScores(scores: Score[]) {
+  const r = await api<{ ok: boolean; saved: number }>('save', { scores, tz: localTz() });
+  historyCache = null;
+  return r;
+}
 export const setEmailPrefs = (news: boolean) => api<{ ok: boolean; news: boolean }>('prefs', { news });
 
 /** Every day's grades this browser remembers, sent up once after signing in. */
@@ -160,7 +211,9 @@ export async function uploadLocalScores() {
       if (!m) continue;
       const s = load<Record<string, { pct?: unknown }>>(`summary:${m[1]}`, {});
       if (!s || typeof s !== 'object') continue;
-      for (const [game, r] of Object.entries(s)) {
+      for (const [game, r] of Object.entries(s) as [string, { pct?: unknown; from?: unknown }][]) {
+        // Copied from an account (maybe someone else's): never upload it into this one.
+        if (r?.from === 'account') continue;
         if (r && typeof r.pct === 'number' && Number.isFinite(r.pct)) scores.push({ day: m[1], game: game as GameId, pct: Math.round(r.pct) });
       }
     }

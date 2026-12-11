@@ -1,7 +1,7 @@
 // Extras under the grade on a finished game: how the score compares with today's players,
 // the player's own history when signed in, and a quiet offer to save scores when not.
 import './account.css';
-import type { GameId } from './grades';
+import { playedElsewhere, type GameId } from './grades';
 import { betterThan, accountsEnabled, signedInHint, saveScores, history, pastFor, passkeysAvailable, biometricName, addPasskey, isCancel, me, ApiError } from './account';
 import { load, save } from './storage';
 import { icon } from './icons';
@@ -43,6 +43,11 @@ export async function enhance(box: HTMLElement, game: GameId, pct: number, day: 
   // 2. Signed in: save today's score and compare with past days.
   const mine = el('p', 'grade-mine');
   info.append(mine);
+  // A replay of a game already played on another device: the first score is the one saved.
+  if (playedElsewhere(game, day)) {
+    await showMine(mine, game, pct, day, 'Your first score today is the one saved to your account.');
+    return;
+  }
   // The hint can be missing while the sign-in cookie is still good, so ask the server when unsure.
   if (signedInHint() || (await me().catch(() => ({ signedIn: false }))).signedIn) {
     try {

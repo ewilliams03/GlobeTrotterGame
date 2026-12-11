@@ -287,3 +287,75 @@ test.describe('account bugs fixed 2026-12-09', () => {
     expect(calls(fake, 'save')).toHaveLength(1);
   });
 });
+
+test.describe('stay signed in across devices (2026-12-10)', () => {
+  /** Today's date as the site sees it (the player's local calendar). */
+  const localDay = (page: Page) =>
+    page.evaluate(() => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    });
+
+  test('a game played today on another device shows as played on the home page, with no hint saved here', async ({ page }) => {
+    const fake = await fakeServer(page, { signedIn: true });
+    await page.goto('/about');
+    fake.scores.push({ day: await localDay(page), game: 'flag-dash', pct: 85 });
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Grade A-', { timeout: 3000 });
+    await expect(page.locator('.routes a[href="/games/fact-or-fib"] .route-status-text')).toHaveText('Not played today');
+    expect(await hint(page)).toBe('true');
+  });
+
+  test('the game page says it was played elsewhere, and a replay keeps the first score', async ({ page }) => {
+    const fake = await fakeServer(page, { signedIn: true });
+    await page.goto('/about');
+    fake.scores.push({ day: await localDay(page), game: 'flag-dash', pct: 85 });
+    await page.goto('/games/flag-dash');
+    await expect(page.locator('.played-elsewhere')).toContainText('already played this today on another device', { timeout: 3000 });
+    await page.getByRole('button', { name: 'Start' }).click();
+    await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
+    await expect(page.locator('#result')).toBeVisible();
+    await expect(page.locator('.grade-replay')).toContainText('stays at 85%');
+    expect(calls(fake, 'save')).toHaveLength(0);
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Grade A-');
+  });
+
+  test('on a shared device, signing out removes the copied scores and they never reach the next account', async ({ page }) => {
+    const fake = await fakeServer(page, { signedIn: true });
+    await page.goto('/about');
+    const day = await localDay(page);
+    fake.scores.push({ day, game: 'flag-dash', pct: 85 });
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Grade A-', { timeout: 3000 });
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.locator('h1')).toHaveText('Sign in');
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Not played today');
+    await page.goto('/games/flag-dash');
+    await expect(page.locator('.played-elsewhere')).toHaveCount(0);
+    // Someone else signs in here: the first person's score is not uploaded into their account.
+    // (An older copied score left by a version before this fix must not be uploaded either.)
+    fake.scores = [];
+    await page.evaluate(() => localStorage.setItem('gg:summary:2026-01-01', JSON.stringify({ 'flag-dash': { pct: 70, grade: 'B-', from: 'account' } })));
+    await page.goto('/account');
+    await page.getByLabel('Email', { exact: true }).fill(EMAIL);
+    await page.getByRole('button', { name: 'Email me a code' }).click();
+    await page.getByLabel('6-digit code').fill(GOOD_CODE);
+    await expect(page.locator('h1')).toHaveText('Your account', { timeout: 5000 });
+    await page.waitForLoadState('networkidle');
+    expect(calls(fake, 'save').flatMap((c) => (c.body?.scores as unknown[]) ?? [])).toEqual([]);
+  });
+
+  test('signed out players are asked once per visit, and nothing is pulled', async ({ page }) => {
+    const fake = await fakeServer(page, { signedIn: false });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.goto('/games/flag-dash');
+    await page.waitForLoadState('networkidle');
+    expect(calls(fake, 'me')).toHaveLength(1);
+    expect(calls(fake, 'history')).toHaveLength(0);
+    await expect(page.locator('.played-elsewhere')).toHaveCount(0);
+  });
+});

@@ -65,7 +65,7 @@ import { soundOn, setSound, sound } from './sound';
 /* ---------- Ask the server once per visit who's signed in ---------- */
 // The labels above come from a hint saved in this browser, which can be lost (Safari clears site
 // storage after 7 days away, a new home-screen app starts empty). Checking once per visit puts
-// the labels right and also renews the 180-day sign-in cookie. Signed-out visitors cost nothing:
+// the labels right and also renews the 400-day sign-in cookie. Signed-out visitors cost nothing:
 // without a cookie the server answers before touching the database.
 (() => {
   if (location.pathname.startsWith('/admin') || location.pathname.replace(/\/$/, '') === '/account') return;
@@ -76,5 +76,35 @@ import { soundOn, setSound, sound } from './sound';
     /* storage blocked: check anyway */
   }
   void me().catch(() => {});
+})();
+
+/* ---------- Played today on another device? ---------- */
+// Signed-in players keep their day across devices: a game finished on the phone shows as played
+// on the laptop (and in the home-screen app), with a note on its page that a replay won't count.
+import { pullToday } from './account';
+import { playedElsewhere, readToday, GAMES, type GameId } from './grades';
+import { dayKey } from './daily';
+(() => {
+  const m = /^\/games\/([a-z-]+)/.exec(location.pathname);
+  const game = GAMES.find((g) => g.id === m?.[1])?.id as GameId | undefined;
+  if (!game) return;
+  const show = () => {
+    if (!playedElsewhere(game) || document.querySelector('.played-elsewhere')) return;
+    const r = readToday()[game];
+    if (!r) return;
+    const note = document.createElement('p');
+    note.className = 'played-elsewhere';
+    note.setAttribute('role', 'status');
+    note.textContent = `You already played this today on another device: grade ${r.grade} (${r.pct}%). Play again here for fun; your score stays.`;
+    const main = document.querySelector('main');
+    const head = main?.querySelector('.game-head');
+    if (head) head.after(note);
+    else main?.prepend(note);
+  };
+  show();
+  void pullToday(dayKey()).then(show, () => {});
+  window.addEventListener('gg:account', (e) => {
+    if ((e as CustomEvent<boolean>).detail) void pullToday(dayKey()).then(show, () => {});
+  });
 })();
 

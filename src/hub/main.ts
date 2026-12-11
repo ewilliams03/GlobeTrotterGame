@@ -7,7 +7,7 @@ import { COUNTRIES } from '../data/countries';
 import { haptic } from '../shared/haptics';
 import { depart, warm, type Rotation } from '../shared/travel';
 import { GAMES, readToday, overall, bandOf, type GameId, type DayResult } from '../shared/grades';
-import { betterThan, signedInHint, history, pastFor, friends } from '../shared/account';
+import { betterThan, isSignedIn, history, pastFor, friends, pullToday } from '../shared/account';
 import { dayKey } from '../shared/daily';
 import { watchDayChange } from '../shared/session';
 import { streakNow, addAccountDays, type Streak } from '../shared/streak';
@@ -109,9 +109,10 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   const run = ++compareRun;
   const played = GAMES.filter((g) => results[g.id]);
   const today = dayKey();
+  const signed = await isSignedIn();
   const [ranks, past] = await Promise.all([
     Promise.all(played.map((g) => betterThan(g.id, results[g.id]!.pct))),
-    signedInHint() ? history().catch(() => []) : Promise.resolve([]),
+    signed ? history().catch(() => []) : Promise.resolve([]),
   ]);
   if (run !== compareRun) return;
   // Days played on other devices count toward the streak too.
@@ -125,7 +126,7 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
     const mine = pastFor(past, g.id, today);
     setMeta(g.id, `Better than ${ranks[i]}%` + (mine ? ` · your avg ${mine.avg}%` : ''));
   });
-  if (signedInHint()) {
+  if (signed) {
     for (const g of GAMES) {
       if (results[g.id]) continue;
       const mine = pastFor(past, g.id, today);
@@ -156,7 +157,16 @@ renderReport();
 function renderFriendsSection() {
   const text = document.getElementById('friends-text');
   const faces = document.getElementById('friends-faces');
-  if (!text || !faces || !signedInHint()) return;
+  if (!text || !faces) return;
+  if (friendsRun) return;
+  friendsRun = isSignedIn()
+    .then((signed) => {
+      if (signed) showFriends(text, faces);
+    })
+    .finally(() => (friendsRun = null));
+}
+let friendsRun: Promise<void> | null = null;
+function showFriends(text: HTMLElement, faces: HTMLElement) {
   void friends(dayKey()).then(
     (info) => {
       if (!info.friends.length) {
@@ -177,6 +187,19 @@ function renderFriendsSection() {
   );
 }
 renderFriendsSection();
+
+/** Games played today on other devices (saved to the account) show as played here too. */
+async function syncFromAccount() {
+  if ((await pullToday(dayKey())) > 0) renderReport();
+}
+void syncFromAccount();
+// The server just confirmed a sign-in this page didn't know about: redraw with the account's data.
+window.addEventListener('gg:account', (e) => {
+  if (!(e as CustomEvent<boolean>).detail) return;
+  renderReport();
+  renderFriendsSection();
+  void syncFromAccount();
+});
 // Left open past midnight: start the new day with a fresh report card.
 watchDayChange(dayKey());
 // Coming back from a game with the back button restores this page from cache: refresh the grades.
@@ -184,6 +207,7 @@ window.addEventListener('pageshow', (e) => {
   if (e.persisted) {
     renderReport();
     renderFriendsSection();
+    void syncFromAccount();
   }
 });
 

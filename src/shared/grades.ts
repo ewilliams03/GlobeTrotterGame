@@ -40,6 +40,8 @@ export const bandOf = (grade: string) => grade[0];
 export interface DayResult {
   pct: number;
   grade: string;
+  /** Played on another device or browser and copied from the account (see account.pullToday). */
+  from?: 'account';
 }
 const summaryKey = (key = dayKey()) => `summary:${key}`;
 
@@ -56,7 +58,7 @@ export function readToday(): Partial<Record<GameId, DayResult>> {
     const r = s[g.id];
     if (r && typeof r === 'object' && typeof r.pct === 'number' && Number.isFinite(r.pct)) {
       const pct = toPct(r.pct);
-      out[g.id] = { pct, grade: gradeFor(pct) };
+      out[g.id] = { pct, grade: gradeFor(pct), ...(r.from === 'account' ? { from: 'account' as const } : {}) };
     }
   }
   return out;
@@ -67,6 +69,42 @@ function recordResult(game: GameId, pct: number, key: string) {
   const p = toPct(pct);
   s[game] = { pct: p, grade: gradeFor(p) };
   save(summaryKey(key), s);
+}
+
+/** Today's score from the account (played elsewhere), kept here unless this browser already has one. */
+export function recordFromAccount(game: GameId, pct: number, key = dayKey()): boolean {
+  const s = readSummary(key);
+  if (s[game]) return false;
+  const p = toPct(pct);
+  s[game] = { pct: p, grade: gradeFor(p), from: 'account' };
+  save(summaryKey(key), s);
+  return true;
+}
+
+/** This game was already played today on another device or browser (its score came from the account). */
+export const playedElsewhere = (game: GameId, key = dayKey()) => readSummary(key)[game]?.from === 'account';
+
+/** Drop every score copied from the account (on sign-out, so the next person here starts clean). */
+export function forgetAccountResults() {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      const m = /^gg:summary:(\d{4}-\d{2}-\d{2})$/.exec(k);
+      if (!m) continue;
+      const s = readSummary(m[1]);
+      let changed = false;
+      for (const g of Object.keys(s)) {
+        if (s[g]?.from === 'account') {
+          delete s[g];
+          changed = true;
+        }
+      }
+      if (!changed) continue;
+      if (Object.keys(s).length) save(summaryKey(m[1]), s);
+      else remove(summaryKey(m[1]));
+    }
+  } catch {
+    /* storage blocked */
+  }
 }
 
 export function forgetResult(game: GameId, key = dayKey()) {
@@ -94,8 +132,11 @@ export function showGrade(game: GameId, pct: number, key: string) {
   const p = toPct(pct);
   const grade = gradeFor(p);
   // Count a finished game once for the anonymous dashboard (not again when a finished game is reopened).
-  const firstTime = !readSummary(key)[game];
-  recordResult(game, p, key);
+  const before = readSummary(key)[game];
+  const firstTime = !before;
+  // Already played today somewhere else: that first score stands, this one is a replay.
+  const replay = before?.from === 'account';
+  if (!replay) recordResult(game, p, key);
   if (firstTime) {
     track({ t: 'finish', game, pct: p, grade, puzzle: dayIndex() + 1, secs: Math.round(performance.now() / 1000) });
     // Played today: no streak reminder tonight on this device.
@@ -113,12 +154,12 @@ export function showGrade(game: GameId, pct: number, key: string) {
   const letter = document.createElement('p');
   letter.className = 'grade-letter';
   letter.textContent = grade;
-  letter.setAttribute('aria-label', `Grade ${grade.replace('+', ' plus').replace('-', ' minus')}`);
+  letter.setAttribute('aria-label', `${replay ? 'Replay grade' : 'Grade'} ${grade.replace('+', ' plus').replace('-', ' minus')}`);
   const info = document.createElement('div');
   info.className = 'grade-info';
   const pctLine = document.createElement('p');
   pctLine.className = 'grade-pct';
-  pctLine.textContent = `${p}% of a perfect game`;
+  pctLine.textContent = replay ? `Replay: ${p}% of a perfect game` : `${p}% of a perfect game`;
   const scale = document.createElement('p');
   scale.className = 'grade-scale';
   // One unbreakable chip per band; the dots between them are CSS, so a wrap never strands a "·".
@@ -130,6 +171,12 @@ export function showGrade(game: GameId, pct: number, key: string) {
     }),
   );
   info.append(pctLine, scale);
+  if (replay) {
+    const note = document.createElement('p');
+    note.className = 'grade-replay';
+    note.textContent = `A replay. Your score for today stays at ${before.pct}% from when you played on another device.`;
+    info.append(note);
+  }
   box.replaceChildren(letter, info);
   result.querySelector('.save-offer')?.remove();
   result.querySelector('.remind')?.remove();
