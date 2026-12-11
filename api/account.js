@@ -14,7 +14,7 @@ import {
   sameOrigin, json, readJson, rp, passkeyHostOk, hits, COOKIE, CHAL_COOKIE, unsubToken,
 } from './_lib/auth.js';
 import { consentRegion, tagOf, validVid } from './_lib/region.js';
-import { friendActions, bumpStreak, exportFriends, deleteFriendsCommands } from './_lib/friends.js';
+import { friendActions, bumpStreak, exportFriends, deleteFriendsCommands, profileOf } from './_lib/friends.js';
 import { syncNews, forgetContact } from './_lib/mail.js';
 
 const GAMES = new Set(['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories']);
@@ -174,12 +174,15 @@ const actions = {
   async me(request) {
     const user = await currentUser(request);
     if (!user) return json(200, { signedIn: false });
-    const [row] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'created', 'news', 'avatar']]);
-    const [created, news, avatar] = Array.isArray(row) ? row : [];
+    const [[row], profile] = await Promise.all([pipeline([['HMGET', `acct:user:${user.uid}`, 'created', 'news']]), profileOf(user.uid)]);
+    const [created, news] = Array.isArray(row) ? row : [];
+    // Your own profile (username, display name, fun fact, favourite, countries). Streak stays out:
+    // the page works it out from scores, as before.
+    const { avatar, streak: _streak, sday: _sday, ...mine } = profile;
     // Re-issue the cookie so a device that keeps coming back stays signed in.
     return json(
       200,
-      { signedIn: true, email: await userEmail(user.uid), passkeys: await passkeyCount(user.uid), created: Number(created) || null, news: news === '1', avatar: avatar || null },
+      { signedIn: true, email: await userEmail(user.uid), passkeys: await passkeyCount(user.uid), created: Number(created) || null, news: news === '1', avatar, profile: mine },
       { 'set-cookie': sessionCookie(user.token) },
     );
   },
@@ -379,7 +382,7 @@ const actions = {
     // Opening the link (GET) only shows a "Stop emails" button: mail scanners open every link in
     // an email, and must not unsubscribe people. The button and mail apps' own one-click POST here.
     if (request.method !== 'POST') {
-      const to = valid ? `/account?emails=confirm&u=${encodeURIComponent(uid)}&t=${encodeURIComponent(t)}` : '/account?emails=bad';
+      const to = valid ? `/settings?emails=confirm&u=${encodeURIComponent(uid)}&t=${encodeURIComponent(t)}` : '/settings?emails=bad';
       return new Response(null, { status: 303, headers: { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
     }
     if (!valid) return json(400, { error: 'That unsubscribe link didn’t work.' });
@@ -414,7 +417,7 @@ const actions = {
   },
 };
 
-const READS = new Set(['me', 'history', 'daily', 'friends', 'unsub']);
+const READS = new Set(['me', 'history', 'daily', 'friends', 'requests', 'unsub']);
 
 async function handle(request, method) {
   if (!redisReady()) return json(503, { error: 'Accounts are not available right now.' });

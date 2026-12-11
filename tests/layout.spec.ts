@@ -136,13 +136,14 @@ test('signing out takes your traveller with you, so the next account does not ge
   await page.goto('/account');
   // An old four-digit look (light skin, short dark hair, explorer hat, pink jacket) still shows.
   await expect(page.locator('.tv-face .traveller')).toHaveAttribute('data-look', '22100130');
+  await page.goto('/settings');
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.locator('h1')).toHaveText('Sign in');
+  await expect(page.getByRole('link', { name: /^Sign in/ })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('gg:avatar'))).toBeNull();
   // Someone with no traveller yet signs in on the same device.
   Object.assign(state, { signedIn: true, avatar: null });
-  await page.reload();
-  await expect(page.locator('h1')).toHaveText('Your account');
+  await page.goto('/account');
+  await expect(page.locator('h1')).toHaveText('Your profile');
   expect(state.saved).toEqual([]);
 });
 
@@ -192,7 +193,7 @@ const flameAudit = (page: Page) =>
 test('many flames on one page each keep their own colours, and they hold still for reduced motion', async ({ page }) => {
   await flameServer(page);
   await page.goto('/friends');
-  await expect(page.locator('.fr-streak .streak-flame')).toHaveCount(6);
+  await expect(page.locator('.fr-streak .streak-flame')).toHaveCount(7); // six friends and your own row
   const r = await flameAudit(page);
   expect(r.dupes).toBe(0);
   expect(r.broken).toBe(0);

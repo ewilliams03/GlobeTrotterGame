@@ -89,6 +89,18 @@ export interface Me {
   news?: boolean;
   /** Your traveller's look, as saved on the account. */
   avatar?: string | null;
+  /** Your profile, as your friends see it. */
+  profile?: Profile;
+}
+export interface Profile {
+  username: string | null;
+  display: string | null;
+  /** Favourite fun fact (about the favourite country), up to 140 characters. */
+  fact: string | null;
+  /** Favourite country, a lowercase ISO code from src/data/countries.ts. */
+  fav: string | null;
+  /** Countries trotted (visited), lowercase ISO codes. */
+  countries: string[];
 }
 let meCache: Promise<Me> | null = null;
 export function me(fresh = false): Promise<Me> {
@@ -366,7 +378,10 @@ export async function passkeySignIn(autofill = false, opts: { news?: () => boole
 /* ---------- Friends ---------- */
 export interface Friend {
   id: string;
+  /** Their username. */
   name: string;
+  /** The name they chose to show, if any. */
+  display?: string | null;
   avatar?: string | null;
   streak: number;
   /** The last day that counted toward their streak (their own local date). */
@@ -380,6 +395,24 @@ export interface FriendsInfo {
   name: string | null;
   code: string | null;
   friends: Friend[];
+  /** People waiting for you to accept. */
+  requests?: PlayerCard[];
+}
+/** What anyone may see of an account before being friends: name, username and traveller. */
+export interface PlayerCard {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string | null;
+}
+export interface SearchResult extends PlayerCard {
+  state: 'none' | 'sent' | 'received' | 'friend' | 'you';
+}
+export interface FriendProfile extends Profile {
+  id: string;
+  avatar: string | null;
+  streak: number;
+  sday: string | null;
 }
 export const friends = (day: string) => api<FriendsInfo>(`friends&day=${encodeURIComponent(day)}`);
 export const setUsername = (name: string) => api<{ ok: boolean; name: string }>('profile', { name });
@@ -388,6 +421,19 @@ export const invitePreview = (code: string) => api<{ name: string; self: boolean
 export const addFriend = (code: string) => api<{ ok: boolean; name: string; already?: boolean }>('addFriend', { code });
 export const removeFriend = (id: string) => api<{ ok: boolean }>('removeFriend', { id });
 export const nudge = (id: string, day: string) => api<{ ok: boolean; delivered: boolean }>('nudge', { id, day });
+export const searchPlayers = (q: string) => api<{ results: SearchResult[] }>('search', { q }).then((r) => r.results ?? []);
+export const requestFriend = (username: string) => api<{ ok: boolean; state: 'sent' | 'friend' }>('requestFriend', { username });
+export const acceptFriend = (id: string) => api<{ ok: boolean; name: string }>('acceptFriend', { id });
+export const declineFriend = (id: string) => api<{ ok: boolean }>('declineFriend', { id });
+export const cancelRequest = (id: string) => api<{ ok: boolean }>('cancelRequest', { id });
+export const friendRequests = () => api<{ incoming: PlayerCard[]; outgoing: PlayerCard[] }>('requests');
+export const friendProfile = (id: string) => api<FriendProfile>('friendProfile', { id });
+/** Change any of your profile's fields; returns the profile as saved. */
+export async function setProfile(patch: Partial<Pick<Profile, 'display' | 'fact' | 'fav' | 'countries'>>) {
+  const r = await api<{ ok: boolean; profile: Profile & { avatar?: string | null } }>('setProfile', patch);
+  meCache = null;
+  return r.profile;
+}
 /** A change that hasn't reached the account yet. Until it does, this device's look wins. */
 const UNSAVED = 'avatar-unsaved';
 export const markLookUnsaved = () => save(UNSAVED, true);
@@ -407,7 +453,7 @@ export async function syncLook(who: Me): Promise<void> {
   const local = savedLook();
   if (local) await saveAvatar(local).catch(() => {});
 }
-export const inviteUrl = (code: string) => `${location.origin}/account?add=${encodeURIComponent(code)}`;
+export const inviteUrl = (code: string) => `${location.origin}/friends?add=${encodeURIComponent(code)}`;
 
 /** A cancelled Face ID prompt isn't an error worth showing. */
 export const isCancel = (e: unknown) => e instanceof Error && (e.name === 'NotAllowedError' || e.name === 'AbortError' || /cancel|abort|not allowed/i.test(e.message));

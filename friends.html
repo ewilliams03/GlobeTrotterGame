@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#151824" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Friends · Trotle</title>
-    <meta name="description" content="Add friends on Trotle and see each other's daily geography scores and streaks." />
+    <meta name="description" content="Add friends on Trotle and see each other&#8217;s daily geography scores and streaks." />
     <meta name="robots" content="noindex" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -19,7 +19,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <script type="module" src="/src/friends-page/main.ts"></script>
   </head>
-  <body>
+  <body class="app-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
@@ -33,9 +33,10 @@
       </div>
     </header>
 
-    <main id="main" class="wrap account">
-      <div class="account-panel" id="friends-page">
-        <p class="account-loading">Loading…</p>
+    <main id="main" class="app-main">
+      <div id="friends-page" class="app-root">
+        <header class="app-bar"><p class="app-bar-title">Friends</p></header>
+        <p class="account-loading visually-hidden">Loading</p>
       </div>
     </main>
 
@@ -45,6 +46,7 @@
         <nav aria-label="Legal">
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
+          <a href="/settings">Settings</a>
         </nav>
       </div>
     </footer>

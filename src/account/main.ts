@@ -1,46 +1,37 @@
+// Profile (/account): your traveller, name, @username, favourite fun fact, stats, the countries
+// you've trotted and your favourite country. Nothing else: everything about the account itself
+// (email, sign-in methods, emails, reminders, data, sign out) lives in Settings, behind the gear.
+// Signed out, this is the sign-in screen.
 import '../shared/base';
+import '../shared/account.css';
 import './account.css';
 import { signInForm } from '../shared/signin';
-import { me, accountsEnabled, history, signOut, deleteAccount, downloadData, setEmailPrefs, addPasskey, removePasskeys, passkeysAvailable, biometricName, isCancel, type Me, type Score } from '../shared/account';
-import { GAMES, gradeFor, bandOf } from '../shared/grades';
-import { reminderControl, pushKey } from '../shared/reminders';
+import { me, accountsEnabled, history, setUsername, setProfile, saveAvatar, syncLook, markLookUnsaved, isHomeScreenApp, type Me, type Profile } from '../shared/account';
 import { traveller, travellerBuilder, myLook } from '../shared/avatar';
-import { saveAvatar, syncLook, markLookUnsaved, isHomeScreenApp } from '../shared/account';
 import { streakNow } from '../shared/streak';
-import { streakFlame, nextMilestone } from '../shared/flame';
 import { haptic } from '../shared/haptics';
 import { refreshTabFace } from '../shared/nav';
-import '../shared/growth.css';
+import { el, button, errText, uiIcon, flag, countryName, row, group, sheet, headButton, appBar, settingsLink, COUNTRY_TOTAL } from './ui';
+import { openCountryPicker } from './picker';
+
+/* ---------- Old links: invites live on Friends, email choices in Settings ---------- */
+const leaving = (() => {
+  const u = new URL(location.href);
+  const add = u.searchParams.get('add');
+  if (add) {
+    location.replace(`/friends?add=${encodeURIComponent(add)}`);
+    return true;
+  }
+  if (u.searchParams.has('emails')) {
+    location.replace(`/settings${u.search}`);
+    return true;
+  }
+  return false;
+})();
 
 const root = document.getElementById('account')!;
-
-/* ---------- Invite links (/account?add=<code>) now live on the Friends tab ---------- */
-{
-  const add = new URL(location.href).searchParams.get('add');
-  if (add) location.replace(`/friends?add=${encodeURIComponent(add)}`);
-}
-const leaving = new URL(location.href).searchParams.has('add');
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text) n.textContent = text;
-  return n;
-};
-const button = (text: string, cls = 'btn') => {
-  const b = el('button', cls, text);
-  b.type = 'button';
-  return b;
-};
-const statusLine = () => {
-  const p = el('p', 'si-status');
-  p.setAttribute('role', 'status');
-  return p;
-};
-const fail = (p: HTMLElement, err: unknown) => {
-  p.dataset.kind = 'error';
-  p.textContent = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
-};
+const FACT_MAX = 140;
+const UNAME = /^[A-Za-z0-9_]{3,20}$/;
 
 async function render(fresh = false) {
   let who: Me;
@@ -51,51 +42,6 @@ async function render(fresh = false) {
   }
   if (who.signedIn) await signedIn(who);
   else await signedOut();
-  showEmailNotice();
-}
-
-/* ---------- Arrived from an email's unsubscribe link (/account?emails=confirm&u=&t=) ---------- */
-const unsubLink = (() => {
-  const u = new URL(location.href);
-  const v = u.searchParams.get('emails');
-  if (v === null) return null;
-  const link = { kind: v, u: u.searchParams.get('u') ?? '', t: u.searchParams.get('t') ?? '' };
-  for (const k of ['emails', 'u', 't']) u.searchParams.delete(k);
-  window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
-  return link;
-})();
-function showEmailNotice() {
-  if (!unsubLink || root.querySelector('.acct-notice')) return;
-  const box = el('div', 'acct-notice');
-  const msg = el('p', 'si-status');
-  msg.setAttribute('role', 'status');
-  if (unsubLink.kind !== 'confirm') {
-    msg.textContent = 'That unsubscribe link didn’t work. Sign in and untick “Email me” on this page.';
-    box.append(msg);
-  } else {
-    const stop = el('button', 'btn btn-primary', 'Stop Trotle emails');
-    stop.type = 'button';
-    box.append(el('p', 'account-text', 'Stop streak and news emails from Trotle? Sign-in codes still work.'), stop, msg);
-    stop.addEventListener('click', async () => {
-      stop.disabled = true;
-      try {
-        const q = new URLSearchParams({ a: 'unsub', u: unsubLink.u, t: unsubLink.t });
-        const r = await fetch(`/api/account?${q}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
-        await r.text().catch(() => '');
-        if (!r.ok) throw new Error('unsub failed');
-        stop.remove();
-        msg.dataset.kind = 'ok';
-        msg.textContent = 'You’re unsubscribed. Trotle won’t send you streak or news emails.';
-        const sw = root.querySelector<HTMLInputElement>('#acct-news');
-        if (sw) sw.checked = false;
-      } catch {
-        stop.disabled = false;
-        msg.dataset.kind = 'error';
-        msg.textContent = 'That didn’t work. Please try again, or sign in and untick “Email me” below.';
-      }
-    });
-  }
-  root.prepend(box);
 }
 
 /** The server couldn't be asked. Say so, rather than showing a signed-in player the sign-in form. */
@@ -105,291 +51,325 @@ function unreachable() {
     retry.disabled = true;
     void render(true);
   });
-  root.replaceChildren(
-    el('p', 'eyebrow', 'Your account'),
-    el('h1', '', "Couldn't reach your account"),
-    el('p', 'account-lede', 'Check your connection and try again. Your scores are safe, and games keep working in the meantime.'),
-    retry,
-  );
-  document.title = 'Your account · Trotle';
+  const box = el('div', 'empty');
+  box.append(el('h1', 'empty-title', "Couldn't reach your profile"), el('p', 'empty-text', 'Check your connection and try again. Your scores are safe, and games keep working in the meantime.'), retry);
+  root.replaceChildren(appBar({ title: 'Profile', actions: [settingsLink()] }), box);
+  document.title = 'Profile · Trotle';
 }
 
+/* ---------- Your traveller: tap it to change how you look ---------- */
+function avatarButton(size: number, signedInNow: boolean, mount: HTMLElement): HTMLButtonElement {
+  const btn = el('button', 'pf-avatar tv-face');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Change look');
+  btn.setAttribute('aria-haspopup', 'dialog');
+  const badge = el('span', 'pf-avatar-badge');
+  badge.append(uiIcon('pencil', 15));
+  const draw = (look: string) => btn.replaceChildren(traveller(look, size), badge);
+  draw(myLook());
+
+  btn.addEventListener('click', () => {
+    haptic.tap();
+    const done = headButton('Done', true);
+    const s = sheet({ title: 'Your traveller', right: done, mount });
+    done.addEventListener('click', () => void s.close());
+    const face = el('div', 'tv-sheet-face');
+    face.append(traveller(myLook(), 112));
+    const msg = el('p', 'tv-error');
+    msg.setAttribute('role', 'status');
+    let timer = 0;
+    const builder = travellerBuilder((look) => {
+      haptic.select();
+      face.replaceChildren(traveller(look, 112));
+      draw(look);
+      refreshTabFace(look);
+      if (!signedInNow) return;
+      markLookUnsaved(); // in case they leave before the save below runs
+      clearTimeout(timer);
+      msg.textContent = '';
+      timer = window.setTimeout(() => void saveAvatar(look).catch(() => (msg.textContent = "Couldn't save your look to your account just now. It's kept on this device.")), 600);
+    });
+    s.body.append(face, builder, msg);
+    s.onClose(() => {
+      s.dialog.remove();
+      btn.focus();
+    });
+    s.open();
+  });
+  return btn;
+}
+
+/* ---------- Signed out: sign in or sign up ---------- */
 async function signedOut() {
+  document.title = 'Sign in · Trotle';
+  const bar = appBar({ title: 'Profile', actions: [settingsLink()] });
   if (!(await accountsEnabled())) {
-    root.replaceChildren(el('p', 'eyebrow', 'Your account'), el('h1', '', 'Accounts are coming soon'), el('p', 'account-lede', "Soon you'll be able to keep your scores on every device. Until then, everything still works without one, and today's results are kept on this device."));
+    const box = el('div', 'signin-screen');
+    box.append(el('h1', '', 'Accounts are coming soon'), el('p', 'account-lede', "Soon you'll be able to keep your scores on every device. Until then, everything works without one, and today's results stay on this device."));
+    root.replaceChildren(bar, box);
     return;
   }
+  const screen = el('section', 'signin-screen tv-card');
+  screen.setAttribute('aria-labelledby', 'signin-title');
   const h1 = el('h1', '', 'Sign in');
+  h1.id = 'signin-title';
   const lede = el(
     'p',
     'account-lede',
     isHomeScreenApp()
-      ? 'This Home Screen app keeps its own sign-in, separate from Safari. Sign in here once and it stays signed in. New here? The same two steps create your account.'
-      : "Keep your daily scores on every device and see how you're improving. New here? The same two steps create your account.",
+      ? 'This Home Screen app keeps its own sign-in, separate from Safari. Sign in here once and it stays signed in. New here? The same two steps make your account.'
+      : 'Keep your scores and streak on every device, and play with friends. New here? The same two steps make your account.',
   );
   const form = signInForm({ autofill: true, onDone: () => void render(true) });
-  root.replaceChildren(el('p', 'eyebrow', 'You'), travellerCard(false), h1, lede, form, aboutLink());
-  document.title = 'Sign in · Trotle';
+  screen.append(avatarButton(96, false, screen), h1, lede, form);
+  root.replaceChildren(bar, screen);
 }
 
-/** Your traveller, your streak, and the builder to change how you look. */
-function travellerCard(signedInNow: boolean): HTMLElement {
-  const card = el('section', 'tv-card');
-  card.setAttribute('aria-label', 'Your traveller');
-  const face = el('div', 'tv-face');
-  face.append(traveller(myLook(), 96));
-  const s = streakNow();
-  const info = el('div');
-  const line = el('p', 'tv-streak', s.current >= 1 ? `${s.current}-day streak` : 'No streak yet');
-  line.prepend(streakFlame(s.current, 44));
-  const next = nextMilestone(s.current);
-  const grows = s.current >= 1 && next ? `Your flame grows at ${next} days.` : s.current ? 'Your flame is as big as it gets.' : 'Play any game each day to light your flame.';
-  info.append(line, el('p', 'tv-note', s.best > s.current ? `${grows} Your best is ${s.best} days.` : grows));
-  const change = button('Change look');
-  change.setAttribute('aria-expanded', 'false');
-  info.append(change);
-  const top = el('div', 'tv-top');
-  top.append(face, info);
-  const msg = el('p', 'tv-note tv-error');
-  msg.setAttribute('role', 'status');
-  let timer = 0;
-  const builder = travellerBuilder((look) => {
-    haptic.select();
-    face.replaceChildren(traveller(look, 96));
-    refreshTabFace(look);
-    if (!signedInNow) return;
-    markLookUnsaved(); // in case they leave before the save below runs
-    // Save once the tapping settles.
-    clearTimeout(timer);
-    msg.textContent = '';
-    timer = window.setTimeout(() => void saveAvatar(look).catch(() => (msg.textContent = "Couldn't save your look to your account just now. It's kept on this device.")), 600);
-  });
-  builder.hidden = true;
-  change.addEventListener('click', () => {
-    haptic.tap();
-    builder.hidden = !builder.hidden;
-    change.setAttribute('aria-expanded', String(!builder.hidden));
-    change.textContent = builder.hidden ? 'Change look' : 'Done';
-  });
-  card.append(top, builder, msg);
-  return card;
-}
-
-function aboutLink(): HTMLElement {
-  const p = el('p', 'account-text');
-  const a = el('a', '', 'About Trotle');
-  a.href = '/about';
-  p.append(a);
-  return p;
-}
+/* ---------- Signed in: the profile ---------- */
+let profile: Profile = { username: null, display: null, fact: null, fav: null, countries: [] };
 
 async function signedIn(who: Me) {
-  document.title = 'Your account · Trotle';
+  document.title = 'Profile · Trotle';
   await syncLook(who);
   refreshTabFace(myLook());
-  const h1 = el('h1', '', 'Your account');
-  const as = el('p', 'account-lede');
-  as.append('Signed in as ', Object.assign(el('strong'), { textContent: who.email ?? 'you' }), '.');
+  profile = { username: null, display: null, fact: null, fav: null, countries: [], ...who.profile };
 
-  /* ---------- Record ---------- */
-  const record = el('section', 'account-section');
-  record.setAttribute('aria-labelledby', 'acct-record');
-  const recH = el('h2', '', 'Your record');
-  recH.id = 'acct-record';
-  record.append(recH, await history().then(recordTable, () => el('p', 'account-text', "Couldn't load your record just now. Reload the page to try again.")));
+  const titleText = () => (profile.username ? `@${profile.username}` : 'Profile');
+  const bar = appBar({ title: titleText(), actions: [settingsLink()] });
+  const head = el('section', 'pf-head tv-card');
+  head.setAttribute('aria-label', 'Your profile');
+  const countriesSec = el('section', 'pf-sec');
+  countriesSec.setAttribute('aria-labelledby', 'pf-countries');
+  const favSec = el('section', 'pf-sec');
+  favSec.setAttribute('aria-labelledby', 'pf-fav');
 
-  /* ---------- Face ID ---------- */
-  const face = el('section', 'account-section');
-  face.setAttribute('aria-labelledby', 'acct-face');
-  const name = biometricName();
-  const faceH = el('h2', '', 'Quick sign-in');
-  faceH.id = 'acct-face';
-  const faceText = el('p', 'account-text');
-  const faceActions = el('div', 'account-actions');
-  const faceMsg = statusLine();
-  const can = await passkeysAvailable();
-  const n = who.passkeys ?? 0;
-  faceText.textContent = n
-    ? `${name} or a passkey is set up for ${n === 1 ? 'one device' : `${n} devices`}. On those, you can sign in without waiting for an email.`
-    : can
-      ? `Sign in with ${name} instead of waiting for an email code.`
-      : 'This device doesn’t offer Face ID, Touch ID or Windows Hello sign-in. Email codes always work.';
-  if (can) {
-    const add = button(n ? `Add ${name} on this device` : `Use ${name}`, n ? 'btn' : 'btn btn-primary');
-    add.addEventListener('click', async () => {
-      add.disabled = true;
-      try {
-        await addPasskey();
-        await render(true);
-      } catch (err) {
-        add.disabled = false;
-        if (!isCancel(err)) fail(faceMsg, err);
-      }
-    });
-    faceActions.append(add);
-  }
-  if (n) {
-    const off = button('Turn off quick sign-in', 'btn btn-ghost');
-    off.addEventListener('click', async () => {
-      off.disabled = true;
-      try {
-        await removePasskeys();
-        await render(true);
-      } catch (err) {
-        off.disabled = false;
-        fail(faceMsg, err);
-      }
-    });
-    faceActions.append(off);
-  }
-  face.append(faceH, faceText, faceActions, faceMsg);
+  /* Stats: reserved in place from the first paint, so nothing moves when the games count arrives. */
+  const stat = (label: string, value: string) => {
+    const d = el('div', 'pf-stat');
+    const dd = el('dd', '', value);
+    d.append(el('dt', '', label), dd);
+    return { d, dd };
+  };
+  const s = streakNow();
+  const streakStat = stat('Day streak', String(s.current));
+  const gamesStat = stat('Games', '–');
+  const countriesStat = stat('Countries', String(profile.countries.length));
+  const stats = el('dl', 'pf-stats');
+  stats.append(streakStat.d, gamesStat.d, countriesStat.d);
+  void history().then(
+    (scores) => (gamesStat.dd.textContent = String(scores.length)),
+    () => (gamesStat.dd.textContent = '–'),
+  );
 
-  /* ---------- Streak reminders on this device ---------- */
-  const remind = el('section', 'account-section');
-  remind.setAttribute('aria-labelledby', 'acct-remind');
-  const remindH = el('h2', '', 'Streak reminders');
-  remindH.id = 'acct-remind';
-  const control = reminderControl("One evening reminder on this device, only on days you haven't played yet.");
-  remind.append(remindH, control ?? el('p', 'account-text', "This browser can't show notifications. On iPhone, add Trotle to your Home Screen from Safari's share menu first."));
-  // Reminders aren't set up on the server yet: hide the whole section, not just the button.
-  if (control) void pushKey().then((k) => { if (!k) remind.hidden = true; });
+  const top = el('div', 'pf-top');
+  top.append(avatarButton(88, true, head), stats);
+  const whoBox = el('div', 'pf-who');
+  const actions = el('div', 'pf-actions');
+  const edit = button('Edit profile');
+  edit.addEventListener('click', () => editProfile());
+  actions.append(edit);
+  head.append(top, whoBox, actions);
 
-  /* ---------- Data and sign out ---------- */
-  const data = el('section', 'account-section');
-  data.setAttribute('aria-labelledby', 'acct-data');
-  const dataH = el('h2', '', 'Your data');
-  dataH.id = 'acct-data';
-  const dataText = el('p', 'account-text');
-  dataText.append('We keep your email (encrypted), your scores and streak, your username and friends if you use them, your email choice, and when your account was made and last used. ');
-  const pl = el('a', '', 'How we handle it');
-  pl.href = '/privacy#accounts';
-  dataText.append(pl, '.');
-  const dataActions = el('div', 'account-actions');
-  const dataMsg = statusLine();
-  const dl = button('Download my data');
-  dl.addEventListener('click', async () => {
-    dl.disabled = true;
-    try {
-      await downloadData();
-    } catch (err) {
-      fail(dataMsg, err);
-    } finally {
-      dl.disabled = false;
-    }
-  });
-  const out = button('Sign out');
-  out.addEventListener('click', async () => {
-    out.disabled = true;
-    await signOut().catch(() => {});
-    await render(true);
-  });
-  const del = button('Delete account', 'btn btn-ghost account-danger');
-  del.addEventListener('click', () => {
-    const confirmBox = el('div', 'account-confirm');
-    confirmBox.setAttribute('role', 'group');
-    confirmBox.setAttribute('aria-label', 'Confirm deleting your account');
-    const p = el('p', '', 'This deletes your account, your saved scores and any Face ID or passkey sign-in, for good. Scores on this device stay until you clear them.');
-    const yes = button('Delete everything', 'btn account-danger-solid');
-    const no = button('Keep my account', 'btn btn-ghost');
-    no.addEventListener('click', () => {
-      confirmBox.remove();
-      del.hidden = false;
-      del.focus();
-    });
-    yes.addEventListener('click', async () => {
-      yes.disabled = no.disabled = true;
-      try {
-        await deleteAccount();
-        root.replaceChildren(el('p', 'eyebrow', 'Your account'), el('h1', '', 'Account deleted'), el('p', 'account-lede', 'Your account and saved scores are gone. Thanks for playing.'), Object.assign(el('a', 'btn btn-primary', 'Back to the games'), { href: '/' }));
-      } catch (err) {
-        yes.disabled = no.disabled = false;
-        fail(dataMsg, err);
-      }
-    });
-    const row = el('div', 'account-actions');
-    row.append(yes, no);
-    confirmBox.append(p, row);
-    del.hidden = true;
-    data.append(confirmBox);
-    no.focus();
-  });
-  dataActions.append(dl, out, del);
-  data.append(dataH, dataText, dataActions, dataMsg);
-
-  /* ---------- Emails ---------- */
-  const mail = el('section', 'account-section');
-  mail.setAttribute('aria-labelledby', 'acct-mail');
-  const mailH = el('h2', '', 'Emails');
-  mailH.id = 'acct-mail';
-  const mailLabel = el('label', 'si-check');
-  const mailBox = el('input');
-  Object.assign(mailBox, { type: 'checkbox', id: 'acct-news', checked: who.news === true });
-  mailLabel.append(mailBox, el('span', '', 'Email me about new games and when my streak is about to end.'));
-  const mailNote = el('p', 'si-note', 'At most one streak email a day, only on days you haven’t played and only if reminders aren’t on for any of your devices. Sign-in codes are always sent.');
-  const mailMsg = statusLine();
-  mailBox.addEventListener('change', async () => {
-    const want = mailBox.checked;
-    mailBox.disabled = true;
-    mailMsg.textContent = '';
-    try {
-      await setEmailPrefs(want);
-      mailMsg.dataset.kind = 'ok';
-      mailMsg.textContent = want ? 'Done. We’ll email you about new games and your streak.' : 'Done. No more emails except sign-in codes.';
-    } catch (err) {
-      mailBox.checked = !want;
-      fail(mailMsg, err);
-    } finally {
-      mailBox.disabled = false;
-    }
-  });
-  mail.append(mailH, mailLabel, mailNote, mailMsg);
-
-  /* ---------- Friends have their own tab ---------- */
-  const friendsLink = el('a', 'btn', 'Your friends');
-  friendsLink.href = '/friends';
-  const settings = el('h2', 'acct-group', 'Settings');
-
-  root.replaceChildren(h1, as, travellerCard(true), friendsLink, record, settings, face, remind, mail, data, aboutLink());
-}
-
-function recordTable(scores: Score[]): HTMLElement {
-  if (!scores.length) {
-    const p = el('p', 'account-text', 'No saved scores yet. Finish any game and it shows up here.');
-    return p;
-  }
-  const days = new Set(scores.map((s) => s.day)).size;
-  const wrap = el('div');
-  const sum = el('p', 'account-text');
-  sum.textContent = `${scores.length} ${scores.length === 1 ? 'game' : 'games'} over ${days} ${days === 1 ? 'day' : 'days'}.`;
-  const list = el('ol', 'account-record');
-  list.setAttribute('role', 'list');
-  for (const g of GAMES) {
-    const mine = scores.filter((s) => s.game === g.id);
-    const li = el('li');
-    const nameEl = el('a', 'account-game', g.name);
-    nameEl.href = `/games/${g.id}`;
-    const meta = el('span', 'account-meta');
-    if (mine.length) {
-      const avg = Math.round(mine.reduce((n, s) => n + s.pct, 0) / mine.length);
-      const best = Math.max(...mine.map((s) => s.pct));
-      meta.textContent = `${mine.length} played · best ${best}%`;
-      const chip = el('span', 'account-chip', gradeFor(avg));
-      chip.dataset.band = bandOf(gradeFor(avg));
-      chip.title = `Average ${avg}%`;
-      chip.setAttribute('aria-label', `Average grade ${gradeFor(avg)}, ${avg}%`);
-      li.append(el('span', 'account-game-wrap'), chip);
-      li.firstElementChild!.append(nameEl, meta);
+  const drawWho = () => {
+    bar.querySelector('.app-bar-title')!.textContent = titleText();
+    const name = el('h1', 'pf-name', profile.display || profile.username || 'Your profile');
+    const user = profile.username ? el('p', 'pf-user', `@${profile.username}`) : null;
+    let bio: HTMLElement;
+    if (profile.fact) {
+      bio = el('p', 'pf-bio');
+      if (profile.fav) bio.append(flag(profile.fav, 22, countryName(profile.fav)));
+      bio.append(el('span', '', profile.fact));
     } else {
-      meta.textContent = 'Not played yet';
-      const wrapName = el('span', 'account-game-wrap');
-      wrapName.append(nameEl, meta);
-      li.append(wrapName);
+      bio = button('Add your favourite fun fact', 'text-btn pf-add-fact');
+      bio.addEventListener('click', () => editProfile('fact'));
     }
-    list.append(li);
+    const parts: HTMLElement[] = [name];
+    if (user) parts.push(user);
+    else {
+      const pick = button('Choose a username', 'text-btn');
+      pick.addEventListener('click', () => editProfile('username'));
+      parts.push(pick);
+    }
+    parts.push(bio);
+    whoBox.replaceChildren(...parts);
+    countriesStat.dd.textContent = String(profile.countries.length);
+  };
+
+  const drawCountries = () => {
+    const h = el('h2', '', 'Countries trotted');
+    h.id = 'pf-countries';
+    if (profile.countries.length) h.append(el('span', 'pf-count', `${profile.countries.length} of ${COUNTRY_TOTAL}`));
+    const sh = el('div', 'pf-sec-head');
+    sh.append(h);
+    const pick = () =>
+      openCountryPicker({
+        mode: 'many',
+        title: 'Countries trotted',
+        selected: profile.countries,
+        onDone: async (codes) => {
+          profile = { ...profile, ...(await setProfile({ countries: codes })) };
+          drawWho();
+          drawCountries();
+        },
+      });
+    if (profile.countries.length) {
+      const editBtn = button('Edit', 'text-btn');
+      editBtn.setAttribute('aria-label', 'Edit countries trotted');
+      editBtn.addEventListener('click', pick);
+      sh.append(editBtn);
+      const chips = el('ul', 'chips');
+      chips.setAttribute('role', 'list');
+      for (const code of [...profile.countries].sort((a, b) => countryName(a).localeCompare(countryName(b), 'en'))) {
+        const li = el('li', 'chip');
+        li.append(flag(code, 26), el('span', '', countryName(code)));
+        chips.append(li);
+      }
+      countriesSec.replaceChildren(sh, chips);
+    } else {
+      const empty = el('div', 'empty');
+      const add = button('Add countries', 'btn btn-sm');
+      add.addEventListener('click', pick);
+      empty.append(el('p', 'empty-title', 'Where have you been?'), el('p', 'empty-text', 'Mark every country you’ve visited and watch your map fill up.'), add);
+      countriesSec.replaceChildren(sh, empty);
+    }
+  };
+
+  const drawFav = () => {
+    const h = el('h2', '', 'Favourite country');
+    h.id = 'pf-fav';
+    const sh = el('div', 'pf-sec-head');
+    sh.append(h);
+    const pick = () =>
+      openCountryPicker({
+        mode: 'one',
+        title: 'Favourite country',
+        selected: profile.fav,
+        onPick: async (code) => {
+          profile = { ...profile, ...(await setProfile({ fav: code })) };
+          drawWho();
+          drawFav();
+        },
+      });
+    const r = profile.fav
+      ? row({ lead: flag(profile.fav, 40), title: countryName(profile.fav), sub: 'Tap to change', onClick: pick, chevron: true })
+      : row({ lead: uiIcon('plus', 22), title: 'Choose your favourite country', onClick: pick, chevron: true, cls: 'is-quiet' });
+    r.querySelector('button')!.setAttribute('aria-label', profile.fav ? `Favourite country: ${countryName(profile.fav)}. Change` : 'Choose your favourite country');
+    favSec.replaceChildren(sh, group([r]));
+  };
+
+  /* ---------- Edit profile sheet: name, username, fun fact ---------- */
+  function editProfile(focus?: 'username' | 'fact') {
+    const cancel = headButton('Cancel');
+    const save = headButton('Save', true);
+    const s2 = sheet({ title: 'Edit profile', tall: true, left: cancel, right: save });
+    cancel.addEventListener('click', () => void s2.close());
+    const form = el('form', 'pf-form');
+    form.noValidate = true;
+    const field = (id: string, label: string, input: HTMLInputElement | HTMLTextAreaElement, foot?: HTMLElement, wrapCls?: string) => {
+      const f = el('div', 'field');
+      const l = el('label', 'field-label', label);
+      l.htmlFor = id;
+      input.id = id;
+      const err = el('p', 'field-error');
+      err.id = `${id}-err`;
+      err.setAttribute('role', 'alert');
+      input.setAttribute('aria-describedby', err.id);
+      const wrap = wrapCls ? el('div', wrapCls) : null;
+      if (wrap) wrap.append(input);
+      f.append(l, wrap ?? input, ...(foot ? [foot] : []), err);
+      return { f, err };
+    };
+    const nameIn = el('input', 'field-input');
+    Object.assign(nameIn, { value: profile.display ?? '', maxLength: 30, autocomplete: 'nickname', placeholder: profile.username ?? 'Your name', enterKeyHint: 'next' });
+    const userIn = el('input', 'field-input');
+    Object.assign(userIn, { value: profile.username ?? '', maxLength: 20, spellcheck: false, placeholder: 'map_nerd', enterKeyHint: 'next' });
+    userIn.setAttribute('autocapitalize', 'off');
+    userIn.setAttribute('autocomplete', 'username');
+    const factIn = el('textarea', 'field-input');
+    Object.assign(factIn, { value: profile.fact ?? '', maxLength: FACT_MAX, rows: 3, placeholder: 'Bhutan measures Gross National Happiness.' });
+    const counter = el('span', 'field-count');
+    const factFoot = el('div', 'field-foot');
+    factFoot.append(el('span', '', 'Your favourite fact about your favourite country.'), counter);
+    const userFoot = el('p', 'field-foot', 'Letters, numbers and underscores. Friends find you by it.');
+    const nameF = field('pf-display', 'Name', nameIn);
+    const userF = field('pf-username', 'Username', userIn, userFoot, 'field-at');
+    const factF = field('pf-fact', 'Favourite fun fact', factIn, factFoot);
+    const count = () => {
+      const n = [...factIn.value].length;
+      counter.textContent = `${n}/${FACT_MAX}`;
+      counter.toggleAttribute('data-over', n > FACT_MAX);
+    };
+    factIn.addEventListener('input', count);
+    count();
+    const general = el('p', 'field-error');
+    general.setAttribute('role', 'alert');
+    form.append(nameF.f, userF.f, factF.f, general);
+    s2.body.append(form);
+
+    const submit = async () => {
+      for (const e of [nameF.err, userF.err, factF.err, general]) e.textContent = '';
+      const uname = userIn.value.trim().replace(/^@/, '');
+      const display = nameIn.value.replace(/\s+/g, ' ').trim();
+      const fact = factIn.value.replace(/\s+/g, ' ').trim();
+      if (uname !== (profile.username ?? '') && !UNAME.test(uname)) {
+        userF.err.textContent = 'Use 3 to 20 letters, numbers or underscores.';
+        userIn.focus();
+        return;
+      }
+      if ([...fact].length > FACT_MAX) {
+        factF.err.textContent = `Keep it to ${FACT_MAX} characters.`;
+        factIn.focus();
+        return;
+      }
+      save.disabled = true;
+      let at: { err: HTMLElement; input: HTMLElement } = { err: general, input: save };
+      try {
+        if (uname && uname !== (profile.username ?? '')) {
+          at = { err: userF.err, input: userIn };
+          const r = await setUsername(uname);
+          profile = { ...profile, username: r.name };
+        }
+        if (display !== (profile.display ?? '')) {
+          at = { err: nameF.err, input: nameIn };
+          profile = { ...profile, ...(await setProfile({ display })) };
+        }
+        if (fact !== (profile.fact ?? '')) {
+          at = { err: factF.err, input: factIn };
+          profile = { ...profile, ...(await setProfile({ fact })) };
+        }
+        haptic.success();
+        void me(true).catch(() => {});
+        drawWho();
+        void s2.close();
+      } catch (err) {
+        at.err.textContent = errText(err);
+        at.input.focus();
+        drawWho();
+      } finally {
+        save.disabled = false;
+      }
+    };
+    save.addEventListener('click', () => void submit());
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void submit();
+    });
+    // Enter moves on from the one-line fields instead of sending the form early.
+    nameIn.addEventListener('keydown', (e) => e.key === 'Enter' && (e.preventDefault(), userIn.focus()));
+    userIn.addEventListener('keydown', (e) => e.key === 'Enter' && (e.preventDefault(), factIn.focus()));
+    s2.onClose(() => {
+      s2.dialog.remove();
+      edit.focus();
+    });
+    s2.open();
+    if (focus === 'username') userIn.focus();
+    if (focus === 'fact') factIn.focus();
   }
-  wrap.append(sum, list);
-  return wrap;
+
+  drawWho();
+  drawCountries();
+  drawFav();
+  root.replaceChildren(bar, head, countriesSec, favSec);
 }
 
-// On the way to the Friends tab: don't start loading this page.
 if (!leaving) void render();

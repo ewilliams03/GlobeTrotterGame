@@ -123,21 +123,21 @@ test.describe('account page', () => {
 
     // The right code signs in; the page switches to the account view and the label follows at once.
     await codeInput.fill(GOOD_CODE);
-    await expect(page.locator('h1')).toHaveText('Your account');
-    await expect(page.locator('.account-lede')).toContainText(`Signed in as ${EMAIL}`);
+    await expect(page.locator('h1')).toHaveText('Your profile');
+    await expect(page.getByRole('link', { name: 'Settings' }).first()).toBeVisible();
     await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'yes');
     expect(await hint(page)).toBe('true');
     expect(calls(fake, 'verify').at(-1)?.body).toMatchObject({ email: EMAIL, code: GOOD_CODE });
     // This device's earlier score went up with it.
     expect(calls(fake, 'save').at(-1)?.body).toMatchObject({ scores: [{ day: '2026-12-01', game: 'flag-dash', pct: 72 }] });
-    await expect(page.locator('.account-record')).toBeVisible();
-    await expect(page.locator('section[aria-labelledby="acct-record"] .account-text').first()).toHaveText('1 game over 1 day.');
+    // The profile counts it: one game played.
+    await expect(page.locator('.pf-stats > div').nth(1).locator('dd')).toHaveText('1');
 
     // Reload: the "server" still has the session, and the label says Account before it answers.
     await page.reload();
     await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'yes');
-    await expect(page.locator('h1')).toHaveText('Your account');
-    await expect(page).toHaveTitle('Your account · Trotle');
+    await expect(page.locator('h1')).toHaveText('Your profile');
+    await expect(page).toHaveTitle('Profile · Trotle');
     await page.waitForLoadState('networkidle');
     await expectNoSidewaysScroll(page);
     expect(problems).toEqual([]);
@@ -167,34 +167,34 @@ test.describe('account page', () => {
     expect(problems).toEqual([]);
   });
 
-  test('sign out returns to the sign-in form and clears the label', async ({ page, problems }, info) => {
+  test('sign out (in Settings) offers sign-in again and clears the label', async ({ page, problems }, info) => {
     const fake = await fakeServer(page, { signedIn: true });
-    await page.goto('/account');
-    await expect(page.locator('h1')).toHaveText('Your account');
+    await page.goto('/settings');
+    await expect(page.locator('h1')).toHaveText('Settings');
     await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'yes');
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page.locator('h1')).toHaveText('Sign in');
+    await expect(page.getByRole('link', { name: /^Sign in/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
     await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     expect(calls(fake, 'logout')).toHaveLength(1);
     expect(calls(fake, 'logout')[0].method).toBe('POST');
     expect(await hint(page)).toBeNull();
-    // Still signed out after a reload.
-    await page.reload();
+    // Still signed out after a reload, and the Profile tab shows the sign-in form.
+    await page.goto('/account');
     await expect(page.locator('h1')).toHaveText('Sign in');
     expect(problems).toEqual([]);
   });
 
-  test('delete account asks first, "Keep my account" backs out, "Delete everything" deletes', async ({ page, problems }, info) => {
+  test('delete account (in Settings) asks first, "Keep my account" backs out, "Delete everything" deletes', async ({ page, problems }, info) => {
     const fake = await fakeServer(page, { signedIn: true, scores: [{ day: '2026-12-01', game: 'flag-dash', pct: 80 }] });
-    await page.goto('/account');
-    await expect(page.locator('h1')).toHaveText('Your account');
+    await page.goto('/settings');
+    await expect(page.locator('h1')).toHaveText('Settings');
     const del = page.getByRole('button', { name: 'Delete account' });
 
     await del.click();
     const confirmBox = page.getByRole('group', { name: 'Confirm deleting your account' });
     await expect(confirmBox).toBeVisible();
     await expect(confirmBox).toContainText('for good');
-    await expect(del).toBeHidden();
     await expect(page.getByRole('button', { name: 'Keep my account' })).toBeFocused();
     await expectNoSidewaysScroll(page);
 
@@ -328,9 +328,9 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     fake.scores.push({ day, game: 'flag-dash', pct: 85 });
     await page.goto('/');
     await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Grade A-', { timeout: 3000 });
-    await page.goto('/account');
+    await page.goto('/settings');
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page.locator('h1')).toHaveText('Sign in');
+    await expect(page.getByRole('link', { name: /^Sign in/ })).toBeVisible();
     await page.goto('/');
     await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Not played today');
     await page.goto('/games/flag-dash');
@@ -344,7 +344,7 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     await page.getByRole('button', { name: 'Email me a code' }).click();
     await page.getByLabel('6-digit code').fill(GOOD_CODE);
     // Signing in uploads this device's scores before the page switches, so they are all sent by now.
-    await expect(page.locator('h1')).toHaveText('Your account', { timeout: 5000 });
+    await expect(page.locator('h1')).toHaveText('Your profile', { timeout: 5000 });
     expect(calls(fake, 'save').flatMap((c) => (c.body?.scores as unknown[]) ?? [])).toEqual([]);
   });
 
