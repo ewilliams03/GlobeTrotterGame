@@ -1,71 +1,171 @@
-// The three places in the app: Play, Friends, You. Header links on a laptop, a bottom tab bar on
-// a phone. The You tab wears your traveller once you've made one.
+// The app's three places: Friends, Play, Profile. Header links on a laptop, a bottom tab bar on a
+// phone with Play as the big button in the middle. Game pages get a compact top bar instead (back,
+// game name, How to play, sound) and no tab bar, so the game has the whole screen.
 import { icon } from './icons';
 import { signedInHint } from './account';
 import { savedLook, traveller } from './avatar';
+import { load, save } from './storage';
 
-/** Swap the You tab's icon for the player's traveller. */
+/** Swap the Profile tab's icon for the player's traveller. */
 export function refreshTabFace(look: string) {
   const tab = document.querySelector('.tabbar a[href="/account"]');
-  tab?.firstElementChild?.replaceWith(traveller(look, 24));
+  tab?.firstElementChild?.replaceWith(traveller(look, 26));
 }
+
+type Place = { href: string; label: string; icon: string; current: boolean };
 
 export function buildNav() {
   const path = window.location.pathname.replace(/\/$/, '') || '/';
-  if (path.startsWith('/admin')) return;
-  const places: [string, string, string, boolean][] = [
-    ['/', 'Play', 'home', path === '/' || path.startsWith('/games')],
-    ['/friends', 'Friends', 'friends', path === '/friends'],
-    ['/account', 'You', 'person', path === '/account'],
-  ];
-  const link = ([href, label, , current]: (typeof places)[number]) => {
+  if (path.startsWith('/admin') || path.startsWith('/control')) return;
+  const isGame = path.startsWith('/games/');
+  const play: Place = { href: '/', label: 'Play', icon: 'play', current: path === '/' || isGame };
+  const friends: Place = { href: '/friends', label: 'Friends', icon: 'friends', current: path === '/friends' };
+  const profile: Place = { href: '/account', label: 'Profile', icon: 'person', current: path === '/account' || path === '/settings' };
+
+  const link = (p: Place) => {
     const a = document.createElement('a');
-    a.href = href;
-    if (current) a.setAttribute('aria-current', 'page');
-    if (href === '/account') a.dataset.signed = signedInHint() ? 'yes' : 'no';
+    a.href = p.href;
+    if (p.current) a.setAttribute('aria-current', 'page');
+    if (p.href === '/account') a.dataset.signed = signedInHint() ? 'yes' : 'no';
     const text = document.createElement('span');
-    text.textContent = label;
+    text.textContent = p.label;
     a.append(text);
     return a;
   };
 
-  const header = document.querySelector<HTMLElement>('.site-nav');
-  header?.replaceChildren(
-    ...places.map((p) => {
+  // Laptop header: Play, Friends, Profile.
+  document.querySelector<HTMLElement>('.site-nav')?.replaceChildren(
+    ...[play, friends, profile].map((p) => {
       const a = link(p);
-      if (p[0] === '/account') a.className = 'nav-account';
+      if (p === profile) a.className = 'nav-account';
       return a;
     }),
   );
 
+  // Phone tab bar: Friends | Play | Profile, Play raised in the middle.
   const bar = document.createElement('nav');
   bar.className = 'tabbar';
   bar.setAttribute('aria-label', 'App');
   const look = savedLook();
-  for (const p of places) {
+  for (const p of [friends, play, profile]) {
     const a = link(p);
-    a.prepend(p[0] === '/account' && look ? traveller(look, 24) : icon(p[2], 22));
+    if (p === play) {
+      a.className = 'tab-play';
+      const disc = document.createElement('span');
+      disc.className = 'tab-play-disc';
+      disc.append(icon('play', 26));
+      a.prepend(disc);
+    } else {
+      a.prepend(p === profile && look ? traveller(look, 26) : icon(p.icon, 24));
+    }
     bar.append(a);
   }
   document.body.append(bar);
 
-  // Already on the home page: "Play" glides back to the top instead of reloading it.
+  // Already home: Play glides to today's games instead of reloading the page.
   if (path === '/') {
-    bar.querySelector('a')!.addEventListener('click', (e) => {
+    bar.querySelector<HTMLAnchorElement>('.tab-play')!.addEventListener('click', (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const target = document.getElementById('today');
+      if (!target) return;
       e.preventDefault();
-      if (window.location.hash) history.pushState(null, '', '/');
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     });
   }
 
-  // About moved out of the main navigation; it stays a tap away at the bottom of every page.
+  // About and Settings stay a tap away at the bottom of every page.
   const legal = document.querySelector('.site-footer nav');
-  if (legal && !legal.querySelector('a[href="/about"]')) {
-    const a = document.createElement('a');
-    a.href = '/about';
-    a.textContent = 'About';
-    legal.prepend(a);
+  if (legal) {
+    for (const [href, text] of [['/settings', 'Settings'], ['/about', 'About']]) {
+      if (legal.querySelector(`a[href="${href}"]`)) continue;
+      const a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      legal.prepend(a);
+    }
+  }
+
+  if (isGame) gameBar(path.split('/')[2]);
+}
+
+/** The compact top bar of a game page, and How to play as a sheet. */
+function gameBar(game: string) {
+  document.documentElement.classList.add('is-game');
+  const wrap = document.querySelector<HTMLElement>('.site-header .wrap');
+  const h1 = document.querySelector<HTMLElement>('.game-head h1');
+  if (!wrap || !h1) return;
+
+  const back = document.createElement('a');
+  back.className = 'game-back';
+  back.href = '/';
+  back.setAttribute('aria-label', 'All games');
+  back.append(icon('back', 24));
+
+  const title = document.createElement('div');
+  title.className = 'game-title';
+  title.setAttribute('aria-hidden', 'true'); // the page's own h1 carries the name for screen readers
+  const name = document.createElement('strong');
+  name.textContent = h1.textContent ?? '';
+  const meta = document.createElement('span');
+  const source = document.getElementById('puzzle-meta');
+  const sync = () => (meta.textContent = source?.textContent?.trim() ?? '');
+  sync();
+  if (source) new MutationObserver(sync).observe(source, { childList: true, characterData: true, subtree: true });
+  title.append(name, meta);
+  wrap.prepend(back);
+  wrap.querySelector('.brand')?.after(title);
+
+  const howto = document.querySelector<HTMLDetailsElement>('details.howto');
+  const body = howto?.querySelector('.howto-body');
+  if (!howto || !body) return;
+  const sheet = document.createElement('dialog');
+  sheet.className = 'sheet howto-sheet';
+  sheet.setAttribute('aria-labelledby', 'howto-title');
+  const head = document.createElement('div');
+  head.className = 'sheet-head';
+  const h2 = document.createElement('h2');
+  h2.id = 'howto-title';
+  h2.textContent = 'How to play';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'sheet-close';
+  close.setAttribute('aria-label', 'Close');
+  close.append(icon('close', 20));
+  close.addEventListener('click', () => sheet.close());
+  head.append(h2, close);
+  const go = document.createElement('button');
+  go.type = 'button';
+  go.className = 'btn btn-primary sheet-go';
+  go.textContent = "Let's play";
+  go.addEventListener('click', () => sheet.close());
+  sheet.append(head, body, go);
+  // A tap on the dimmed backdrop closes the sheet.
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet) sheet.close();
+  });
+  document.body.append(sheet);
+  howto.remove();
+  // The game-sub row only held How to play in most games; drop it when it's empty.
+  const sub = document.querySelector('.game-sub');
+  if (sub && !sub.children.length) sub.remove();
+
+  const help = document.createElement('button');
+  help.type = 'button';
+  help.className = 'game-help';
+  help.setAttribute('aria-label', 'How to play');
+  help.setAttribute('aria-haspopup', 'dialog');
+  help.append(icon('help', 22));
+  const open = () => {
+    if (!sheet.open) sheet.showModal();
+  };
+  help.addEventListener('click', open);
+  title.after(help);
+
+  // The first time someone opens a game, show them how it works.
+  const seen = load<string[]>('howto-seen', []);
+  if (!seen.includes(game)) {
+    save('howto-seen', [...seen, game]);
+    if (!/[?&]nohowto\b/.test(location.search) && !navigator.webdriver) requestAnimationFrame(open);
   }
 }

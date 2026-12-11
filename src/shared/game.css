@@ -589,3 +589,22 @@
   line-height: 1.45;
 }
 .grade-replay { margin-top: 6px; font-size: 0.85rem; color: var(--ink-2); }
+
+/* ---------- Phones: the game owns the screen ----------
+   The top bar shrinks to back / name / help (nav.ts), the tab bar hides, and the board is at least
+   one screen tall and is where scrolling comes to rest, so a game never sits half off the screen. */
+@media (max-width: 640px) {
+  html.is-game { scroll-snap-type: y proximity; }
+  .is-game .game { padding-top: 4px; }
+  .is-game .game-sub { margin-top: 0; }
+  .is-game .board {
+    --board-h: calc(100svh - 56px - env(safe-area-inset-top) - 4px);
+    margin-top: 0;
+    min-height: var(--board-h);
+    display: flex;
+    flex-direction: column;
+  }
+  .is-game .board,
+  .is-game .result { scroll-snap-align: start; scroll-margin-top: calc(56px + env(safe-area-inset-top)); }
+  .is-game .board-bar { min-height: 44px; margin-bottom: 8px; }
+}
