@@ -398,6 +398,8 @@ function confirmDelete(trigger: HTMLButtonElement) {
     if (trigger.isConnected) trigger.focus();
   });
   s.open();
+  // The safe choice has focus, so a stray Enter keeps the account.
+  no.focus();
 }
 
 /* ---------- Feedback ---------- */

@@ -56,7 +56,9 @@ async function signIn(page: Page, tick: boolean) {
   await page.getByLabel('Email', { exact: true }).fill('player@example.com');
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await page.getByLabel('6-digit code').fill('123456');
-  await expect(page.locator('h1')).toHaveText('Your account');
+  await expect(page.locator('h1')).toHaveText('Your profile');
+  // The email switch lives in Settings.
+  await page.goto('/settings');
 }
 
 test.describe('emails', () => {
@@ -70,14 +72,14 @@ test.describe('emails', () => {
     expect(problems).toEqual([]);
   });
 
-  test('ticking the box at sign-in asks for emails, and the account page can turn them off', async ({ page, problems }) => {
+  test('ticking the box at sign-in asks for emails, and Settings can turn them off', async ({ page, problems }) => {
     const fake = await fakeServer(page);
     await signIn(page, true);
     expect(calls(fake, 'verify')[0].body!.news).toBe(true);
     const box = page.locator('#acct-news');
     await expect(box).toBeChecked();
     await box.uncheck();
-    await expect(page.locator('section[aria-labelledby="acct-mail"] .si-status')).toHaveText('Done. No more emails except sign-in codes.');
+    await expect(page.locator('#acct-mail [role="status"]')).toHaveText('Done. No more emails except sign-in codes.');
     expect(calls(fake, 'prefs').map((c) => c.body)).toEqual([{ news: false }]);
     await page.reload();
     await expect(page.locator('#acct-news')).not.toBeChecked();

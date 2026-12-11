@@ -1,5 +1,6 @@
 /* Profile, Friends and Settings: one calm, app-like look (design/redesign-2026-12.md).
    Grouped list rows like iOS Settings, bottom sheets, a 56px top bar. Tokens from base.css only. */
+:root { --danger: color-mix(in oklch, var(--signal) 82%, var(--ink)); }
 
 /* ---------- Page frame ---------- */
 .app-main {
@@ -75,7 +76,7 @@
 .app-main .btn { border-color: transparent; font-size: 1rem; }
 .app-main .btn:not(.btn-primary):not(.btn-ink):not(.btn-danger) { --btn-bg: var(--paper-2); }
 .btn-ink { --btn-bg: var(--ink); --btn-fg: var(--paper); border-color: transparent; }
-.btn-danger { --btn-bg: var(--text-4); --btn-fg: var(--paper); border-color: transparent; }
+.btn-danger { --btn-bg: var(--danger); --btn-fg: var(--paper); border-color: transparent; }
 .btn-sm { min-height: 44px; padding: 0 16px; font-size: 0.94rem !important; }
 .btn-block { width: 100%; }
 .app-main .btn:focus-visible, .sheet .btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
@@ -171,7 +172,7 @@ button.lg-row:disabled { opacity: 0.5; cursor: default; }
 .lg-chev { flex: none; color: var(--ink-3); }
 .lg-row.is-center { justify-content: center; }
 .lg-row.is-center .lg-text { flex: none; text-align: center; }
-.lg-row.is-danger .lg-title { color: var(--text-4); }
+.lg-row.is-danger .lg-title { color: var(--danger); }
 
 /* ---------- Switch ---------- */
 .switch {
@@ -253,7 +254,7 @@ button.lg-row:disabled { opacity: 0.5; cursor: default; }
   touch-action: none;
 }
 .sheet-side { display: flex; align-items: center; }
-.sheet-side-r { justify-content: flex-end; }
+.sheet-side-r { grid-column: 3; justify-content: flex-end; }
 .sheet-title { margin: 0; font: 650 1.0625rem/1.2 var(--font-body); letter-spacing: 0; text-align: center; overflow-wrap: anywhere; }
 .sheet-x { width: 40px; height: 40px; background: var(--paper-2); }
 .sheet-x .ui-icon { width: 18px; height: 18px; }
@@ -321,8 +322,8 @@ textarea.field-input { resize: none; min-height: 96px; }
 .field-at .field-input { padding-left: 32px; }
 .field-foot { display: flex; justify-content: space-between; gap: 12px; padding-inline: 4px; font-size: 0.8125rem; color: var(--ink-3); }
 .field-count { font-variant-numeric: tabular-nums; flex: none; }
-.field-count[data-over] { color: var(--text-4); font-weight: 650; }
-.field-error { padding-inline: 4px; font-size: 0.875rem; font-weight: 600; color: var(--text-4); }
+.field-count[data-over] { color: var(--danger); font-weight: 650; }
+.field-error { padding-inline: 4px; font-size: 0.875rem; font-weight: 600; color: var(--danger); }
 .field-error:empty { display: none; }
 
 /* Search field (friends, country picker). */
@@ -351,7 +352,7 @@ textarea.field-input { resize: none; min-height: 96px; }
 
 /* ---------- Sign-in screen ---------- */
 .signin-screen { display: grid; justify-items: center; gap: 12px; padding-top: 24px; text-align: center; }
-.signin-screen h1 { margin-top: 8px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+.signin-screen h1 { margin-top: 8px; overflow-wrap: anywhere; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
 .signin-screen .account-lede { max-width: 36ch; color: var(--ink-2); font-size: 1rem; }
 .signin-screen .si { width: 100%; max-width: 400px; margin-top: 12px; text-align: start; }
 .app-main .si-row { flex-direction: column; gap: 10px; }
@@ -412,7 +413,7 @@ textarea.field-input { resize: none; min-height: 96px; }
 .pf-bio.is-empty { color: var(--ink-3); }
 .pf-actions { display: flex; gap: 8px; margin-top: 14px; }
 .pf-actions .btn { flex: 1; min-height: 44px; font-size: 0.94rem; }
-.pf-error { margin-top: 8px; font-size: 0.875rem; color: var(--text-4); }
+.pf-error { margin-top: 8px; font-size: 0.875rem; color: var(--danger); }
 .pf-error:empty { display: none; }
 
 .pf-sec { margin-top: 32px; }
@@ -455,7 +456,7 @@ textarea.field-input { resize: none; min-height: 96px; }
 .sheet .tv-tabs::-webkit-scrollbar { display: none; }
 .sheet .tv-tab { flex: none; }
 .sheet .tv-surprise { justify-self: stretch; }
-.tv-error { margin-top: 8px; font-size: 0.875rem; color: var(--text-4); text-align: center; }
+.tv-error { margin-top: 8px; font-size: 0.875rem; color: var(--danger); text-align: center; }
 .tv-error:empty { display: none; }
 
 /* Country picker */
@@ -575,14 +576,17 @@ textarea.field-input { resize: none; min-height: 96px; }
 .fb-status { font-size: 0.9375rem; font-weight: 600; color: var(--ink-2); text-align: center; }
 .fb-status:empty { display: none; }
 .fb-status.is-ok { color: var(--text-1); }
-.fb-status.is-error { color: var(--text-4); }
+.fb-status.is-error { color: var(--danger); }
 .field-label em { font-style: normal; font-weight: 400; color: var(--ink-3); }
 
 /* Shared status lines */
 .app-main .si-status, .sheet .si-status { font-size: 0.875rem; }
-.app-main .si-status[data-kind='error'], .sheet .si-status[data-kind='error'] { color: var(--text-4); }
+.app-main .si-status[data-kind='error'], .sheet .si-status[data-kind='error'] { color: var(--danger); }
 
-.text-btn.is-danger { color: var(--text-4); }
+.text-btn.is-danger { color: var(--danger); }
+a.fr-open { text-decoration: none; }
+/* Quiet buttons sitting on a grey row get the page colour, so they still read as buttons. */
+.lg .fr-nudge, .lg .fr-pill:not(.btn-ink) { --btn-bg: var(--paper) !important; }
 .fp-nudge { display: grid; gap: 6px; justify-items: start; margin-top: 10px; }
 .fp-nudge .fr-status { padding: 0 4px; }
 .fr-empty { margin-top: 16px; }
@@ -593,3 +597,4 @@ textarea.field-input { resize: none; min-height: 96px; }
 @media (forced-colors: active) {
   .lg, .chip, .empty, .search-input, .field-input { border: 1px solid CanvasText; }
 }
+.app-root h1, .app-root h2, .lg-title, .pf-user { overflow-wrap: anywhere; }

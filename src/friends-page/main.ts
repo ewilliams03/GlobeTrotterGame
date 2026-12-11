@@ -302,6 +302,8 @@ async function signedIn(who: Me) {
     const status = el('p', 'fr-status');
     status.setAttribute('role', 'status');
     const f = r.friend;
+    // The streak stays in sight, with a nudge beside it while it's at risk.
+    if (r.streak >= 1) side.append(streakBadge(r.streak));
     if (f && !played.length && (f.nudgeable || f.nudged)) {
       const b = button(f.nudged ? 'Nudged' : 'Nudge', 'btn fr-nudge');
       b.disabled = f.nudged;
@@ -323,7 +325,7 @@ async function signedIn(who: Me) {
         }
       });
       side.append(b);
-    } else if (r.streak >= 1) side.append(streakBadge(r.streak));
+    }
     if (f) open.addEventListener('click', () => openFriend(f, day, () => void draw()));
     item.append(open, side);
     li.append(item, status);

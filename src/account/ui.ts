@@ -190,6 +190,9 @@ export function sheet(o: { title: string; tall?: boolean; cls?: string; left?: H
   const head = el('div', 'sheet-head');
   const title = el('h2', `sheet-title${o.hideTitle ? ' visually-hidden' : ''}`, o.title);
   title.id = `${id}-t`;
+  // Opening lands on the title (read out first, no focus ring, no keyboard popping up).
+  title.tabIndex = -1;
+  title.autofocus = true;
   const left = el('div', 'sheet-side');
   if (o.left) left.append(o.left);
   const right = el('div', 'sheet-side sheet-side-r');
