@@ -160,17 +160,7 @@ export function showGrade(game: GameId, pct: number, key: string) {
   const pctLine = document.createElement('p');
   pctLine.className = 'grade-pct';
   pctLine.textContent = replay ? `Replay: ${p}% of a perfect game` : `${p}% of a perfect game`;
-  const scale = document.createElement('p');
-  scale.className = 'grade-scale';
-  // One unbreakable chip per band; the dots between them are CSS, so a wrap never strands a "·".
-  scale.append(
-    ...['A 83%+', 'B 68%+', 'C 53%+', 'D 38%+'].map((t) => {
-      const span = document.createElement('span');
-      span.textContent = t;
-      return span;
-    }),
-  );
-  info.append(pctLine, scale);
+  info.append(pctLine);
   if (replay) {
     const note = document.createElement('p');
     note.className = 'grade-replay';
@@ -188,4 +178,5 @@ export function showGrade(game: GameId, pct: number, key: string) {
   void import('./score-extras')
     .then((m) => (card.dataset.gen === gen ? m.enhance(card, game, p, key) : undefined))
     .catch(() => {});
+  void import('./up-next').then((m) => m.upNext(result, game)).catch(() => {});
 }

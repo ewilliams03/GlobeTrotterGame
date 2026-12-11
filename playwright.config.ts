@@ -4,7 +4,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const live = process.env.BASE_URL;
-const PORT = 4317;
+// TEST_PORT lets two checkouts run their tests at once without one testing the other's build.
+const PORT = Number(process.env.TEST_PORT) || 4317;
 
 export default defineConfig({
   testDir: 'tests',
@@ -27,7 +28,9 @@ export default defineConfig({
     : {
         command: `npx vite preview --port ${PORT} --strictPort`,
         url: `http://localhost:${PORT}`,
-        reuseExistingServer: !process.env.CI,
+        // Never reuse a server already on the port: it may be another checkout serving a different build.
+        // If the port is taken the run stops with "port in use"; pick another with TEST_PORT.
+        reuseExistingServer: false,
         timeout: 180_000,
       },
 });

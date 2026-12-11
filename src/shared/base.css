@@ -26,7 +26,7 @@
   --land: oklch(85% 0.03 140);
   --land-edge: oklch(76% 0.035 140);
 
-  --glass: oklch(97.4% 0.012 85 / 0.72);
+  --glass: oklch(97.4% 0.012 85 / 0.9);
   --shadow-1: 0 1px 0 oklch(23% 0.035 265 / 0.06), 0 1px 2px oklch(23% 0.035 265 / 0.06);
   --shadow-2: 0 1px 0 oklch(23% 0.035 265 / 0.05), 0 8px 24px -10px oklch(23% 0.035 265 / 0.22);
 
@@ -63,7 +63,7 @@
     --ocean: oklch(23% 0.03 245);
     --land: oklch(35% 0.035 150);
     --land-edge: oklch(44% 0.04 150);
-    --glass: oklch(18.5% 0.022 265 / 0.7);
+    --glass: oklch(18.5% 0.022 265 / 0.9);
     --text-3: oklch(84% 0.13 82);
     --shadow-1: 0 1px 0 oklch(0% 0 0 / 0.25);
     --shadow-2: 0 1px 0 oklch(100% 0 0 / 0.03) inset, 0 10px 30px -12px oklch(0% 0 0 / 0.6);

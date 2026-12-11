@@ -237,64 +237,128 @@
 }
 
 /* ---------- Result ---------- */
+/* ---------- Result: grade, numbers, Share, then Up next ---------- */
 .result {
-  margin-top: 28px;
-  padding: clamp(22px, 4vw, 34px);
+  margin-top: 24px;
+  padding: clamp(20px, 4vw, 32px);
   border-radius: var(--r-lg);
   background: var(--paper-2);
-  background: var(--warm);
-  box-shadow: inset 0 0 0 1.5px var(--warm-line);
   color: var(--ink);
-  animation: land 480ms var(--ease-out) both;
+  animation: land 420ms var(--ease-out) both;
 }
 .result h2 {
-  font-size: clamp(2rem, 5.4vw, 2.8rem);
-  font-weight: 760;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.5rem, 4.4vw, 2.1rem);
+  font-weight: 740;
+  letter-spacing: -0.035em;
 }
 .result-sub {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--ink-2);
-  max-width: 50ch;
+  max-width: 52ch;
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 26px 0;
-  padding-block: 18px;
-  border-block: 1px solid var(--warm-line);
+  gap: 8px;
+  margin: 20px 0 22px;
+  padding: 0;
 }
-.stats div { display: grid; gap: 2px; }
+.stats div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 12px 10px;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+}
 .stats dt {
   order: 2;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--ink-2);
+  line-height: 1.25;
 }
 .stats dd {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.45rem;
+  font-weight: 740;
+  letter-spacing: -0.02em;
 }
 .result-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
 }
+.result-actions > #share { order: 1; min-height: 54px; font-size: 1.04rem; }
+.result-actions > .result-msg { order: 2; }
+.result-actions > .up-next { order: 3; }
+.result-actions > .result-home { order: 4; display: none; }
+.result-actions > .next { order: 5; }
 .next {
-  color: var(--ink-2);
-  font-size: 0.92rem;
+  color: var(--ink-3);
+  font-size: 0.88rem;
+  text-align: center;
 }
 .next time {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--ink-2);
   font-weight: 600;
   margin-left: 4px;
+}
+.result-msg { text-align: center; font-size: 0.9rem; color: var(--ink-2); }
+
+/* Up next: the games still to play today, one tap each. */
+.up-next { display: grid; gap: 10px; margin-top: 14px; }
+.up-next-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.up-next-head h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 720; letter-spacing: -0.02em; margin: 0; }
+.up-next-head span { font-size: 0.85rem; font-weight: 600; color: var(--ink-3); }
+.up-next-list { display: grid; margin: 0; padding: 0; list-style: none; border-radius: var(--r-md); background: var(--paper); overflow: hidden; }
+.up-next-list li + li { border-top: 1px solid var(--line); margin-left: 70px; }
+.up-next-list li + li .up-next-row { margin-left: -70px; }
+.up-next-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 10px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease;
+}
+.up-next-row:active { background: var(--paper-3); }
+.up-next-row:focus-visible { outline-offset: -3px; }
+.up-next-thumb { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--paper-2); }
+.up-next-thumb svg { width: 34px; height: 26px; }
+.up-next-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.up-next-text strong { font-family: var(--font-display); font-size: 1.02rem; font-weight: 700; letter-spacing: -0.015em; }
+.up-next-text span { font-size: 0.84rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up-next-go {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--on-signal);
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+.up-next-done { color: var(--ink-2); }
+.up-next-day { width: 100%; }
+.up-next-all {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  color: var(--ink-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .up-next-row:hover { background: color-mix(in oklch, var(--paper-3) 50%, var(--paper)); }
+  .up-next-all:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 }
 
 @keyframes rise {
@@ -492,27 +556,32 @@
 
 /* ---------- Letter grade on the result card ---------- */
 .grade {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
+  column-gap: 16px;
+  row-gap: 2px;
   margin-bottom: 18px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--warm-line);
 }
+.grade-info { display: contents; }
+.grade-info > * { grid-column: 2; }
+.grade-letter { grid-row: span 2; }
+.grade-info > .grade-streak, .grade-info > .grade-mine { grid-column: 1 / -1; margin-top: 12px; }
+.grade-info > .grade-pct { align-self: end; }
+.grade-info > :nth-child(2) { align-self: start; }
 .grade-letter {
   display: grid;
   place-items: center;
   width: 84px;
   height: 84px;
   flex: none;
-  border-radius: 22px;
+  border-radius: 50%;
   background: var(--band, var(--paper));
   color: var(--on-route);
   font-family: var(--font-display);
   font-weight: 780;
-  font-size: 2.6rem;
+  font-size: 2.4rem;
   letter-spacing: -0.04em;
-  transform: rotate(-4deg);
   animation: grade-stamp 520ms var(--ease-out) both;
 }
 .grade[data-band='A'] { --band: var(--route-1); }
@@ -520,32 +589,11 @@
 .grade[data-band='C'] { --band: var(--route-3); }
 .grade[data-band='D'],
 .grade[data-band='F'] { --band: var(--route-4); }
-.grade-pct { font-weight: 700; font-size: 1.1rem; }
-.grade-scale {
-  margin-top: 4px;
-  font-size: 0.82rem;
-  color: var(--ink-2);
-  /* Items wrap as whole units. Each carries its "·" in the gap on its left; the first item of
-     every line has its dot pulled into a strip that is clipped away, so no line starts or ends with one. */
-  display: flex;
-  flex-wrap: wrap;
-  margin-inline-start: -1.1em;
-  clip-path: inset(0 0 0 1.1em);
-}
-.grade-scale span {
-  position: relative;
-  white-space: nowrap;
-  padding-inline-start: 1.1em;
-}
-.grade-scale span::before {
-  content: '·';
-  position: absolute;
-  left: 0.4em;
-}
+.grade-pct { font-family: var(--font-display); font-weight: 720; font-size: 1.2rem; letter-spacing: -0.02em; }
 @keyframes grade-stamp {
-  0% { opacity: 0; transform: rotate(-4deg) scale(1.5); }
-  60% { opacity: 1; transform: rotate(-4deg) scale(0.95); }
-  100% { opacity: 1; transform: rotate(-4deg) scale(1); }
+  0% { opacity: 0; transform: scale(1.35); }
+  60% { opacity: 1; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 /* ---------- Test-phase tools ---------- */
@@ -565,7 +613,6 @@
 
 /* Cards scroll into view clear of the sticky header. */
 .card, .result { scroll-margin-top: 0; }
-.result-home { border-color: var(--warm-line); }
 
 /* Keep the floating action bar above the phone tab bar. */
 @media (max-width: 640px) {
@@ -608,3 +655,6 @@
   .is-game .result { scroll-snap-align: start; scroll-margin-top: calc(56px + env(safe-area-inset-top)); }
   .is-game .board-bar { min-height: 44px; margin-bottom: 8px; }
 }
+
+/* A finished game hides its board: keep it hidden even where the board is laid out as flex. */
+.board[hidden], .is-game .board[hidden] { display: none; }

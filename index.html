@@ -29,219 +29,142 @@
           <span class="brand-word">Trotle</span>
         </a>
         <nav class="site-nav" aria-label="Main">
-          <a href="/" aria-current="page">Games</a>
-          <a href="/about">About</a>
+          <a href="/" aria-current="page">Play</a>
+          <a href="/friends">Friends</a>
+          <a href="/account">Profile</a>
         </nav>
       </div>
     </header>
 
     <main id="main">
       <section class="hero wrap" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Trotle · Daily World Quiz</p>
-          <h1 id="hero-title">Daily trots around the&nbsp;world.</h1>
-          <p class="hero-sub">Quick, free puzzles about countries, flags and the places people call home. Three minutes, one surprising fact, every day.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#departures">Trot the globe
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </div>
-        </div>
         <figure class="hero-globe">
           <svg id="globe" width="560" height="560" viewBox="0 0 600 600" role="img" aria-hidden="true"></svg>
         </figure>
-      </section>
-
-      <section class="report wrap" id="report" aria-labelledby="report-title">
-        <div class="report-card">
-          <div class="report-overall" id="report-overall">
-            <a class="report-me" id="report-me" href="/account" aria-label="Your traveller"></a>
-            <div class="report-text">
-              <p class="eyebrow">Today</p>
-              <h2 id="report-title" class="visually-hidden">Today's report card</h2>
-              <p class="report-streak" id="report-streak"></p>
-              <p class="report-sub" id="report-sub">Play any game today and your grades show up here.</p>
-              <p class="report-compare" id="report-compare"></p>
-            </div>
-            <p class="report-letter" id="report-letter">–</p>
-            <div id="report-remind"></div>
+        <div class="hero-copy">
+          <h1 id="hero-title">Daily trots around the&nbsp;world.</h1>
+          <p class="hero-sub">Nine quick geography games, new every day.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" id="play-now" href="/games/flag-dash">Play now</a>
+            <a class="btn btn-quiet" id="hero-signup" href="/account">Sign up</a>
           </div>
         </div>
       </section>
 
-      <div class="wrap">
-        <a class="friends-line" id="friends-line" href="/friends"><span class="friends-faces" id="friends-faces" aria-hidden="true"></span><span id="friends-text">Play with friends: see each other's scores and streaks</span><span aria-hidden="true">›</span></a>
-      </div>
+      <section class="today wrap" id="today" aria-labelledby="today-title">
+        <div class="today-head">
+          <h2 id="today-title">Today</h2>
+          <p class="today-count" id="today-count">9 games</p>
+        </div>
+        <ol class="today-strip" id="today-strip" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
 
-      <section id="departures" class="board wrap" aria-labelledby="board-title">
-        <div class="board-head">
-          <h2 id="board-title">Departures</h2>
-          <p class="board-clock" aria-hidden="true"><span>Local time</span> <time id="clock">--:--</time></p>
+        <div class="report" id="report">
+          <div class="report-overall" id="report-overall">
+            <a class="report-me" id="report-me" href="/account" aria-label="Your profile"></a>
+            <div class="report-text">
+              <h2 id="report-title" class="visually-hidden">Today's report card</h2>
+              <p class="report-streak" id="report-streak"></p>
+              <p class="report-sub" id="report-sub">Play any game and your grades show up here.</p>
+              <p class="report-compare" id="report-compare"></p>
+            </div>
+            <p class="report-letter" id="report-letter" aria-hidden="true"></p>
+          </div>
+          <div id="report-remind"></div>
         </div>
 
-        <ol class="routes" role="list">
-          <li class="route" data-line="signal">
-            <a class="route-link" href="/games/globe-links">
-              <span class="route-bullet" aria-hidden="true">01</span>
-              <span class="route-main">
-                <span class="route-name">Globe Links</span>
-                <span class="route-pitch">Sixteen countries, four hidden links. Work out what ties them together.</span>
-              </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><g class="t-grid"><rect x="4" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="27" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="50" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="73" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="4" y="21" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="27" y="21" width="20" height="14" rx="3" fill="var(--route-2)"/><rect x="50" y="21" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="73" y="21" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="4" y="38" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="27" y="38" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="50" y="38" width="20" height="14" rx="3" fill="var(--route-2)"/><rect x="73" y="38" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="4" y="55" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="27" y="55" width="20" height="14" rx="3" fill="var(--route-2)"/><rect x="50" y="55" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="73" y="55" width="20" height="14" rx="3" fill="var(--route-2)"/></g></svg>
-              </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
-            </a>
-          </li>
-          <li class="route" data-line="3">
-            <a class="route-link" href="/games/fact-or-fib">
-              <span class="route-bullet" aria-hidden="true">02</span>
-              <span class="route-main">
-                <span class="route-name">Fact or Fib</span>
-                <span class="route-pitch">Three facts about one country. One of them is made up.</span>
-              </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><circle cx="12" cy="14" r="6" fill="var(--route-3)"/><rect x="24" y="10" width="66" height="8" rx="4" fill="var(--paper-3)"/><circle cx="12" cy="36" r="6" fill="var(--route-3)"/><rect x="24" y="32" width="54" height="8" rx="4" fill="var(--paper-3)"/><circle cx="12" cy="58" r="6" fill="none" stroke="var(--route-3)" stroke-width="2.4"/><rect x="24" y="54" width="60" height="8" rx="4" fill="var(--paper-3)"/><path d="M20 58h70" stroke="var(--route-3)" stroke-width="3" stroke-linecap="round"/></svg>
-              </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
-            </a>
-          </li>
-          <li class="route" data-line="2">
-            <a class="route-link" href="/games/rank-the-world">
-              <span class="route-bullet" aria-hidden="true">03</span>
-              <span class="route-main">
-                <span class="route-name">Rank the World</span>
-                <span class="route-pitch">Five countries, one stat. Mountains, size, neighbours: put them in order.</span>
-              </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><rect x="4" y="6" width="88" height="10" rx="5" fill="var(--route-2)"/><rect x="4" y="20" width="70" height="10" rx="5" fill="var(--route-2)" opacity=".8"/><rect x="4" y="34" width="52" height="10" rx="5" fill="var(--route-2)" opacity=".6"/><rect x="4" y="48" width="36" height="10" rx="5" fill="var(--route-2)" opacity=".42"/><rect x="4" y="62" width="18" height="8" rx="4" fill="var(--route-2)" opacity=".28"/></svg>
-              </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
-            </a>
-          </li>
-          <li class="route" data-line="4">
-            <a class="route-link" href="/games/mystery-passport">
-              <span class="route-bullet" aria-hidden="true">04</span>
-              <span class="route-main">
-                <span class="route-name">Mystery Passport</span>
-                <span class="route-pitch">Unlock clue stamps one by one and name the country in as few as you can.</span>
-              </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><circle cx="34" cy="36" r="24" fill="none" stroke="var(--route-4)" stroke-width="3" stroke-dasharray="4 3"/><circle cx="34" cy="36" r="15" fill="none" stroke="var(--route-4)" stroke-width="2"/><path d="M27 36h14M34 29v14" stroke="var(--route-4)" stroke-width="2.4" stroke-linecap="round"/><rect x="62" y="14" width="28" height="18" rx="3" fill="none" stroke="var(--route-4)" stroke-width="2.4" transform="rotate(-8 76 23)"/><rect x="62" y="42" width="28" height="18" rx="3" fill="var(--paper-3)" transform="rotate(6 76 51)"/></svg>
-              </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
-            </a>
-          </li>
-          <li class="route" data-line="1">
-            <a class="route-link" href="/games/outline-sketch">
-              <span class="route-bullet" aria-hidden="true">05</span>
-              <span class="route-main">
-                <span class="route-name">Outline Drop</span>
-                <span class="route-pitch">Spot a country by its outline, then drop it in the right place on the map.</span>
-              </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><path d="M30 8c6 4 10 2 14 8s2 12 8 16 12 4 14 10-6 8-4 14 8 6 6 10" fill="none" stroke="var(--paper-3)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 8c6 4 10 2 14 8s2 12 8 16 12 4 14 10-6 8-4 14 8 6 6 10" fill="none" stroke="var(--route-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/></svg>
-              </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
-            </a>
-          </li>
-          <li class="route" data-line="ink">
-            <a class="route-link" href="/games/flag-forge">
-              <span class="route-bullet" aria-hidden="true">06</span>
-              <span class="route-main">
-                <span class="route-name">Flag Forge</span>
-                <span class="route-pitch">Rebuild a flag from memory, stripe by stripe and symbol by symbol.</span>
-              </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><rect x="10" y="10" width="25" height="52" rx="4" fill="var(--route-1)"/><rect x="36" y="10" width="25" height="52" fill="var(--paper-3)"/><rect x="62" y="10" width="25" height="52" rx="4" fill="var(--signal)" transform="translate(4 -3) rotate(4 74 36)"/></svg>
-              </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
-            </a>
-          </li>
+        <ol class="routes" id="departures" role="list">
           <li class="route" data-line="3">
             <a class="route-link" href="/games/flag-dash">
-              <span class="route-bullet" aria-hidden="true">07</span>
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><rect x="28" y="14" width="52" height="38" rx="4" fill="var(--paper-3)" transform="rotate(8 54 33)"/><rect x="20" y="16" width="52" height="38" rx="4" fill="var(--route-3)" opacity=".45" transform="rotate(-4 46 35)"/><rect x="12" y="18" width="52" height="38" rx="4" fill="var(--route-3)"/><path d="M12 64h76" stroke="var(--paper-3)" stroke-width="5" stroke-linecap="round"/><path d="M12 64h46" stroke="var(--route-3)" stroke-width="5" stroke-linecap="round"/></svg></span>
               <span class="route-main">
                 <span class="route-name">Flag Dash</span>
                 <span class="route-pitch">Name as many flags as you can in 45 seconds. Skip the ones you don't know.</span>
               </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><rect x="28" y="14" width="52" height="38" rx="4" fill="var(--paper-3)" transform="rotate(8 54 33)"/><rect x="20" y="16" width="52" height="38" rx="4" fill="var(--route-3)" opacity=".45" transform="rotate(-4 46 35)"/><rect x="12" y="18" width="52" height="38" rx="4" fill="var(--route-3)"/><path d="M12 64h76" stroke="var(--paper-3)" stroke-width="5" stroke-linecap="round"/><path d="M12 64h46" stroke="var(--route-3)" stroke-width="5" stroke-linecap="round"/></svg>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
+            </a>
+          </li>
+          <li class="route" data-line="signal">
+            <a class="route-link" href="/games/globe-links">
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><g class="t-grid"><rect x="4" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="27" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="50" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="73" y="4" width="20" height="14" rx="3" fill="var(--route-1)"/><rect x="4" y="21" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="27" y="21" width="20" height="14" rx="3" fill="var(--route-2)"/><rect x="50" y="21" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="73" y="21" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="4" y="38" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="27" y="38" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="50" y="38" width="20" height="14" rx="3" fill="var(--route-2)"/><rect x="73" y="38" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="4" y="55" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="27" y="55" width="20" height="14" rx="3" fill="var(--route-2)"/><rect x="50" y="55" width="20" height="14" rx="3" fill="var(--paper-3)"/><rect x="73" y="55" width="20" height="14" rx="3" fill="var(--route-2)"/></g></svg></span>
+              <span class="route-main">
+                <span class="route-name">Globe Links</span>
+                <span class="route-pitch">Sixteen countries, four hidden links. Work out what ties them together.</span>
               </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
+            </a>
+          </li>
+          <li class="route" data-line="3">
+            <a class="route-link" href="/games/fact-or-fib">
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><circle cx="12" cy="14" r="6" fill="var(--route-3)"/><rect x="24" y="10" width="66" height="8" rx="4" fill="var(--paper-3)"/><circle cx="12" cy="36" r="6" fill="var(--route-3)"/><rect x="24" y="32" width="54" height="8" rx="4" fill="var(--paper-3)"/><circle cx="12" cy="58" r="6" fill="none" stroke="var(--route-3)" stroke-width="2.4"/><rect x="24" y="54" width="60" height="8" rx="4" fill="var(--paper-3)"/><path d="M20 58h70" stroke="var(--route-3)" stroke-width="3" stroke-linecap="round"/></svg></span>
+              <span class="route-main">
+                <span class="route-name">Fact or Fib</span>
+                <span class="route-pitch">Three facts about one country. One of them is made up.</span>
+              </span>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
             </a>
           </li>
           <li class="route" data-line="2">
-            <a class="route-link" href="/games/country-craft">
-              <span class="route-bullet" aria-hidden="true">08</span>
+            <a class="route-link" href="/games/rank-the-world">
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><rect x="4" y="6" width="88" height="10" rx="5" fill="var(--route-2)"/><rect x="4" y="20" width="70" height="10" rx="5" fill="var(--route-2)" opacity=".8"/><rect x="4" y="34" width="52" height="10" rx="5" fill="var(--route-2)" opacity=".6"/><rect x="4" y="48" width="36" height="10" rx="5" fill="var(--route-2)" opacity=".42"/><rect x="4" y="62" width="18" height="8" rx="4" fill="var(--route-2)" opacity=".28"/></svg></span>
               <span class="route-main">
-                <span class="route-name">Country Craft</span>
-                <span class="route-pitch">Eight countries, eight categories. Give each one the job it's best at.</span>
+                <span class="route-name">Rank the World</span>
+                <span class="route-pitch">Five countries, one stat. Mountains, size, neighbours: put them in order.</span>
               </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><rect x="4" y="44" width="16" height="24" rx="3" fill="var(--route-2)" opacity=".5"/><rect x="23" y="26" width="16" height="42" rx="3" fill="var(--route-2)"/><rect x="42" y="36" width="16" height="32" rx="3" fill="var(--paper-3)"/><rect x="61" y="12" width="16" height="56" rx="3" fill="var(--route-2)" opacity=".8"/><rect x="80" y="52" width="12" height="16" rx="3" fill="var(--paper-3)"/><path d="M50 8l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L41 15l6-1z" fill="var(--signal)"/></svg>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
+            </a>
+          </li>
+          <li class="route" data-line="4">
+            <a class="route-link" href="/games/mystery-passport">
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><circle cx="34" cy="36" r="24" fill="none" stroke="var(--route-4)" stroke-width="3" stroke-dasharray="4 3"/><circle cx="34" cy="36" r="15" fill="none" stroke="var(--route-4)" stroke-width="2"/><path d="M27 36h14M34 29v14" stroke="var(--route-4)" stroke-width="2.4" stroke-linecap="round"/><rect x="62" y="14" width="28" height="18" rx="3" fill="none" stroke="var(--route-4)" stroke-width="2.4" transform="rotate(-8 76 23)"/><rect x="62" y="42" width="28" height="18" rx="3" fill="var(--paper-3)" transform="rotate(6 76 51)"/></svg></span>
+              <span class="route-main">
+                <span class="route-name">Mystery Passport</span>
+                <span class="route-pitch">Unlock clue stamps one by one and name the country in as few as you can.</span>
               </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
             </a>
           </li>
           <li class="route" data-line="4">
             <a class="route-link" href="/games/countrygories">
-              <span class="route-bullet" aria-hidden="true">09</span>
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><rect x="4" y="8" width="38" height="14" rx="7" fill="var(--route-4)"/><rect x="46" y="8" width="30" height="14" rx="7" fill="var(--paper-3)"/><rect x="4" y="29" width="26" height="14" rx="7" fill="var(--paper-3)"/><rect x="34" y="29" width="44" height="14" rx="7" fill="var(--route-4)" opacity=".6"/><rect x="4" y="50" width="34" height="14" rx="7" fill="var(--route-4)" opacity=".8"/><rect x="42" y="50" width="22" height="14" rx="7" fill="var(--paper-3)"/><circle cx="86" cy="57" r="7" fill="var(--signal)"/></svg></span>
               <span class="route-main">
                 <span class="route-name">Countrygories</span>
                 <span class="route-pitch">One topic, 30 seconds. Name every country that fits; rare answers score more.</span>
               </span>
-              <span class="route-thumb" aria-hidden="true">
-                <svg width="112" height="84" viewBox="0 0 96 72"><rect x="4" y="8" width="38" height="14" rx="7" fill="var(--route-4)"/><rect x="46" y="8" width="30" height="14" rx="7" fill="var(--paper-3)"/><rect x="4" y="29" width="26" height="14" rx="7" fill="var(--paper-3)"/><rect x="34" y="29" width="44" height="14" rx="7" fill="var(--route-4)" opacity=".6"/><rect x="4" y="50" width="34" height="14" rx="7" fill="var(--route-4)" opacity=".8"/><rect x="42" y="50" width="22" height="14" rx="7" fill="var(--paper-3)"/><circle cx="86" cy="57" r="7" fill="var(--signal)"/></svg>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
+            </a>
+          </li>
+          <li class="route" data-line="1">
+            <a class="route-link" href="/games/outline-sketch">
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><path d="M30 8c6 4 10 2 14 8s2 12 8 16 12 4 14 10-6 8-4 14 8 6 6 10" fill="none" stroke="var(--paper-3)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 8c6 4 10 2 14 8s2 12 8 16 12 4 14 10-6 8-4 14 8 6 6 10" fill="none" stroke="var(--route-1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/></svg></span>
+              <span class="route-main">
+                <span class="route-name">Outline Drop</span>
+                <span class="route-pitch">Spot a country by its outline, then drop it in the right place on the map.</span>
               </span>
-              <span class="route-status is-live"><i aria-hidden="true"></i><span class="route-status-text">Not played today</span></span>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
+            </a>
+          </li>
+          <li class="route" data-line="ink">
+            <a class="route-link" href="/games/flag-forge">
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><rect x="10" y="10" width="25" height="52" rx="4" fill="var(--route-1)"/><rect x="36" y="10" width="25" height="52" fill="var(--paper-3)"/><rect x="62" y="10" width="25" height="52" rx="4" fill="var(--signal)" transform="translate(4 -3) rotate(4 74 36)"/></svg></span>
+              <span class="route-main">
+                <span class="route-name">Flag Forge</span>
+                <span class="route-pitch">Rebuild a flag from memory, stripe by stripe and symbol by symbol.</span>
+              </span>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
+            </a>
+          </li>
+          <li class="route" data-line="2">
+            <a class="route-link" href="/games/country-craft">
+              <span class="route-thumb" aria-hidden="true"><svg width="44" height="33" viewBox="0 0 96 72"><rect x="4" y="44" width="16" height="24" rx="3" fill="var(--route-2)" opacity=".5"/><rect x="23" y="26" width="16" height="42" rx="3" fill="var(--route-2)"/><rect x="42" y="36" width="16" height="32" rx="3" fill="var(--paper-3)"/><rect x="61" y="12" width="16" height="56" rx="3" fill="var(--route-2)" opacity=".8"/><rect x="80" y="52" width="12" height="16" rx="3" fill="var(--paper-3)"/><path d="M50 8l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L41 15l6-1z" fill="var(--signal)"/></svg></span>
+              <span class="route-main">
+                <span class="route-name">Country Craft</span>
+                <span class="route-pitch">Eight countries, eight categories. Give each one the job it's best at.</span>
+              </span>
+              <span class="route-status"><span class="route-grade" aria-hidden="true"></span><span class="route-status-text">Not played today</span></span>
             </a>
           </li>
         </ol>
       </section>
-
-      <section class="ideas-section wrap" id="recommendations" aria-labelledby="ideas-title">
-        <div class="ideas">
-        <div class="ideas-intro">
-          <p class="eyebrow">Recommendations</p>
-          <h2 id="ideas-title">Help shape the next trip</h2>
-          <p>Something too hard, a bug, an idea for a new game? Tell me. Every note is read by the person who makes this.</p>
-        </div>
-        <form class="ideas-form" id="ideas-form" novalidate>
-          <label class="ideas-field">
-            <span>Which part?</span>
-            <select name="game" id="ideas-game">
-              <option value="general">The site in general</option>
-              <option value="globe-links">Globe Links</option>
-              <option value="fact-or-fib">Fact or Fib</option>
-              <option value="rank-the-world">Rank the World</option>
-              <option value="mystery-passport">Mystery Passport</option>
-              <option value="outline-sketch">Outline Drop</option>
-              <option value="flag-forge">Flag Forge</option>
-              <option value="flag-dash">Flag Dash</option>
-              <option value="country-craft">Country Craft</option>
-              <option value="countrygories">Countrygories</option>
-            </select>
-          </label>
-          <label class="ideas-field">
-            <span>Your recommendation</span>
-            <textarea name="message" id="ideas-message" rows="5" maxlength="2000" required placeholder="What would make it better?"></textarea>
-          </label>
-          <label class="ideas-field">
-            <span>Email <em>(optional, only if you'd like a reply)</em></span>
-            <input type="email" name="email" id="ideas-email" maxlength="200" autocomplete="email" inputmode="email" />
-          </label>
-          <!-- Left empty by people; bots fill it in. -->
-          <label class="ideas-trap" aria-hidden="true">Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-          <div class="ideas-actions">
-            <button type="submit" class="btn btn-primary" id="ideas-send">Send recommendation</button>
-            <p class="ideas-status" id="ideas-status" role="status" aria-live="polite"></p>
-          </div>
-          <p class="ideas-note">Please don't include personal details in your message. It's emailed straight to me and not stored on this site; if you're under 13, leave the email blank. <a href="/privacy#feedback">How feedback is handled</a>.</p>
-        </form>
-        </div>
-      </section>
-
     </main>
 
     <footer class="site-footer">

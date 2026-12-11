@@ -7,14 +7,15 @@ import { COUNTRIES } from '../data/countries';
 import { haptic } from '../shared/haptics';
 import { depart, warm, type Rotation } from '../shared/travel';
 import { GAMES, readToday, overall, bandOf, type GameId, type DayResult } from '../shared/grades';
-import { betterThan, isSignedIn, history, pastFor, friends, pullToday, isHomeScreenApp, accountsEnabled, me, signedInHint } from '../shared/account';
+import { betterThan, isSignedIn, history, pullToday, isHomeScreenApp, accountsEnabled, me, signedInHint } from '../shared/account';
+import { POPULAR, unplayed } from '../shared/games';
 import { load, save } from '../shared/storage';
 import { icon } from '../shared/icons';
 import { dayKey } from '../shared/daily';
 import { watchDayChange } from '../shared/session';
 import { streakNow, addAccountDays, type Streak } from '../shared/streak';
 import { reminderControl, reminderState } from '../shared/reminders';
-import { traveller, myLook, lookFor } from '../shared/avatar';
+import { traveller, myLook } from '../shared/avatar';
 import { streakFlame } from '../shared/flame';
 
 /** The streak line in the report card, and a reminder offer while reminders are off. */
@@ -23,8 +24,9 @@ function renderStreak(s: Streak = streakNow()) {
   if (line) {
     if (s.current >= 1) {
       const head = `${s.current}-day streak`;
-      const note = s.playedToday ? `Come back tomorrow to make it ${s.current + 1}.` : 'Play any game today to keep it going.';
-      line.replaceChildren(streakFlame(s.current, 44), head, Object.assign(document.createElement('small'), { textContent: note }));
+      // Only say more when the streak needs something from you today.
+      const note = s.playedToday ? [] : [Object.assign(document.createElement('small'), { textContent: 'Play any game today to keep it going.' })];
+      line.replaceChildren(streakFlame(s.current, 28), head, ...note);
     } else line.replaceChildren(s.best >= 2 ? `Best streak: ${s.best} days. Play any game to start a new one.` : '');
   }
   const slot = document.getElementById('report-remind');
@@ -34,20 +36,11 @@ function renderStreak(s: Streak = streakNow()) {
   }
 }
 
-/* ---------- Departures-board clock ---------- */
-const clock = document.getElementById('clock');
-if (clock) {
-  const fmt = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' });
-  const tick = () => (clock.textContent = fmt.format(new Date()));
-  tick();
-  setInterval(tick, 15_000);
-}
-
 // On click, not pointerdown: a finger that lands on a card only to scroll the page shouldn't buzz.
 document.querySelectorAll('a.route-link, .hero-actions .btn').forEach((el) => el.addEventListener('click', () => haptic.tap()));
 
 /* ---------- Today's report card (this browser's results, compared with today's players and your history) ---------- */
-/** Departures board: each route shows today's grade, or that it's still to play. */
+/** The list: each game shows its grade once played; the strip and Play now follow along. */
 function renderDepartures(results: ReturnType<typeof readToday>) {
   for (const g of GAMES) {
     const status = document.querySelector<HTMLElement>(`.routes a[href="/games/${g.id}"] .route-status`);
@@ -63,7 +56,27 @@ function renderDepartures(results: ReturnType<typeof readToday>) {
       status.removeAttribute('title');
     }
     text.textContent = r ? `Grade ${r.grade}` : 'Not played today';
+    const chip = status.querySelector('.route-grade');
+    if (chip) chip.textContent = r ? r.grade : '';
     setMeta(g.id, '');
+  }
+  // Progress strip, in list order.
+  const cells = document.querySelectorAll<HTMLElement>('#today-strip li');
+  POPULAR.forEach((g, i) => {
+    const r = results[g.id];
+    if (!cells[i]) return;
+    if (r) cells[i].dataset.band = bandOf(r.grade);
+    else delete cells[i].dataset.band;
+  });
+  const played = Object.keys(results).length;
+  const count = document.getElementById('today-count');
+  if (count) count.textContent = played ? `${played} of ${GAMES.length} played` : `${GAMES.length} games`;
+  // Play now goes straight into the most popular game still to play today.
+  const next = unplayed(results)[0];
+  const play = document.getElementById('play-now') as HTMLAnchorElement | null;
+  if (play) {
+    play.href = next ? `/games/${next.id}` : '#today';
+    play.textContent = next ? (played ? 'Play next' : 'Play now') : "Today's scores";
   }
 }
 
@@ -83,7 +96,7 @@ function setMeta(game: GameId, text: string) {
 function renderReport() {
   const results = readToday();
   renderDepartures(results);
-  document.getElementById('report-me')?.replaceChildren(traveller(myLook(), 64));
+  document.getElementById('report-me')?.replaceChildren(traveller(myLook(), 52));
   const total = overall(results);
   const played = Object.keys(results).length;
   const box = document.getElementById('report-overall')!;
@@ -92,12 +105,11 @@ function renderReport() {
   if (total) {
     box.dataset.band = bandOf(total.grade);
     letter.textContent = total.grade;
-    letter.setAttribute('aria-label', `Overall grade ${total.grade}`);
-    sub.textContent = played === GAMES.length ? `All ${GAMES.length} games done: ${total.pct}% overall. Come back tomorrow for a new trip.` : `${played} of ${GAMES.length} games played, ${total.pct}% so far.`;
+    sub.textContent = played === GAMES.length ? `All done: ${total.pct}% overall. New games at midnight.` : `${total.pct}% overall so far.`;
   } else {
     delete box.dataset.band;
-    letter.textContent = '–';
-    sub.textContent = 'Play any game today and your grades show up here.';
+    letter.textContent = '';
+    sub.textContent = 'Play any game and your grades show up here.';
   }
   // With a streak running, the line under it already says to play today.
   sub.hidden = !total && streakNow().current >= 1;
@@ -124,17 +136,6 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
     const sub = document.getElementById('report-sub');
     if (sub && !total) sub.hidden = streakNow().current >= 1;
   }
-  played.forEach((g, i) => {
-    const mine = pastFor(past, g.id, today);
-    setMeta(g.id, `Better than ${ranks[i]}%` + (mine ? ` · your avg ${mine.avg}%` : ''));
-  });
-  if (signed) {
-    for (const g of GAMES) {
-      if (results[g.id]) continue;
-      const mine = pastFor(past, g.id, today);
-      if (mine) setMeta(g.id, `Your avg ${mine.avg}%`);
-    }
-  }
   const line = document.getElementById('report-compare');
   if (!line) return;
   if (!total || !ranks.length) {
@@ -142,7 +143,7 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
     return;
   }
   const avgRank = Math.round(ranks.reduce((a, b) => a + b, 0) / ranks.length);
-  const parts = [`Better than ${avgRank}% of today's players`];
+  const parts = [`Better than ${avgRank}% of players`];
   // Your usual day: the average of each past day's overall score.
   const byDay = new Map<string, number[]>();
   for (const s of past) if (s.day < today) byDay.set(s.day, [...(byDay.get(s.day) ?? []), s.pct]);
@@ -154,41 +155,6 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   line.textContent = parts.join(' · ');
 }
 renderReport();
-
-/** One line about your friends' day, linking to the Friends tab (only signed-in players ask). */
-function renderFriendsSection() {
-  const text = document.getElementById('friends-text');
-  const faces = document.getElementById('friends-faces');
-  if (!text || !faces) return;
-  if (friendsRun) return;
-  friendsRun = isSignedIn()
-    .then((signed) => {
-      if (signed) showFriends(text, faces);
-    })
-    .finally(() => (friendsRun = null));
-}
-let friendsRun: Promise<void> | null = null;
-function showFriends(text: HTMLElement, faces: HTMLElement) {
-  void friends(dayKey()).then(
-    (info) => {
-      if (!info.friends.length) {
-        text.textContent = 'Invite a friend and compare scores';
-        return;
-      }
-      const played = info.friends.filter((f) => Object.keys(f.today).length);
-      const shown = (played.length ? played : info.friends).slice(0, 3);
-      faces.replaceChildren(...shown.map((f) => traveller(f.avatar ?? lookFor(f.name), 32)));
-      const others = played.length - 1;
-      text.textContent = !played.length
-        ? 'None of your friends have played yet today'
-        : others
-          ? `${played[0].name} and ${others} ${others === 1 ? 'other' : 'others'} played today`
-          : `${played[0].name} played today`;
-    },
-    () => {},
-  );
-}
-renderFriendsSection();
 
 /* ---------- Home Screen app: sign in once here ---------- */
 // The Home Screen app has its own cookies, separate from Safari, so a player signed in there
@@ -238,6 +204,14 @@ async function renderAppSignIn() {
 }
 void renderAppSignIn();
 
+/** Sign up in the hero is for signed-out visitors only. */
+function renderSignup(signed = signedInHint()) {
+  const btn = document.getElementById('hero-signup');
+  if (btn) btn.hidden = signed;
+}
+renderSignup();
+void isSignedIn().then((signed) => renderSignup(signed), () => {});
+
 /** Games played today on other devices (saved to the account) show as played here too. */
 async function syncFromAccount() {
   if ((await pullToday(dayKey())) > 0) renderReport();
@@ -248,7 +222,7 @@ window.addEventListener('gg:account', (e) => {
   if (!(e as CustomEvent<boolean>).detail) return;
   document.querySelector('.app-signin-wrap')?.remove();
   renderReport();
-  renderFriendsSection();
+  renderSignup(true);
   void syncFromAccount();
 });
 // Left open past midnight: start the new day with a fresh report card.
@@ -257,7 +231,7 @@ watchDayChange(dayKey());
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) {
     renderReport();
-    renderFriendsSection();
+    renderSignup();
     void syncFromAccount();
     if (signedInHint()) document.querySelector('.app-signin-wrap')?.remove();
   }
@@ -447,75 +421,6 @@ function angularDistance([l1, p1]: [number, number], [l2, p2]: [number, number])
   const c = Math.sin(p1 * r) * Math.sin(p2 * r) + Math.cos(p1 * r) * Math.cos(p2 * r) * Math.cos((l1 - l2) * r);
   return Math.acos(Math.max(-1, Math.min(1, c))) / r;
 }
-
-/* ---------- Recommendations form: posts to this site's own /api/feedback, which emails it on ---------- */
-(() => {
-  const form = document.getElementById('ideas-form') as HTMLFormElement | null;
-  if (!form) return;
-  const status = document.getElementById('ideas-status')!;
-  const send = document.getElementById('ideas-send') as HTMLButtonElement;
-  const message = document.getElementById('ideas-message') as HTMLTextAreaElement;
-  const email = document.getElementById('ideas-email') as HTMLInputElement;
-  const opened = performance.now();
-  let sending = false;
-  class ServerSaid extends Error {}
-  const say = (text: string, kind: '' | 'ok' | 'error' = '') => {
-    status.textContent = text;
-    status.classList.toggle('is-ok', kind === 'ok');
-    status.classList.toggle('is-error', kind === 'error');
-  };
-  // Once they start fixing what the error pointed at, clear it.
-  form.addEventListener('input', () => {
-    if (status.classList.contains('is-error')) say('');
-  });
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const text = message.value.trim();
-    if (text.length < 5) {
-      say('Please write a little more first.', 'error');
-      message.focus();
-      return;
-    }
-    if (email.value && !email.checkValidity()) {
-      say('That email address looks off. You can also leave it blank.', 'error');
-      email.focus();
-      return;
-    }
-    if (sending) return; // a second tap or Enter while the first send is in flight
-    const data = new FormData(form);
-    sending = true;
-    send.disabled = true;
-    say('Sending…');
-    try {
-      const res = await fetch('/api/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({
-          game: data.get('game'),
-          message: text,
-          email: email.value.trim(),
-          website: data.get('website'),
-          elapsed: Math.round(performance.now() - opened),
-        }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { error?: unknown };
-      if (!res.ok) throw new ServerSaid(typeof body.error === 'string' ? body.error : '');
-      form.reset();
-      haptic.success();
-      say('Thank you! Your recommendation is on its way.', 'ok');
-    } catch (err) {
-      haptic.error();
-      // Only the server's own sentences are shown; browser network errors ("Failed to fetch",
-      // Safari's "Load failed", Firefox's "NetworkError…") get one friendly line instead.
-      const msg = err instanceof ServerSaid && err.message ? err.message : "Couldn't send right now. Please try again in a bit.";
-      say(msg, 'error');
-    } finally {
-      sending = false;
-      send.disabled = false;
-    }
-  });
-})();
 
 /* ---------- Warm a game up the moment someone shows interest, so the dive never waits ---------- */
 const warmFrom = (e: Event) => {

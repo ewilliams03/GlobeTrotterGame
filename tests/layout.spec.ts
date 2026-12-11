@@ -3,14 +3,16 @@ import type { Page } from '@playwright/test';
 import { test, expect, expectNoSidewaysScroll } from './helpers';
 import { flameLevel } from '../src/shared/milestones';
 
-test('Play, Friends and You are one tap apart', async ({ page, problems }, info) => {
+test('Friends, Play and Profile are one tap apart, with Play in the middle on phones', async ({ page, problems }, info) => {
   await page.goto('/');
-  const nav = page.locator(info.project.name === 'iphone' ? '.tabbar' : '.site-nav');
-  await expect(nav.locator('a')).toHaveText(['Play', 'Friends', 'You']);
+  const phone = info.project.name === 'iphone';
+  const nav = page.locator(phone ? '.tabbar' : '.site-nav');
+  await expect(nav.locator('a')).toHaveText(phone ? ['Friends', 'Play', 'Profile'] : ['Play', 'Friends', 'Profile']);
+  if (phone) await expect(nav.locator('a.tab-play .tab-play-disc')).toBeVisible();
   await nav.getByRole('link', { name: 'Friends' }).click();
   await expect(page).toHaveURL(/\/friends$/);
   await expect(nav.locator('a[aria-current="page"]')).toHaveText('Friends');
-  await nav.getByRole('link', { name: 'You' }).click();
+  await nav.getByRole('link', { name: 'Profile' }).click();
   await expect(page).toHaveURL(/\/account$/);
   // About moved to the footer.
   await expect(page.locator('.site-footer').getByRole('link', { name: 'About', exact: true })).toBeVisible();
@@ -36,9 +38,9 @@ test('the welcome globe stays at the top of the home page, even for a returning 
   await page.goto('/');
   await expect(page.locator('#report-streak')).not.toBeEmpty();
   const order = await page.locator('#main > section').evaluateAll((els) => els.map((e) => e.id || e.className.split(' ')[0]));
-  expect(order.slice(0, 3)).toEqual(['hero', 'report', 'departures']);
+  expect(order.slice(0, 2)).toEqual(['hero', 'today']);
   await expect(page.locator('#hero-title')).toBeInViewport();
-  await expect(page.locator('.hero-actions')).toBeVisible();
+  await expect(page.locator('#play-now')).toBeInViewport();
   expect(problems).toEqual([]);
 });
 

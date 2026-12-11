@@ -24,7 +24,7 @@ Weekly reports are emailed to the owner at ethanrwilliams@me.com from the connec
 ## Commands
 
 - `npm run dev`: local dev server.
-- `npm test`: build, then laptop + iPhone browser tests against the local build.
+- `npm test`: build, then laptop + iPhone browser tests against the local build. If port 4317 is busy (another checkout testing), it stops with "port in use": run `TEST_PORT=4417 npm test`.
 - `npm run test:live`: the same tests against the live site (read-only; analytics and feedback are blocked).
 - `npm run test:report`: open the last test report.
 - `npm run validate`: check the puzzle banks.

@@ -13,6 +13,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "globetrottergame.vercel.app"
+        }
+      ],
+      "destination": "https://playtrotle.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [
         {
