@@ -7,7 +7,9 @@ import { COUNTRIES } from '../data/countries';
 import { haptic } from '../shared/haptics';
 import { depart, warm, type Rotation } from '../shared/travel';
 import { GAMES, readToday, overall, bandOf, type GameId, type DayResult } from '../shared/grades';
-import { betterThan, isSignedIn, history, pastFor, friends, pullToday } from '../shared/account';
+import { betterThan, isSignedIn, history, pastFor, friends, pullToday, isHomeScreenApp, accountsEnabled, me, signedInHint } from '../shared/account';
+import { load, save } from '../shared/storage';
+import { icon } from '../shared/icons';
 import { dayKey } from '../shared/daily';
 import { watchDayChange } from '../shared/session';
 import { streakNow, addAccountDays, type Streak } from '../shared/streak';
@@ -188,6 +190,54 @@ function showFriends(text: HTMLElement, faces: HTMLElement) {
 }
 renderFriendsSection();
 
+/* ---------- Home Screen app: sign in once here ---------- */
+// The Home Screen app has its own cookies, separate from Safari, so a player signed in there
+// looks signed out here. Say so once, plainly, with a way in (and a way to wave it off).
+const APP_SIGNIN_SNOOZE = 'app-signin-snooze';
+async function renderAppSignIn() {
+  if (!isHomeScreenApp() || document.querySelector('.app-signin-wrap')) return;
+  const snoozed = load<number>(APP_SIGNIN_SNOOZE, 0);
+  if (snoozed && Date.now() - snoozed < 7 * 86_400_000) return;
+  if (signedInHint() || !(await accountsEnabled().catch(() => false))) return;
+  // Only when the server really says "signed out" (not when it couldn't be reached).
+  const who = await me().catch(() => null);
+  if (!who || who.signedIn) return;
+  if (document.querySelector('.app-signin-wrap')) return;
+  const outer = document.createElement('div');
+  outer.className = 'wrap app-signin-wrap';
+  const box = document.createElement('aside');
+  box.className = 'app-signin';
+  box.setAttribute('aria-label', 'Sign in on this app');
+  const link = document.createElement('a');
+  link.className = 'app-signin-link';
+  link.href = '/account';
+  const title = document.createElement('span');
+  title.className = 'app-signin-title';
+  title.append('Sign in once on this app');
+  const arrow = document.createElement('span');
+  arrow.className = 'app-signin-arrow';
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = ' \u2192';
+  title.append(arrow);
+  const sub = document.createElement('span');
+  sub.className = 'app-signin-sub';
+  sub.textContent = 'The Home Screen app keeps its own sign-in, separate from Safari. Your scores and streak follow you.';
+  link.append(title, sub);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'app-signin-close';
+  close.setAttribute('aria-label', 'Not now');
+  close.append(icon('close', 16));
+  close.addEventListener('click', () => {
+    save(APP_SIGNIN_SNOOZE, Date.now());
+    outer.remove();
+  });
+  box.append(link, close);
+  outer.append(box);
+  document.getElementById('report')?.before(outer);
+}
+void renderAppSignIn();
+
 /** Games played today on other devices (saved to the account) show as played here too. */
 async function syncFromAccount() {
   if ((await pullToday(dayKey())) > 0) renderReport();
@@ -196,6 +246,7 @@ void syncFromAccount();
 // The server just confirmed a sign-in this page didn't know about: redraw with the account's data.
 window.addEventListener('gg:account', (e) => {
   if (!(e as CustomEvent<boolean>).detail) return;
+  document.querySelector('.app-signin-wrap')?.remove();
   renderReport();
   renderFriendsSection();
   void syncFromAccount();
@@ -208,6 +259,7 @@ window.addEventListener('pageshow', (e) => {
     renderReport();
     renderFriendsSection();
     void syncFromAccount();
+    if (signedInHint()) document.querySelector('.app-signin-wrap')?.remove();
   }
 });
 

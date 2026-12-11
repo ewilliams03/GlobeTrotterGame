@@ -5,7 +5,7 @@ import { me, accountsEnabled, history, signOut, deleteAccount, downloadData, set
 import { GAMES, gradeFor, bandOf } from '../shared/grades';
 import { reminderControl, pushKey } from '../shared/reminders';
 import { traveller, travellerBuilder, myLook } from '../shared/avatar';
-import { saveAvatar, syncLook, markLookUnsaved } from '../shared/account';
+import { saveAvatar, syncLook, markLookUnsaved, isHomeScreenApp } from '../shared/account';
 import { streakNow } from '../shared/streak';
 import { streakFlame, nextMilestone } from '../shared/flame';
 import { haptic } from '../shared/haptics';
@@ -120,7 +120,13 @@ async function signedOut() {
     return;
   }
   const h1 = el('h1', '', 'Sign in');
-  const lede = el('p', 'account-lede', "Keep your daily scores on every device and see how you're improving. New here? The same two steps create your account.");
+  const lede = el(
+    'p',
+    'account-lede',
+    isHomeScreenApp()
+      ? 'This Home Screen app keeps its own sign-in, separate from Safari. Sign in here once and it stays signed in. New here? The same two steps create your account.'
+      : "Keep your daily scores on every device and see how you're improving. New here? The same two steps create your account.",
+  );
   const form = signInForm({ autofill: true, onDone: () => void render(true) });
   root.replaceChildren(el('p', 'eyebrow', 'You'), travellerCard(false), h1, lede, form, aboutLink());
   document.title = 'Sign in · Trotle';

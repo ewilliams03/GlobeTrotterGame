@@ -361,3 +361,76 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     await expect(page.locator('.played-elsewhere')).toHaveCount(0);
   });
 });
+
+test.describe('Home Screen app sign-in note (2026-12-10)', () => {
+  /** Pretend this page was opened from the Home Screen of an iPhone. */
+  const asHomeScreenApp = (page: Page) =>
+    page.addInitScript(() => {
+      Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+      Object.defineProperty(navigator, 'platform', { value: 'MacIntel', configurable: true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
+    });
+
+  test('signed out in the app: the home page says to sign in once here, and it can be waved off', async ({ page }) => {
+    await asHomeScreenApp(page);
+    await fakeServer(page, { signedIn: false });
+    await page.goto('/');
+    const note = page.locator('.app-signin');
+    await expect(note).toContainText('keeps its own sign-in, separate from Safari', { timeout: 3000 });
+    await expect(note.getByRole('link')).toHaveAttribute('href', '/account');
+    await expectNoSidewaysScroll(page);
+    await note.getByRole('button', { name: 'Not now' }).click();
+    await expect(note).toHaveCount(0);
+    await page.reload();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.app-signin')).toHaveCount(0);
+  });
+
+  test('the sign-in page in the app explains the separate sign-in', async ({ page }) => {
+    await asHomeScreenApp(page);
+    await fakeServer(page, { signedIn: false });
+    await page.goto('/account');
+    await expect(page.locator('.account-lede')).toContainText('This Home Screen app keeps its own sign-in');
+  });
+
+  test('no note in an app installed from a laptop browser (it shares the browser sign-in)', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+      Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', configurable: true });
+      Object.defineProperty(navigator, 'platform', { value: 'Win32', configurable: true });
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 0, configurable: true });
+    });
+    await fakeServer(page, { signedIn: false });
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.app-signin')).toHaveCount(0);
+  });
+
+  test('no note in the app when the account check fails (it might be a signed-in player)', async ({ page }) => {
+    await asHomeScreenApp(page);
+    await fakeServer(page, { signedIn: true, meStatus: 500 });
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.app-signin')).toHaveCount(0);
+  });
+
+  test('no note in a normal browser tab, or when signed in', async ({ page, browser }) => {
+    await fakeServer(page, { signedIn: false });
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.app-signin')).toHaveCount(0);
+
+    const ctx = await browser.newContext();
+    const app = await ctx.newPage();
+    await asHomeScreenApp(app);
+    await fakeServer(app, { signedIn: true });
+    await app.goto(page.url());
+    await expect(app.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toBeVisible();
+    await app.waitForTimeout(800);
+    await expect(app.locator('.app-signin')).toHaveCount(0);
+    await ctx.close();
+  });
+});

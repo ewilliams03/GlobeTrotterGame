@@ -16,6 +16,19 @@ const localTz = () => {
   }
 };
 
+/**
+ * Opened from the Home Screen on iPhone or iPad, where the installed web app keeps its own sign-in,
+ * separate from Safari. (Apps installed from Chrome or Edge share the browser's sign-in.)
+ */
+export const isHomeScreenApp = () => {
+  try {
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return ios && (window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  } catch {
+    return false;
+  }
+};
+
 const HINT = 'acct';
 export const signedInHint = () => load<boolean>(HINT, false) === true;
 function setHint(on: boolean) {

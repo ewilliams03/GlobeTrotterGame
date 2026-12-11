@@ -460,3 +460,47 @@ a.route-link:active {
 .route-status[data-band='C'] { --band: var(--route-3); }
 .route-status[data-band='D'], .route-status[data-band='F'] { --band: var(--route-4); }
 
+
+/* Home Screen app, signed out: sign in once here (its cookies are separate from Safari's). */
+.app-signin {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 14px;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.app-signin-link {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 4px 12px 16px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--r-md);
+}
+.app-signin-title { font-weight: 680; }
+.app-signin-arrow { color: var(--ink-3); }
+.app-signin-sub { font-size: 0.86rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.app-signin-close {
+  appearance: none;
+  flex: none;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  border-radius: var(--r-md);
+}
+.app-signin-link:focus-visible,
+.app-signin-close:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+@media (forced-colors: active) {
+  .app-signin { border: 1px solid CanvasText; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-signin-link:hover .app-signin-title { text-decoration: underline; text-underline-offset: 3px; }
+  .app-signin-close:hover { color: var(--ink); }
+}
