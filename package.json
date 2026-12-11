@@ -16,7 +16,8 @@
     "inventory": "node scripts/inventory.mjs",
     "link": "node scripts/link.mjs",
     "agent": "node scripts/agent.mjs",
-    "upcoming": "node scripts/upcoming.mjs"
+    "upcoming": "node scripts/upcoming.mjs",
+    "seo-check": "node scripts/seo-check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",

@@ -29,13 +29,23 @@ if (site) {
   for (const [path, file] of Object.entries(pages)) {
     if (!existsSync(file)) continue;
     const url = `${site}${path}`;
-    let tags = `<link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n    <meta property="og:image" content="${site}/og-trotle.png" />\n    <meta property="og:image:alt" content="Trotle: a globe beside the name and playtrotle.com" />\n    <meta name="twitter:image" content="${site}/og-trotle.png" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:card" content="summary_large_image" />`;
+    const html = readFileSync(file, 'utf8');
+    let tags = `<link rel="canonical" href="${url}" />\n    <meta property="og:url" content="${url}" />\n    <meta property="og:site_name" content="Trotle" />\n    <meta property="og:image" content="${site}/og-trotle.png" />\n    <meta property="og:image:type" content="image/png" />\n    <meta property="og:image:alt" content="Trotle: a globe beside the name and playtrotle.com" />\n    <meta name="twitter:image" content="${site}/og-trotle.png" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta name="twitter:card" content="summary_large_image" />`;
+    // Link previews (iMessage, WhatsApp, X, Facebook) show og:title/og:description. Pages set their own;
+    // a page that forgets gets its <title> and meta description instead of a bare URL.
+    if (!html.includes('property="og:title"')) {
+      const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
+      if (title) tags += `\n    <meta property="og:title" content="${title.trim()}" />`;
+    }
+    if (!html.includes('property="og:description"')) {
+      const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+      if (desc) tags += `\n    <meta property="og:description" content="${desc}" />`;
+    }
     if (path === '/') {
       // JSON-LD is a data block, not executed script, so the strict CSP does not affect it.
       const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Trotle', alternateName: ['Play Trotle', 'playtrotle.com', 'Globetrotter Games', 'Daily World Quiz'], url: `${site}/`, description: 'Free daily geography games about countries, flags and cultures.' };
       tags += `\n    <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
     }
-    const html = readFileSync(file, 'utf8');
     if (!html.includes('rel="canonical"')) writeFileSync(file, html.replace('</head>', `    ${tags}\n  </head>`));
   }
   console.log(`✓ sitemap.xml, canonical and social tags for ${site}`);
