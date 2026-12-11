@@ -241,3 +241,112 @@
   .swatch { width: 44px; height: 44px; }
   .chip-btn { font-size: 0.82rem; padding-right: 10px; }
 }
+
+/* Tool tabs are for phones only: laptops show all three tools at once. */
+.tool-tabs { display: none; }
+
+/* ---------- Phones: flag on top, one tool at a time, Forge flag at the foot ----------
+   The three tools share one fixed-height panel, so switching tabs never moves anything, and the
+   live preview takes the height that is left. */
+@media (max-width: 640px) {
+  .is-game .ff .card { --panel-h: 96px; }
+  .is-game .forge { margin-top: 10px; gap: 10px; }
+  .is-game .forge figure { gap: 4px; }
+  .is-game .flag-art {
+    --flag-h: clamp(96px, calc(var(--board-h) - 392px), 210px);
+    width: auto;
+    max-width: 100%;
+    height: var(--flag-h);
+  }
+  /* While building, the caption only repeats what the flag shows; screen readers keep it. */
+  .is-game .card:has(> .tools:not([hidden])) .forge-preview figcaption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .is-game .tool-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 12px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--paper-3);
+  }
+  .is-game .tool-tabs[hidden] { display: none; }
+  .is-game .tool-tabs button {
+    appearance: none;
+    min-height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink-2);
+    font: 650 0.95rem var(--font-body);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out);
+  }
+  .is-game .tool-tabs button:active { transform: scale(0.97); }
+  .is-game .tool-tabs button[aria-selected='true'] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
+  .is-game .tool-tabs { position: relative; }
+  .is-game .tool-tabs button::after { content: ''; position: absolute; inset: -2px 0; }
+  .is-game .tool-tabs button { position: relative; }
+
+  .is-game .tools { display: block; height: var(--panel-h); margin-top: 10px; }
+  .is-game .tools[hidden] { display: none; }
+  .is-game .tools[data-tab='layout'] .tool:not([data-tool='layout']),
+  .is-game .tools[data-tab='colours'] .tool:not([data-tool='colours']),
+  .is-game .tools[data-tab='symbol'] .tool:not([data-tool='symbol']) { display: none; }
+  .is-game .tool legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Each row scrolls sideways under the card's edges instead of wrapping onto more lines. */
+  .is-game .tool .chips,
+  .is-game .tool .swatches,
+  .is-game .tool .slots {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-inline: -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-padding-inline: 16px;
+  }
+  .is-game .tool .chips::-webkit-scrollbar,
+  .is-game .tool .swatches::-webkit-scrollbar,
+  .is-game .tool .slots::-webkit-scrollbar { display: none; }
+  /* Layouts: two rows that scroll together. */
+  .is-game #layouts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, 44px);
+    grid-auto-columns: max-content;
+    gap: 6px;
+  }
+  .is-game .chip-btn { flex: none; white-space: nowrap; }
+  .is-game .slots { margin-bottom: 8px; }
+  .is-game .slot { flex: 1 0 auto; max-width: none; min-width: 92px; }
+  .is-game .swatch, .is-game .swatches.is-small .swatch { flex: none; }
+  .is-game .swatches.is-small { margin-top: 8px; }
+
+  .is-game .ff .rtw-status { margin-top: 10px; }
+  .is-game .ff .os-actions { margin-top: auto; padding-top: 10px; flex-wrap: nowrap; }
+  .is-game .ff .os-actions .btn { flex: 1; }
+
+  /* After forging: your flag and the real one side by side, then what matched. */
+  .is-game .card:has(> .tools[hidden]) .forge { grid-template-columns: 1fr 1fr; }
+  .is-game .card:has(> .tools[hidden]) .flag-art { width: 100%; height: auto; }
+  .is-game .flag-real { width: 100%; }
+  .is-game .checklist { grid-template-columns: 1fr; gap: 6px; margin-top: 12px; }
+  .is-game .checklist li { padding: 8px 10px; font-size: 0.9rem; }
+}

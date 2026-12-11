@@ -284,6 +284,8 @@ function choose(idx: number) {
 
 /** On a phone the bet buttons can land under the bottom tab bar; nudge them into view. */
 function revealAboveTabbar(el: HTMLElement) {
+  // On a game page the bet is pinned to the bottom of the screen, so it is already in view.
+  if (getComputedStyle(el).position === 'sticky') return;
   const bar = document.querySelector<HTMLElement>('.tabbar');
   const barTop = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : window.innerHeight;
   const overflow = el.getBoundingClientRect().bottom - (barTop - 12);

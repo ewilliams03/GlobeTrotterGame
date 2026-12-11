@@ -46,10 +46,6 @@
       </div>
 
       <div class="game-sub">
-      <button type="button" class="switch" id="hard-toggle" role="switch" aria-checked="false">
-        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
-        Flags only
-      </button>
       <details class="howto">
         <summary>How to play</summary>
         <div class="howto-body">
@@ -64,6 +60,10 @@
       <section id="board" class="board" aria-label="Puzzle board">
         <div class="board-bar">
           <p class="tickets" aria-live="polite"><span class="tickets-label">Tickets</span> <span id="tickets" class="ticket-row"></span></p>
+          <button type="button" class="switch" id="hard-toggle" role="switch" aria-checked="false">
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            Flags only
+          </button>
           <button type="button" class="hint-btn" id="hint">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Hint <span class="hint-count" id="hint-count">3</span>

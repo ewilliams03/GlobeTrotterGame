@@ -33,6 +33,44 @@ function finishedName(q: string): string | null {
   return longer ? null : exact.code;
 }
 
+const PHONE = window.matchMedia('(max-width: 640px)');
+const ROW = 44; // one suggestion
+const PAD = 12; // the list's own padding
+
+/**
+ * On a phone, open the suggestions on the side of the box that has room on screen (the keyboard
+ * covers the bottom of it), capped to that room and scrolling inside if longer, so showing them
+ * never pushes or scrolls the page. Below is preferred: the box sits high on phones, and the list
+ * then lies between the box and the keyboard. Laptops keep the side their stylesheet gives.
+ */
+export function placeList(input: HTMLElement, list: HTMLElement) {
+  list.style.removeProperty('max-height');
+  if (!PHONE.matches) {
+    delete list.dataset.side;
+    return;
+  }
+  const vv = window.visualViewport;
+  const screenTop = Math.max(vv ? vv.offsetTop : 0, document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0);
+  const screenBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  const box = input.getBoundingClientRect();
+  const below = screenBottom - box.bottom - 14;
+  const above = box.top - screenTop - 14;
+  const wanted = Math.min(list.scrollHeight, 3 * ROW + PAD);
+  // data-prefer="below": never cover what sits above the box (Flag Dash's flag), even if only one row fits.
+  const side = list.dataset.prefer === 'below' || below >= wanted || below >= above ? 'below' : 'above';
+  list.dataset.side = side;
+  list.style.maxHeight = `${Math.max(ROW + PAD, Math.floor(side === 'below' ? below : above))}px`;
+}
+
+/** Keeps an open list placed while the keyboard opens, closes or the screen turns. */
+export function followViewport(input: HTMLElement, list: HTMLElement) {
+  const again = () => {
+    if (!list.hidden) placeList(input, list);
+  };
+  window.visualViewport?.addEventListener('resize', again);
+  window.addEventListener('resize', again);
+}
+
 export interface CountryBoxOptions {
   input: HTMLInputElement;
   list: HTMLUListElement;
@@ -72,6 +110,7 @@ export function countryBox({ input, list, onSubmit, onTyped, onSuggest }: Countr
       }),
     );
     list.hidden = false;
+    placeList(input, list);
     input.setAttribute('aria-expanded', 'true');
     if (active >= 0) input.setAttribute('aria-activedescendant', `opt-${matches[active].code}`);
     else input.removeAttribute('aria-activedescendant');
@@ -149,6 +188,7 @@ export function countryBox({ input, list, onSubmit, onTyped, onSuggest }: Countr
     }
   });
   input.addEventListener('blur', () => setTimeout(close, 120));
+  followViewport(input, list);
   // Keep focus in the box when pressing a suggestion, but only commit on a real click or tap
   // (so starting to scroll the list on a phone never submits).
   list.addEventListener('pointerdown', (e) => e.preventDefault());

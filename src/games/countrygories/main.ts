@@ -180,7 +180,7 @@ function start() {
   state.startedAt = Date.now();
   persist();
   renderCard();
-  input.focus();
+  input.focus({ preventScroll: true });
   beginClock();
 }
 

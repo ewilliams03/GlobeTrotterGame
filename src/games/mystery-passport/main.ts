@@ -15,6 +15,7 @@ import { addTestReset } from '../../shared/testing';
 import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop } from '../../shared/session';
 import { icon } from '../../shared/icons';
 import { loadToday, showLoadError } from '../../shared/bank';
+import { placeList, followViewport } from '../../shared/country-box';
 
 /* ---------- Types & data ---------- */
 type ClueType = 'nature' | 'food' | 'phrase' | 'currency' | 'landmark' | 'neighbour';
@@ -379,6 +380,7 @@ function drawList() {
     }),
   );
   listEl.hidden = false;
+  placeList(input, listEl);
   input.setAttribute('aria-expanded', 'true');
   if (active >= 0) input.setAttribute('aria-activedescendant', `opt-${matches[active].code}`);
   else input.removeAttribute('aria-activedescendant');
@@ -487,7 +489,7 @@ function guess() {
     $('next').focus({ preventScroll: true });
     showFromTop(card);
   }
-  else input.focus();
+  else input.focus({ preventScroll: true });
 }
 
 function useHint() {
@@ -660,6 +662,7 @@ input.addEventListener('blur', () => (blurTimer = window.setTimeout(closeList, 1
 // Keep focus in the input when pressing a suggestion, but only commit on a real click/tap
 // (so starting to scroll the list on a phone never submits a guess).
 listEl.addEventListener('pointerdown', (e) => e.preventDefault());
+followViewport(input, listEl);
 listEl.addEventListener('click', (e) => {
   const li = (e.target as HTMLElement).closest<HTMLLIElement>('li[data-code]');
   if (!li) return;

@@ -326,6 +326,7 @@ function renderCard() {
   drawFlag(preview, a.spec);
   const done = scored(a);
   $('tools').hidden = done;
+  $('tool-tabs').hidden = done;
   $('forge-actions').hidden = done;
   $('real').hidden = !done;
   $('after').hidden = !done;
@@ -460,6 +461,7 @@ async function next() {
   }
   state.cursor += 1;
   activeSlot = firstEmpty();
+  showTool('layout');
   persist();
   busy = false;
   statusEl.textContent = '';
@@ -569,6 +571,28 @@ function render() {
 }
 
 /* ---------- Events ---------- */
+/* ---------- Tool tabs (phones show one tool at a time; laptops show all three and hide the tabs) ---------- */
+type Tool = 'layout' | 'colours' | 'symbol';
+function showTool(tool: Tool) {
+  $('tools').dataset.tab = tool;
+  $('tool-tabs').querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tool)));
+}
+$('tool-tabs').addEventListener('click', (e) => {
+  const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+  if (!tab || tab.getAttribute('aria-selected') === 'true') return;
+  haptic.select();
+  showTool(tab.dataset.tab as Tool);
+});
+// Arrow keys move between the tabs, as in any tab list.
+$('tool-tabs').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const tabs = [...$('tool-tabs').querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const at = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+  const to = tabs[(at + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  showTool(to.dataset.tab as Tool);
+  to.focus();
+});
+
 $('submit').addEventListener('click', () => {
   haptic.tap();
   forge();

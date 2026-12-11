@@ -198,3 +198,10 @@
 .od-zbtn:active:not(:disabled) { transform: scale(0.94); }
 .od-zbtn:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 400px) { .od-zbtn { width: 36px; height: 36px; } }
+
+/* ---------- Phones: compact head; Lock it in at the foot of the board ---------- */
+@media (max-width: 640px) {
+  .is-game .od-step { margin-top: 12px; }
+  .is-game .od-grid, .is-game .od-frame { margin-top: 10px; }
+  .is-game .os .os-actions { margin-top: auto; padding-top: 10px; }
+}
