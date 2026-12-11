@@ -15,6 +15,12 @@
 .sf-spark-3 { animation-delay: -2.2s; }
 .sf-spark-4 { animation-delay: -2.7s; }
 
+/* The flame up to 14 days stands on y = 16, its little front licks on y = 29. */
+.sf-small .sf-back,
+.sf-small .sf-mid,
+.sf-small .sf-core { transform-origin: 0 16px; }
+.sf-small .sf-front { transform-origin: 0 29px; }
+
 @keyframes sf-sway {
   35% { transform: skewX(2.2deg) scaleY(1.035); }
   70% { transform: skewX(-1.8deg) scaleY(0.98); }

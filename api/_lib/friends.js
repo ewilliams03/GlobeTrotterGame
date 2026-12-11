@@ -29,9 +29,11 @@ const GAMES = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const UNAME = /^[A-Za-z0-9_]{3,20}$/;
 const CODE = /^[A-Za-z0-9_-]{10}$/;
-// A traveller look, as in src/shared/avatar.ts: eight base-36 digits (skin, hair, hair colour, face,
-// extra, hat, jacket, background), or the older four digits (skin, hair, hat, jacket).
-const LOOK = /^(?:[0-7][0-9ab][0-9][0-5][0-8][0-7][0-9][0-7]|[0-4][0-5][0-4][0-4])$/;
+// A traveller look, as in src/shared/avatar.ts: sixteen base-36 digits (skin, hair, hair colour,
+// eyes, brows, mouth, beard, glasses, face mark, ears, hat, hat colour, top, top colour, gear,
+// background), or an older look: eight digits (skin, hair, hair colour, face, extra, hat, jacket,
+// background) or four (skin, hair, hat, jacket).
+const LOOK = /^(?:[0-9][0-9a-e][0-9a-c][0-5][0-3][0-6][0-6][0-8][0-5][0-4][0-9a-h][0-9a-c][0-8][0-9ab][0-9][0-9]|[0-7][0-9ab][0-9][0-5][0-8][0-7][0-9][0-7]|[0-4][0-5][0-4][0-4])$/;
 const UID = /^[A-Za-z0-9_-]{8,64}$/;
 
 // Names nobody may take: staff-looking names and a short list of slurs and obscenities
