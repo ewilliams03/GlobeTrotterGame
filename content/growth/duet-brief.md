@@ -109,7 +109,7 @@ Every link you hand out carries a source and a campaign, so the dashboard shows 
 
 - Sources: reddit, tiktok, instagram, x, discord, email, hn, newsletter, teacher, press, or a new short name.
 - Example: `https://playtrotle.com/?src=reddit&c=r-geography-1215`
-- Add a path for one game, e.g. `https://playtrotle.com/flag-forge/?src=...`
+- Add a path for one game, e.g. `https://playtrotle.com/games/flag-forge?src=...` (games live under `/games/`; `/flag-forge` is a 404)
 
 ## Numbers
 
@@ -124,6 +124,20 @@ The owner has given you the admin key. It only reads totals; it can't change any
 - **Retention:** reminders turned on and sent, streak emails sent, email opt-ins.
 
 Numbers are small for now, so don't read much into one day. Compare weeks, and say how many people a percentage is based on.
+
+## Search indexing
+
+You also make sure Google and Bing have the site right: playtrotle.com as the one address, all 13 public pages indexed, nothing private, and the Trotle card showing when a link is shared. The full guide is `content/growth/indexing.md` in the repo; ask the owner for a copy if you can't open it.
+- **Every Monday**, before the Weekly outreach summary, run the indexing check in that guide. It has three parts:
+  - the output of `npm run seo-check` (run it yourself, or ask the growth engineer for it in the backlog doc);
+  - Search Console's Pages, Sitemaps and Performance reports;
+  - Bing Webmaster Tools.
+- Put one line in the summary: pages indexed out of 13, the top queries, and any problems.
+- **When something is wrong**, the guide's problem table says what to do. Usually that means a build request with the evidence, or a note to the owner when a Vercel or Search Console setting needs changing.
+- **You only read Search Console and Bing.** The owner does these:
+  - requesting indexing;
+  - submitting or removing sitemaps or URLs;
+  - changing settings.
 
 ## The hook calendar
 
