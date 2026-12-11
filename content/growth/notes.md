@@ -22,9 +22,12 @@ What each one thinks of us, rule quirks, best days and times.
 
 ## Ideas queued
 
+The live list is the **Trotle backlog** Google Doc (Build requests), kept by Claude Duet. Seeded with:
+- A better share card: the result picture people post (how daily games spread).
+- "Daily trot": play all nine games in one go, one result to share.
+- Teacher angle: a "classroom" page with the week's puzzles.
 - Share text A/B: lead with the streak vs the score.
 - First-visit hint on Globe Links (the hardest first game).
-- Teacher angle: a "classroom" page with the week's puzzles.
 
 ## Weekly numbers
 

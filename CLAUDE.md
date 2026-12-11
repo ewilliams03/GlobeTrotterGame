@@ -6,7 +6,8 @@ Daily geography games at https://playtrotle.com. Pushing to `main` deploys the l
 
 - **qa-reviewer**: bug finder and code reviewer. Reviews every code change before it ships and runs the Monday health check.
 - **question-master**: owns every daily puzzle and keeps 60 days of stock (`npm run inventory`). Runs every Sunday, and whenever the health check finds a game below 21 days. Publishes his own content.
-- **growth-lead**: grows daily players who finish a game. Reads the dashboard's Outreach and retention numbers, ships small site experiments through the gate below, emails a daily Reddit kit (the owner posts it) and a Tuesday report. Drafts news emails in Resend for the owner to send. Never posts, sends or edits puzzles himself. Notes and Reddit log live in `content/growth/`.
+- **Claude Duet** (outside this repo, brief in `content/growth/duet-brief.md`): head of growth. Owns outreach, the daily Reddit kit from 17 Dec 2026, the hook calendar and pitches, reads the stats, and hands build and puzzle requests to the agents here through the **Trotle backlog** Google Doc. Drafts only; the owner sends.
+- **growth-lead**: the growth engineer. Ships the backlog's build requests as small experiments and writes the Tuesday report. Grows daily players who finish a game. Reads the dashboard's Outreach and retention numbers, ships small site experiments through the gate below, emails a daily Reddit kit (the owner posts it) and a Tuesday report. Drafts news emails in Resend for the owner to send. Never posts, sends or edits puzzles himself. Notes and Reddit log live in `content/growth/`.
 
 Weekly reports are emailed to the owner at ethanrwilliams@me.com from the connected Gmail.
 
