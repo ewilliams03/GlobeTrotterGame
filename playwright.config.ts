@@ -4,7 +4,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const live = process.env.BASE_URL;
-const PORT = 4317;
+const PORT = Number(process.env.TEST_PORT) || 4317;
 
 export default defineConfig({
   testDir: 'tests',

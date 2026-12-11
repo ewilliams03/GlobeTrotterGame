@@ -1,9 +1,15 @@
-// Friends: usernames, invite links, each friend's streak and today's scores, and nudges.
-// Friendship is mutual and made only through an invite link. Usernames are shown only to friends.
+// Friends: usernames, profiles, invite links, search, friend requests, each friend's streak and
+// today's scores, and nudges. Friendship is mutual: made through an invite link, or a request the
+// other person accepts. Search shows only a name, username and traveller; everything else on a
+// profile (countries, favourite, fun fact, streak, today's scores) is shown only to friends.
 //
 // Redis:
-//   acct:user:<uid>      uname, avatar (traveller look), inv (invite code), streak, sday (last day that counted for the streak)
+//   acct:user:<uid>      uname, avatar (traveller look), inv (invite code), streak, sday (last day that counted for the streak),
+//                        dname (display name), fact (favourite fun fact), fav (favourite country), ctry (countries trotted, comma-joined)
 //   acct:uname:<lower>   uid (keeps usernames unique)
+//   acct:unames          sorted set of every lowercase username (all score 0), for prefix search
+//   acct:reqin:<uid>     set of uids who asked to be this account's friend
+//   acct:reqout:<uid>    set of uids this account asked
 //   acct:inv:<code>      uid
 //   acct:friends:<uid>   set of uids
 //   nudge:<from>:<to>:<day>  one nudge per friend per day (2-day expiry)
@@ -12,8 +18,13 @@ import { randomBytes } from 'node:crypto';
 import { pipeline } from './redis.js';
 import { allow, json } from './auth.js';
 import { devicesOf, sendTo, pushReady } from './push.js';
+import { COUNTRY_CODES } from './countries.js';
 
 export const MAX_FRIENDS = 200;
+/** Requests waiting on one account (beyond this, new ones are quietly dropped). */
+const MAX_REQUESTS = 200;
+const FACT_MAX = 140;
+const DISPLAY_MAX = 30;
 const GAMES = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const UNAME = /^[A-Za-z0-9_]{3,20}$/;
@@ -45,6 +56,103 @@ export function nameProblem(name) {
   if (BLOCKED.some((w) => checked.includes(w)) || [plain, ...parts].some((p) => BLOCKED_WORDS.has(p))) return "That name isn't allowed. Try another.";
   return null;
 }
+
+/**
+ * Plain text from a player (display name, fun fact): control and invisible formatting characters
+ * removed, runs of spaces folded to one, trimmed, and cut to `max` characters.
+ */
+export function cleanText(v, max) {
+  if (typeof v !== 'string') return '';
+  const plain = v
+    .normalize('NFC')
+    .replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return [...plain].slice(0, max).join('').trim();
+}
+
+/** The username blocklist, applied word by word to free text. */
+export function textProblem(text) {
+  const words = unleet(text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')).split(/[^a-z0-9]+/).filter(Boolean);
+  for (const w of words) {
+    const checked = PLACES.reduce((t, p) => t.split(p).join(''), w);
+    if (BLOCKED.some((b) => checked.includes(b)) || BLOCKED_WORDS.has(w)) return "That has a word that isn't allowed. Try something else.";
+  }
+  return null;
+}
+
+/** A display name: optional, up to 30 characters, nothing that looks like staff. */
+function displayProblem(name) {
+  if (!name) return null;
+  const squashed = unleet(name).replace(/[^a-z]/g, '');
+  if (squashed.includes('trotle') || RESERVED.has(squashed)) return 'That name is taken. Try another.';
+  return textProblem(name);
+}
+
+/** A stored comma list of country codes, back as an array (unknown codes dropped). */
+const countriesOf = (v) => (typeof v === 'string' && v ? v.split(',').filter((c) => COUNTRY_CODES.has(c)) : []);
+
+/**
+ * The username search index was added after usernames: fill it once from the keys that keep
+ * usernames unique. Later names are added and removed as they change (rename, delete).
+ */
+async function ensureIndex() {
+  const [built] = await pipeline([['GET', 'acct:unames:built']]);
+  if (built) return;
+  const [lock] = await pipeline([['SET', 'acct:unames:lock', '1', 'NX', 'EX', 30]]);
+  if (lock !== 'OK') return;
+  let cursor = '0';
+  const names = [];
+  for (let i = 0; i < 500; i++) {
+    const [r] = await pipeline([['SCAN', cursor, 'MATCH', 'acct:uname:*', 'COUNT', 1000]]);
+    if (!Array.isArray(r)) return;
+    cursor = String(r[0]);
+    for (const k of Array.isArray(r[1]) ? r[1] : []) names.push(String(k).slice('acct:uname:'.length));
+    if (cursor === '0') break;
+  }
+  for (let i = 0; i < names.length; i += 500) await pipeline([['ZADD', 'acct:unames', ...names.slice(i, i + 500).flatMap((n) => [0, n])]]);
+  if (cursor === '0') await pipeline([['SET', 'acct:unames:built', '1']]);
+}
+
+/** Name, username and traveller for a list of accounts: all anyone may see before being friends. */
+async function cards(ids) {
+  if (!ids.length) return [];
+  const rows = await pipeline(ids.map((id) => ['HMGET', `acct:user:${id}`, 'uname', 'dname', 'avatar']));
+  return ids
+    .map((id, i) => {
+      const [uname, dname, avatar] = Array.isArray(rows[i]) ? rows[i] : [];
+      return uname ? { id, name: dname || uname, username: uname, avatar: avatar || null } : null;
+    })
+    .filter(Boolean);
+}
+
+/** Everything on a profile (shown to the player and their friends only). */
+export async function profileOf(uid) {
+  const [[uname, dname, avatar, fact, fav, ctry, streak, sday] = []] = await pipeline([['HMGET', `acct:user:${uid}`, 'uname', 'dname', 'avatar', 'fact', 'fav', 'ctry', 'streak', 'sday']]);
+  return {
+    username: uname || null,
+    display: dname || null,
+    avatar: avatar || null,
+    fact: fact || null,
+    fav: fav && COUNTRY_CODES.has(fav) ? fav : null,
+    countries: countriesOf(ctry),
+    streak: Number(streak) || 0,
+    sday: sday || null,
+  };
+}
+
+/** Make two accounts friends and clear any requests between them. */
+const befriend = (a, b) => [
+  ['SADD', `acct:friends:${a}`, b],
+  ['SADD', `acct:friends:${b}`, a],
+  ['SREM', `acct:reqin:${a}`, b],
+  ['SREM', `acct:reqout:${a}`, b],
+  ['SREM', `acct:reqin:${b}`, a],
+  ['SREM', `acct:reqout:${b}`, a],
+  // Choosing to be friends with someone you once removed lifts that block.
+  ['SREM', `acct:blocked:${a}`, b],
+  ['SREM', `acct:blocked:${b}`, a],
+];
 
 const shift = (d, n) => {
   const t = new Date(`${d}T12:00:00Z`);
@@ -98,11 +206,15 @@ async function rename(user, name) {
   }
   const [set] = await pipeline([['SET', `acct:uname:${name.toLowerCase()}`, user.uid, 'NX']]);
   if (set !== 'OK') return json(409, { error: 'That name is taken. Try another.' });
-  await pipeline([['HSET', `acct:user:${user.uid}`, 'uname', name], ...(old ? [['DEL', `acct:uname:${old.toLowerCase()}`]] : [])]);
+  await pipeline([
+    ['HSET', `acct:user:${user.uid}`, 'uname', name],
+    ['ZADD', 'acct:unames', 0, name.toLowerCase()],
+    ...(old ? [['DEL', `acct:uname:${old.toLowerCase()}`], ['ZREM', 'acct:unames', old.toLowerCase()]] : []),
+  ]);
   // Two renames at once: only the name that ended up stored stays claimed.
   const [now] = await pipeline([['HGET', `acct:user:${user.uid}`, 'uname']]);
   if (now !== name) {
-    await pipeline([['DEL', `acct:uname:${name.toLowerCase()}`]]);
+    await pipeline([['DEL', `acct:uname:${name.toLowerCase()}`], ['ZREM', 'acct:unames', name.toLowerCase()]]);
     return json(409, { error: 'Your name changed at the same time. Reload and try again.' });
   }
   return json(200, { ok: true, name });
@@ -175,8 +287,9 @@ export const friendActions = {
     if (Number(already)) return json(200, { ok: true, name: theirName, already: true });
     if (Number(mine) >= MAX_FRIENDS) return json(409, { error: `You have ${MAX_FRIENDS} friends, the most allowed. Remove one first.` });
     if (Number(theirs) >= MAX_FRIENDS) return json(409, { error: `${theirName} already has ${MAX_FRIENDS} friends, the most allowed.` });
-    // Choosing to add someone you once removed lifts that block.
-    await pipeline([['SADD', `acct:friends:${user.uid}`, owner], ['SADD', `acct:friends:${owner}`, user.uid], ['SREM', `acct:blocked:${user.uid}`, owner]]);
+    // Choosing to add someone you once removed lifts that block. (They had already blocked you
+    // or not: if they had, the link was refused above.) Any requests between you are answered too.
+    await pipeline(befriend(user.uid, owner));
     return json(200, { ok: true, name: theirName });
   },
 
@@ -199,13 +312,13 @@ export const friendActions = {
     const q = new URL(request.url).searchParams.get('day') || '';
     // Only around today: friends see today's scores, not your history.
     const day = nearToday(q) ? q : new Date().toISOString().slice(0, 10);
-    const [[uname, inv], ids] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'uname', 'inv'], ['SMEMBERS', `acct:friends:${user.uid}`]]);
+    const [[uname, inv], ids, inc] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'uname', 'inv'], ['SMEMBERS', `acct:friends:${user.uid}`], ['SMEMBERS', `acct:reqin:${user.uid}`]]);
     const list = Array.isArray(ids) ? ids.slice(0, MAX_FRIENDS) : [];
     const fields = GAMES.map((g) => `${day}|${g}`);
     const res = list.length
       ? await pipeline(
           list.flatMap((id) => [
-            ['HMGET', `acct:user:${id}`, 'uname', 'streak', 'sday', 'avatar'],
+            ['HMGET', `acct:user:${id}`, 'uname', 'streak', 'sday', 'avatar', 'dname'],
             ['HMGET', `acct:scores:${id}`, ...fields],
             ['SCARD', `acct:push:${id}`],
             ['EXISTS', `nudge:${user.uid}:${id}:${day}`],
@@ -214,16 +327,185 @@ export const friendActions = {
       : [];
     const friends = [];
     list.forEach((id, i) => {
-      const [[name, streak, sday, avatar] = [], scores = [], devices, nudged] = res.slice(i * 4, i * 4 + 4);
+      const [[name, streak, sday, avatar, dname] = [], scores = [], devices, nudged] = res.slice(i * 4, i * 4 + 4);
       if (!name) return; // account deleted
       const today = {};
       GAMES.forEach((g, j) => {
         if (scores?.[j] != null) today[g] = Number(scores[j]);
       });
-      friends.push({ id, name, avatar: avatar || null, streak: Number(streak) || 0, sday: sday || null, today, nudgeable: Number(devices) > 0 && pushReady(), nudged: Number(nudged) > 0 });
+      friends.push({ id, name, display: dname || null, avatar: avatar || null, streak: Number(streak) || 0, sday: sday || null, today, nudgeable: Number(devices) > 0 && pushReady(), nudged: Number(nudged) > 0 });
     });
-    return json(200, { name: uname || null, code: inv || null, friends });
+    // Keep the search index in step for accounts named before it existed.
+    if (uname) await pipeline([['ZADD', 'acct:unames', 'NX', 0, String(uname).toLowerCase()]]);
+    const requests = await cards((Array.isArray(inc) ? inc : []).slice(0, MAX_REQUESTS));
+    return json(200, { name: uname || null, code: inv || null, friends, requests });
   },
+
+  /**
+   * Your profile: { display, fact, fav, countries }, each optional. Display name and fun fact are
+   * plain text (blocklist applied); countries are codes from the site's own list.
+   */
+  async setProfile(user, body) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    if (!(await allow('profile', user.uid, 120, 3600))) return json(429, { error: 'Slow down a little.' });
+    const set = [];
+    const del = [];
+    if ('display' in body) {
+      const display = cleanText(body.display, DISPLAY_MAX);
+      const problem = displayProblem(display);
+      if (problem) return json(400, { error: problem, field: 'display' });
+      if (display) set.push('dname', display);
+      else del.push('dname');
+    }
+    if ('fact' in body) {
+      if (typeof body.fact === 'string' && [...cleanText(body.fact, 10_000)].length > FACT_MAX) return json(400, { error: `Keep it to ${FACT_MAX} characters.`, field: 'fact' });
+      const fact = cleanText(body.fact, FACT_MAX);
+      const problem = fact ? textProblem(fact) : null;
+      if (problem) return json(400, { error: problem, field: 'fact' });
+      if (fact) set.push('fact', fact);
+      else del.push('fact');
+    }
+    if ('fav' in body) {
+      const fav = body.fav === null || body.fav === '' ? '' : String(body.fav);
+      if (fav && !COUNTRY_CODES.has(fav)) return json(400, { error: 'Bad request.' });
+      if (fav) set.push('fav', fav);
+      else del.push('fav');
+    }
+    if ('countries' in body) {
+      if (!Array.isArray(body.countries) || body.countries.length > COUNTRY_CODES.size) return json(400, { error: 'Bad request.' });
+      const list = [...new Set(body.countries.map(String))];
+      if (list.some((c) => !COUNTRY_CODES.has(c))) return json(400, { error: 'Bad request.' });
+      list.sort();
+      if (list.length) set.push('ctry', list.join(','));
+      else del.push('ctry');
+    }
+    if (!set.length && !del.length) return json(400, { error: 'Nothing to save.' });
+    await pipeline([...(set.length ? [['HSET', `acct:user:${user.uid}`, ...set]] : []), ...(del.length ? [['HDEL', `acct:user:${user.uid}`, ...del]] : [])]);
+    return json(200, { ok: true, profile: await profileOf(user.uid) });
+  },
+
+  /**
+   * Find people by username: 3+ characters matching the start of a username (or all of it), at
+   * most 10. Returns name, username and traveller only, plus how they relate to you.
+   */
+  async search(user, body, ip) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    const q = typeof body.q === 'string' ? body.q.trim().replace(/^@/, '').toLowerCase() : '';
+    if (!/^[a-z0-9_]{3,20}$/.test(q)) return json(400, { error: 'Type at least 3 letters of a username.' });
+    if (!(await allow('search', user.uid, 120, 3600)) || !(await allow('search-ip', ip, 300, 3600))) return json(429, { error: 'Too many searches. Try again in a while.' });
+    await ensureIndex();
+    const [names] = await pipeline([['ZRANGEBYLEX', 'acct:unames', `[${q}`, `[${q}ÿ`, 'LIMIT', 0, 10]]);
+    const list = Array.isArray(names) ? names.map(String) : [];
+    // Exact match first, then shortest, then alphabetical.
+    list.sort((a, b) => Number(b === q) - Number(a === q) || a.length - b.length || a.localeCompare(b));
+    const uids = list.length ? await pipeline(list.map((n) => ['GET', `acct:uname:${n}`])) : [];
+    const ids = [...new Set(uids.filter((id) => typeof id === 'string' && UID.test(id)))];
+    const found = await cards(ids);
+    const rel = found.length
+      ? await pipeline(found.flatMap((c) => [['SISMEMBER', `acct:friends:${user.uid}`, c.id], ['SISMEMBER', `acct:reqout:${user.uid}`, c.id], ['SISMEMBER', `acct:reqin:${user.uid}`, c.id]]))
+      : [];
+    const results = found.map((c, i) => ({
+      ...c,
+      state: c.id === user.uid ? 'you' : Number(rel[i * 3]) ? 'friend' : Number(rel[i * 3 + 1]) ? 'sent' : Number(rel[i * 3 + 2]) ? 'received' : 'none',
+    }));
+    return json(200, { results });
+  },
+
+  /** Ask someone (by username) to be friends. If they already asked you, you're friends at once. */
+  async requestFriend(user, body) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    const uname = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
+    if (!UNAME.test(uname)) return json(404, { error: "Couldn't find that player." });
+    if (!(await allow('freq', user.uid, 40, 86_400))) return json(429, { error: "You've sent a lot of requests today. Try again tomorrow." });
+    const [[myName], them] = await pipeline([['HMGET', `acct:user:${user.uid}`, 'uname'], ['GET', `acct:uname:${uname}`]]);
+    if (!myName) return json(409, { error: 'Choose a username first.', needName: true });
+    if (!them || !UID.test(String(them))) return json(404, { error: "Couldn't find that player." });
+    if (them === user.uid) return json(400, { error: "That's you." });
+    const [[theirName], already, askedMe, mine, theirs, waiting, blocked, outCount] = await pipeline([
+      ['HMGET', `acct:user:${them}`, 'uname'],
+      ['SISMEMBER', `acct:friends:${user.uid}`, them],
+      ['SISMEMBER', `acct:reqin:${user.uid}`, them],
+      ['SCARD', `acct:friends:${user.uid}`],
+      ['SCARD', `acct:friends:${them}`],
+      ['SCARD', `acct:reqin:${them}`],
+      ['SISMEMBER', `acct:blocked:${them}`, user.uid],
+      ['SCARD', `acct:reqout:${user.uid}`],
+    ]);
+    if (!theirName) return json(404, { error: "Couldn't find that player." });
+    if (Number(already)) return json(200, { ok: true, state: 'friend' });
+    if (Number(mine) >= MAX_FRIENDS) return json(409, { error: `You have ${MAX_FRIENDS} friends, the most allowed. Remove one first.` });
+    if (Number(askedMe)) {
+      if (Number(theirs) >= MAX_FRIENDS) return json(409, { error: `${theirName} already has ${MAX_FRIENDS} friends, the most allowed.` });
+      await pipeline(befriend(user.uid, them));
+      return json(200, { ok: true, state: 'friend' });
+    }
+    if (Number(outCount) >= MAX_REQUESTS) return json(409, { error: 'You have a lot of requests waiting. Cancel some first.' });
+    // Someone who removed you, or whose list of requests is full, never sees it; to you it looks sent.
+    const deliver = !Number(blocked) && Number(waiting) < MAX_REQUESTS;
+    await pipeline([['SADD', `acct:reqout:${user.uid}`, them], ...(deliver ? [['SADD', `acct:reqin:${them}`, user.uid]] : [])]);
+    return json(200, { ok: true, state: 'sent' });
+  },
+
+  /** Accept a friend request: you're now friends both ways. */
+  async acceptFriend(user, body) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    if (!UID.test(String(body.id))) return json(400, { error: 'Bad request.' });
+    const [[myName], asked, mine, theirs] = await pipeline([
+      ['HMGET', `acct:user:${user.uid}`, 'uname'],
+      ['SISMEMBER', `acct:reqin:${user.uid}`, body.id],
+      ['SCARD', `acct:friends:${user.uid}`],
+      ['SCARD', `acct:friends:${body.id}`],
+    ]);
+    if (!myName) return json(409, { error: 'Choose a username first.', needName: true });
+    if (!Number(asked)) return json(404, { error: 'That request has gone.' });
+    const [card] = await cards([body.id]);
+    if (!card) {
+      await pipeline([['SREM', `acct:reqin:${user.uid}`, body.id]]);
+      return json(404, { error: 'That request has gone.' });
+    }
+    if (Number(mine) >= MAX_FRIENDS) return json(409, { error: `You have ${MAX_FRIENDS} friends, the most allowed. Remove one first.` });
+    if (Number(theirs) >= MAX_FRIENDS) return json(409, { error: `${card.name} already has ${MAX_FRIENDS} friends, the most allowed.` });
+    await pipeline(befriend(user.uid, body.id));
+    return json(200, { ok: true, name: card.name });
+  },
+
+  /** Say no to a request. The other person isn't told. */
+  async declineFriend(user, body) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    if (!UID.test(String(body.id))) return json(400, { error: 'Bad request.' });
+    await pipeline([['SREM', `acct:reqin:${user.uid}`, body.id], ['SREM', `acct:reqout:${body.id}`, user.uid]]);
+    return json(200, { ok: true });
+  },
+
+  /** Take back a request you sent. */
+  async cancelRequest(user, body) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    if (!UID.test(String(body.id))) return json(400, { error: 'Bad request.' });
+    await pipeline([['SREM', `acct:reqout:${user.uid}`, body.id], ['SREM', `acct:reqin:${body.id}`, user.uid]]);
+    return json(200, { ok: true });
+  },
+
+  /** Requests waiting for you (with name, username and traveller) and the ones you sent. */
+  async requests(user) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    const [inc, out] = await pipeline([['SMEMBERS', `acct:reqin:${user.uid}`], ['SMEMBERS', `acct:reqout:${user.uid}`]]);
+    return json(200, {
+      incoming: await cards((Array.isArray(inc) ? inc : []).slice(0, MAX_REQUESTS)),
+      outgoing: await cards((Array.isArray(out) ? out : []).slice(0, MAX_REQUESTS)),
+    });
+  },
+
+  /** A friend's profile: countries, favourite, fun fact, streak. Only for friends. */
+  async friendProfile(user, body) {
+    if (!user) return json(401, { error: 'Not signed in.' });
+    if (!UID.test(String(body.id))) return json(400, { error: 'Bad request.' });
+    const [isFriend] = await pipeline([['SISMEMBER', `acct:friends:${user.uid}`, body.id]]);
+    if (!Number(isFriend)) return json(403, { error: 'You can only see your friends’ profiles.' });
+    const p = await profileOf(body.id);
+    if (!p.username) return json(404, { error: 'That account has gone.' });
+    return json(200, { id: body.id, ...p });
+  },
+
 
   /** Remind a friend to play today. Once per friend per day; delivered to their reminder devices. */
   async nudge(user, body) {
@@ -253,15 +535,20 @@ export const friendActions = {
 
 /** Everything about friends for the data download. */
 export async function exportFriends(uid) {
-  const [[uname, inv, streak, sday, avatar], ids, devices, blocked] = await pipeline([
-    ['HMGET', `acct:user:${uid}`, 'uname', 'inv', 'streak', 'sday', 'avatar'],
+  const [[uname, inv, streak, sday, avatar, dname, fact, fav, ctry], ids, devices, blocked, inc, out] = await pipeline([
+    ['HMGET', `acct:user:${uid}`, 'uname', 'inv', 'streak', 'sday', 'avatar', 'dname', 'fact', 'fav', 'ctry'],
     ['SMEMBERS', `acct:friends:${uid}`],
     ['SCARD', `acct:push:${uid}`],
     ['SCARD', `acct:blocked:${uid}`],
+    ['SMEMBERS', `acct:reqin:${uid}`],
+    ['SMEMBERS', `acct:reqout:${uid}`],
   ]);
   const list = Array.isArray(ids) ? ids : [];
   const names = list.length ? await pipeline(list.map((id) => ['HGET', `acct:user:${id}`, 'uname'])) : [];
+  const nameList = async (a) => (Array.isArray(a) && a.length ? (await pipeline(a.map((id) => ['HGET', `acct:user:${id}`, 'uname']))).filter(Boolean) : []);
   return {
+    profile: { displayName: dname || null, favouriteFunFact: fact || null, favouriteCountry: fav || null, countriesTrotted: countriesOf(ctry) },
+    friendRequests: { received: await nameList(inc), sent: await nameList(out) },
     streak: { days: Number(streak) || 0, lastDayCounted: sday || null },
     username: uname || null,
     travellerLook: avatar || null,
@@ -274,9 +561,18 @@ export async function exportFriends(uid) {
 
 /** Commands that remove friends data when an account is deleted. */
 export async function deleteFriendsCommands(uid) {
-  const [[uname, inv], ids] = await pipeline([['HMGET', `acct:user:${uid}`, 'uname', 'inv'], ['SMEMBERS', `acct:friends:${uid}`]]);
+  const [[uname, inv], ids, inc, out] = await pipeline([
+    ['HMGET', `acct:user:${uid}`, 'uname', 'inv'],
+    ['SMEMBERS', `acct:friends:${uid}`],
+    ['SMEMBERS', `acct:reqin:${uid}`],
+    ['SMEMBERS', `acct:reqout:${uid}`],
+  ]);
   return [
-    ...(uname ? [['DEL', `acct:uname:${String(uname).toLowerCase()}`]] : []),
+    ...(uname ? [['DEL', `acct:uname:${String(uname).toLowerCase()}`], ['ZREM', 'acct:unames', String(uname).toLowerCase()]] : []),
+    // Requests to and from this account disappear from the other side too.
+    ...(Array.isArray(inc) ? inc.map((id) => ['SREM', `acct:reqout:${id}`, uid]) : []),
+    ...(Array.isArray(out) ? out.map((id) => ['SREM', `acct:reqin:${id}`, uid]) : []),
+    ['DEL', `acct:reqin:${uid}`, `acct:reqout:${uid}`],
     ...(inv ? [['DEL', `acct:inv:${inv}`]] : []),
     ...(Array.isArray(ids) ? ids.map((id) => ['SREM', `acct:friends:${id}`, uid]) : []),
     ['DEL', `acct:friends:${uid}`],
