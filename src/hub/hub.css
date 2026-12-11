@@ -162,7 +162,7 @@
   line-height: 1.2;
 }
 .report-streak:empty { display: none; }
-.report-streak .streak-flame { width: 26px; height: 26px; margin-left: -2px; }
+.report-streak .streak-flame { flex: none; width: auto; height: 1.35em; }
 .report-streak small {
   flex-basis: 100%;
   font-family: var(--font-body);

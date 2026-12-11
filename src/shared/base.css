@@ -560,6 +560,10 @@ a {
   padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
 .site-header { padding-top: env(safe-area-inset-top); }
+/* Phones: a solid top bar, like a native app. Nothing shows through it while you scroll. */
+@media (max-width: 640px) {
+  .site-header { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 /* No long-press image menus on flags and tiles while playing. */
 img, svg { -webkit-touch-callout: none; }
 

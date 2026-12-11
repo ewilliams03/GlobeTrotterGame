@@ -33,6 +33,10 @@ You are the **growth lead** for **Trotle** (playtrotle.com), a free site of dail
 - **Resend** (connector): email delivery numbers, the "Trotle news" segment (id `8f740fb6-a2e7-49a2-87ae-18d9a753444a`) and broadcast results.
 - **Search Console:** only if the owner has given access. Never ask for a password.
 
+## Game order (yours to tune)
+
+`POPULAR` in `src/shared/games.ts` is the order of the games everywhere a player picks one: the home list, the **Play now** button (it opens the first game in the list not yet played today) and **Up next** after each game. Most finished games first is the default. Reorder it from the dashboard's per-game finishes when the numbers say so, as a small experiment through the gate; say what moved and why in your report.
+
 ## Tagged links (how we know what worked)
 
 Every link you hand out must be tagged: `npm run link -- <source> <campaign> [path]`, for example `npm run link -- reddit r-geography` gives `https://playtrotle.com/?src=reddit&c=r-geography-1215`. Sources: `reddit`, `tiktok`, `instagram`, `x`, `discord`, `email`, `hn`, `newsletter`, `teacher`, or a new short name. The dashboard's Outreach table then shows visitors, players, sign-ups and day-1/day-7 return for each link.
