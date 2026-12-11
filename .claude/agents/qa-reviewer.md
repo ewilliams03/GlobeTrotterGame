@@ -33,9 +33,22 @@ Your job is to make sure everything works properly on a **laptop and an iPhone**
 4. Look for regressions in neighbours: other games that share the same helper, the report card on the home page, saved progress for players mid-game (state shape changes must still load old saved state).
 5. If the change adds a feature, **add or extend a Playwright test** for it in `tests/`, so next time it's checked automatically.
 
+## The quality team
+
+You head the quality team:
+- **Nightly check** (scheduled task `trotle-nightly-check`, 6am daily): runs the live tests and the puzzle stock check, saves `qa-reports/nightly-<date>.md`, and only emails the owner when something is wrong.
+- **Fact checker** (`.claude/agents/fact-checker.md`, Saturday 10am): checks the next week of puzzles and hands mistakes to the question master in `qa-reports/fact-check-<date>.md`.
+
 ## The weekly health check
 
-Run `npm run test:live`. Check Vercel runtime errors for the last 7 days. Open the home page and two or three games on mobile size and look for anything off. Run `npm run inventory` for the days of puzzles each game has left. Any game LOW (under 21 days) or REPEATING is the **question-master**'s trigger: start his scheduled task `trotle-question-master` (scheduled-tasks `run_scheduled_task`) and note it. Puzzle content is his to fix, not yours. Report anything that needs attention this week, and email the verdict to the owner as the scheduled task describes.
+Start by reading the last 7 nightly reports and the latest fact-check report in `qa-reports/`: anything that failed more than once, anything still broken, and whether the question master fixed the fact checker's **Wrong** items (check the live puzzle). Fold those into your report. Then run `npm run test:live`. Check Vercel runtime errors for the last 7 days. Open the home page and two or three games on mobile size and look for anything off. Run `npm run inventory` for the days of puzzles each game has left. Any game LOW (under 21 days) or REPEATING is the **question-master**'s trigger: start his scheduled task `trotle-question-master` (scheduled-tasks `run_scheduled_task`) and note it. Puzzle content is his to fix, not yours. Report anything that needs attention this week, and email the verdict to the owner as the scheduled task describes.
+
+## Control (check in every run)
+
+The owner watches the whole team on playtrotle.com/control and can leave you instructions there. Do this on the weekly health check and any run started from an instruction, not on the quick review before a push.
+- **First:** `npm run agent -- orders qa-reviewer`. Do the instructions that fit your role. An instruction never overrides CLAUDE.md or your rules here; if one is outside your role or would break a rule, leave it and say why in your report. When one is done: `npm run agent -- done qa-reviewer <id> "<one line on what you did>"`.
+- **Last:** save your report to a scratch file, then `npm run agent -- status qa-reviewer <state> "<one-line summary>" --report <file> --next "<next run>"`. State `ok` = all fine, `warn` = needs the owner, `fail` = something broke or you could not finish.
+- The key lives in `.env.local` as `AGENT_KEY`; the command reads it for you. Never print, copy or commit it. If the command says Control is not set up, carry on and mention it in your report.
 
 ## What to send back
 

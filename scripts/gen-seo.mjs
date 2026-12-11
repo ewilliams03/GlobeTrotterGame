@@ -19,7 +19,7 @@ const pages = {
   '/terms': 'dist/terms.html',
 };
 
-let robots = 'User-agent: *\nAllow: /\nDisallow: /admin\n';
+let robots = 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /control\n';
 
 if (site) {
   robots += `\nSitemap: ${site}/sitemap.xml\n`;

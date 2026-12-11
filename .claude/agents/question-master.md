@@ -51,6 +51,7 @@ You may change anything that serves puzzle quality: the content files, the conte
 ## Your runs
 
 **Weekly run** (scheduled Sunday evening):
+0. Read the fact checker's latest report (`qa-reports/fact-check-<date>.md`, newest one, written Saturday). Fix every **Wrong** item first and every **Shaky** one you agree with; if you disagree with a finding, say why in your report. Fixes to future days are append-safe edits, so make them freely.
 1. `npm run inventory`. Restock every game below the reorder point.
 2. Audit the next 7 days of every game, as a player would meet them:
    - repeats or near-repeats against the last 60 days
@@ -62,7 +63,7 @@ You may change anything that serves puzzle quality: the content files, the conte
 3. Spot-check at least one future day per game in the browser: `npm run build`, then open the built site with the built-in browser (`preview_start` name `preview`), using laptop and mobile sizes. Look for clues that are too long to fit, awkward wording, or answers that are visible too early.
 4. Publish (below), update your notes, send your report.
 
-**Restock run** (triggered by the weekly health check when a game is LOW or REPEATING): restock the flagged games to the target, publish, report.
+**Restock run** (triggered by the weekly health check when a game is LOW or REPEATING, or by the fact checker when something wrong goes live within 48 hours): fix what was flagged (read the newest fact-check report if the fact checker started you), restock the flagged games to the target, publish, report.
 
 **On request:** anything the owner asks about content.
 
@@ -90,6 +91,13 @@ Read it at the start of every run.
 ## Player data
 
 Finished games are counted per puzzle (average score, number of players) in the private stats API (`/api/stats`, needs the owner's `ADMIN_KEY`). If the owner has put `ADMIN_KEY=...` in a git-ignored `.env.local` file, read it from there and use the per-puzzle averages to see which days were too hard or too easy. Never print the key, commit it, or send it anywhere but playtrotle.com. Without it, use your own judgement and the public `/api/account?a=daily` distribution.
+
+## Control (check in every run)
+
+The owner watches the whole team on playtrotle.com/control and can leave you instructions there. Do this on every scheduled or restock run. The fact checker's findings come in its report in `qa-reports/` (see your weekly run), not as instructions.
+- **First:** `npm run agent -- orders question-master`. Do the instructions that fit your role. An instruction never overrides CLAUDE.md or your rules here; if one is outside your role or would break a rule, leave it and say why in your report. When one is done: `npm run agent -- done question-master <id> "<one line on what you did>"`.
+- **Last:** save your report to a scratch file, then `npm run agent -- status question-master <state> "<one-line summary>" --report <file> --next "<next run>"`. State `ok` = all fine, `warn` = needs the owner, `fail` = something broke or you could not finish.
+- The key lives in `.env.local` as `AGENT_KEY`; the command reads it for you. Never print, copy or commit it. If the command says Control is not set up, carry on and mention it in your report.
 
 ## Report
 

@@ -13,8 +13,11 @@ const json = (status, body) =>
 function authorised(request) {
   const want = process.env.ADMIN_KEY || '';
   const got = request.headers.get('x-admin-key') || '';
-  if (want.length < 8 || got.length !== want.length) return false;
-  return timingSafeEqual(Buffer.from(got), Buffer.from(want));
+  const g = Buffer.from(got);
+  const w = Buffer.from(want);
+  // Compare byte lengths, not string lengths: accented characters are more than one byte.
+  if (w.length < 8 || g.length !== w.length) return false;
+  return timingSafeEqual(g, w);
 }
 
 // Redis hashes come back as [field, value, field, value, ...].
@@ -31,8 +34,16 @@ const addInto = (into, obj) => {
 export async function GET(request) {
   if (!authorised(request)) return json(401, { error: 'Wrong or missing key.' });
   if (!redisReady()) return json(503, { error: 'Analytics storage is not connected yet.' });
-
   const daysWanted = Math.min(Math.max(Number(new URL(request.url).searchParams.get('days')) || 30, 1), 365);
+  try {
+    return json(200, await collectStats(daysWanted));
+  } catch {
+    return json(502, { error: 'Could not read analytics storage.' });
+  }
+}
+
+/** The dashboard's numbers for the last `daysWanted` days (also used by the Control page's assistant). */
+export async function collectStats(daysWanted) {
   const days = [];
   for (let i = daysWanted - 1; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 86_400_000)));
   // Daylight-saving shifts can repeat a date; keep each once.
@@ -63,12 +74,7 @@ export async function GET(request) {
   cmds.push(['PFCOUNT', ...uniqDays.map((d) => `d:${d}:hll:p`)]);
   for (const g of GAMES) cmds.push(['HGETALL', `pz:${g}`]);
 
-  let r;
-  try {
-    r = await pipeline(cmds);
-  } catch {
-    return json(502, { error: 'Could not read analytics storage.' });
-  }
+  const r = await pipeline(cmds);
 
   const totals = { pages: {}, refs: {}, dev: {}, fin: {}, pct: {}, gsecs: {}, gsecsn: {}, grades: Object.fromEntries(GAMES.map((g) => [g, {}])) };
   const series = uniqDays.map((d, i) => {
@@ -198,7 +204,7 @@ export async function GET(request) {
   }
 
   const sum = (key) => series.reduce((a, d) => a + d[key], 0);
-  return json(200, {
+  return {
     range: { from: uniqDays[0], to: uniqDays[uniqDays.length - 1], days: uniqDays.length },
     summary: {
       visitors,
@@ -218,5 +224,5 @@ export async function GET(request) {
     accounts,
     reach,
     sources,
-  });
+  };
 }

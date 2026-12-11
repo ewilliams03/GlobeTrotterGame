@@ -4,12 +4,16 @@ Daily geography games at https://playtrotle.com. Pushing to `main` deploys the l
 
 ## The team (agents in `.claude/agents/`)
 
-- **qa-reviewer**: bug finder and code reviewer. Reviews every code change before it ships and runs the Monday health check.
+- **qa-reviewer**: head of quality. Reviews every code change before it ships and runs the Monday health check, folding in the quality team's reports.
+- **fact-checker** (quality team): every Saturday checks the next 7 days of puzzles against sources (`npm run upcoming`) and hands mistakes to the question master in `qa-reports/`. Never edits banks.
+- **nightly check** (quality team, scheduled task `trotle-nightly-check`): live tests and puzzle stock every morning at 6; emails the owner only when something is broken. Prompts for both quality tasks: `content/quality/scheduled-tasks.md`.
 - **question-master**: owns every daily puzzle and keeps 60 days of stock (`npm run inventory`). Runs every Sunday, and whenever the health check finds a game below 21 days. Publishes his own content.
 - **Claude Duet** (outside this repo, brief in `content/growth/duet-brief.md`): head of growth. Owns outreach, the daily Reddit kit from 17 Dec 2026, the hook calendar and pitches, reads the stats, and hands build and puzzle requests to the agents here through the **Trotle backlog** Google Doc. Drafts only; the owner sends.
 - **growth-lead**: the growth engineer. Ships the backlog's build requests as small experiments and writes the Tuesday report. Grows daily players who finish a game. Reads the dashboard's Outreach and retention numbers, ships small site experiments through the gate below, emails a daily Reddit kit (the owner posts it) and a Tuesday report. Drafts news emails in Resend for the owner to send. Never posts, sends or edits puzzles himself. Notes and Reddit log live in `content/growth/`.
 
 Weekly reports are emailed to the owner at ethanrwilliams@me.com from the connected Gmail.
+
+**Control** (playtrotle.com/control, owner only): the team on one page, a voice assistant that answers from the stats and the agents' reports, and instructions for any agent. Every scheduled agent run starts with `npm run agent -- orders <id>` and ends with `npm run agent -- status <id> ...` (`scripts/agent.mjs`, reads `AGENT_KEY` from `.env.local`). Claude Duet checks in at `/control?checkin`. The roster is `api/_lib/team.js`. The assistant only proposes instructions; nothing is sent to an agent until the owner taps Send.
 
 ## Before every push to main
 
@@ -25,6 +29,8 @@ Weekly reports are emailed to the owner at ethanrwilliams@me.com from the connec
 - `npm run test:report`: open the last test report.
 - `npm run validate`: check the puzzle banks.
 - `npm run inventory`: days of puzzles left per game.
+- `npm run upcoming -- 7 [--game <game>]`: the puzzles for the next days.
+- `npm run agent -- orders|status|done <agent> ...`: check in with Control.
 
 ## Rules
 

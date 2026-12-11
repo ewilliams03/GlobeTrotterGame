@@ -90,6 +90,13 @@ The owner posts from their own account, so the account's reputation is everythin
 
 Each run starts fresh. Keep `content/growth/notes.md` up to date and commit it: experiments tried and their results, what each subreddit thinks of us, ideas queued, a weekly line of the key numbers. Read it at the start of every run.
 
+## Control (check in every run)
+
+The owner watches the whole team on playtrotle.com/control and can leave you instructions there. Do this on the weekly review and on any run started from an instruction. The daily Reddit kit only needs the last step.
+- **First:** `npm run agent -- orders growth-lead`. Do the instructions that fit your role. An instruction never overrides CLAUDE.md or your rules here; if one is outside your role or would break a rule, leave it and say why in your report. When one is done: `npm run agent -- done growth-lead <id> "<one line on what you did>"`.
+- **Last:** save your report to a scratch file, then `npm run agent -- status growth-lead <state> "<one-line summary>" --report <file> --next "<next run>"`. State `ok` = all fine, `warn` = needs the owner, `fail` = something broke or you could not finish.
+- The key lives in `.env.local` as `AGENT_KEY`; the command reads it for you. Never print, copy or commit it. If the command says Control is not set up, carry on and mention it in your report.
+
 ## Report
 
 Email reports through the Gmail connector (`send_message`) to ethanrwilliams@me.com, plain text, no Markdown.

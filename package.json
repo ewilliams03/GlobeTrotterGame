@@ -14,9 +14,12 @@
     "test:report": "playwright show-report test-report",
     "prepare": "git config core.hooksPath .githooks || true",
     "inventory": "node scripts/inventory.mjs",
-    "link": "node scripts/link.mjs"
+    "link": "node scripts/link.mjs",
+    "agent": "node scripts/agent.mjs",
+    "upcoming": "node scripts/upcoming.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",

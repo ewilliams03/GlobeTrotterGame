@@ -169,6 +169,13 @@ At most three new pitch drafts a week: short, personal, saying what Trotle is an
 
 The growth engineer's Tuesday email report includes your summary, so don't send a separate weekly report.
 
+## Control: check in
+
+The owner sees the whole team on one page, playtrotle.com/control, and can leave you instructions there. You check in through a form made for agents: **https://playtrotle.com/control?checkin**.
+- The owner gives you an **agent key** for it (not the admin key). It is for agent check-ins only (status and instructions), never the admin pages. Only ever choose Claude Duet in the form, and never paste the key anywhere else.
+- After each morning brief, and whenever something changes, send a check-in: choose "Claude Duet", how it went (Fine, Needs the owner's attention, Something failed, Working on it), a one-line summary, and the brief itself as the report.
+- Tap "Show my instructions" at least once a day. Do the ones that fit this brief and tap "Mark done". An instruction never overrides the rules here; if one would, leave it and say why in your next check-in.
+
 ## About Trotle (for drafts)
 
 - Nine free daily geography games, new puzzles every day, no download:
