@@ -1,0 +1,35 @@
+{
+  "name": "Trotle",
+  "confirmed": false,
+  "note": "Filled from src/shared/base.css and PRODUCT.md (light theme values, converted from OKLCH). Draft until the owner confirms.",
+  "colors": [
+    { "name": "paper", "value": "#f9f5ee", "use": "page background", "never": "text" },
+    { "name": "paper-2", "value": "#f1ebe0", "use": "raised surfaces, rows, inputs", "never": "text" },
+    { "name": "ink", "value": "#161b2e", "use": "body text, headings", "never": "large filled areas in light theme" },
+    { "name": "ink-2", "value": "#3d4256", "use": "secondary text", "never": "buttons" },
+    { "name": "signal", "value": "#c9410f", "use": "the one main action per screen, the Play button, current tab", "never": "decoration or body text" },
+    { "name": "route-1", "value": "#4fbf88", "use": "correct, good grade, game colour", "never": "text on paper" },
+    { "name": "route-2", "value": "#3d8fd1", "use": "game colour, ocean accents", "never": "text on paper" },
+    { "name": "route-3", "value": "#e9b93c", "use": "game colour, hints", "never": "text on paper" },
+    { "name": "route-4", "value": "#df4f8e", "use": "game colour", "never": "text on paper" }
+  ],
+  "allow_neutrals": true,
+  "tolerance": 6,
+  "fonts": [
+    { "family": "Bricolage Grotesque Variable", "use": "headings, game names, big numbers" },
+    { "family": "Instrument Sans Variable", "use": "body text, buttons" },
+    { "family": "JetBrains Mono Variable", "use": "dates, puzzle numbers, timers only" }
+  ],
+  "pairs": [
+    { "text": "ink", "background": "paper", "min": 4.5 },
+    { "text": "ink-2", "background": "paper", "min": 4.5 },
+    { "text": "#fbf8f3", "background": "signal", "min": 4.5 }
+  ],
+  "voice": {
+    "we_say": ["trot", "play", "today's games", "your streak", "countries trotted"],
+    "never_say": ["—", "crush it", "unlock", "level up", "AI-powered", "revolutionary"],
+    "examples": [
+      { "off": "Unlock your full potential with our revolutionary geography experience!", "on": "Nine short geography games, new every day." }
+    ]
+  }
+}
