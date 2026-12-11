@@ -100,7 +100,6 @@ export function lookFor(seed: string): string {
 export const randomLook = () => toLook(art.randomLook());
 export const myLook = () => savedLook() ?? DEFAULT;
 
-let drawn = 0;
 /** The traveller as an SVG. Decorative: whatever it sits beside carries the name. `zoom` crops to the head (for the builder's buttons). */
 export function traveller(look: string, size = 48, zoom = false): SVGSVGElement {
   const l = normalLook(look) ?? DEFAULT;
@@ -111,8 +110,8 @@ export function traveller(look: string, size = 48, zoom = false): SVGSVGElement 
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('class', 'traveller');
   svg.dataset.look = l;
-  // Each drawing's clip paths need ids no other drawing on the page uses.
-  svg.innerHTML = art.travellerMarkup(toParts(l), zoom).replace(/id="tv|url\(#tv/g, (m) => m.replace('tv', `tv${++drawn}-`));
+  // travellerMarkup numbers each drawing's clip paths, so many travellers can share a page.
+  svg.innerHTML = art.travellerMarkup(toParts(l), zoom);
   return svg;
 }
 

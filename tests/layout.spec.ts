@@ -73,6 +73,10 @@ test('the traveller builder: short ginger hair, eyes, glasses and a background, 
   await expect(card.getByRole('tab', { name: 'Hair', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(card.getByRole('button', { name: 'Hat: Explorer' })).toBeHidden();
   expect(await card.locator('.tv-thumb .traveller').first().getAttribute('data-look')).toMatch(/^.{10}0/);
+  // Over a hundred drawings on one page, each with its own clip paths.
+  const audit = await flameAudit(page);
+  expect(audit.dupes).toBe(0);
+  expect(audit.broken).toBe(0);
   await card.getByRole('button', { name: 'Hair: Short' }).click();
   await card.getByRole('tab', { name: 'Hair colour' }).click();
   await card.getByRole('button', { name: 'Hair colour: Ginger' }).click();
@@ -190,9 +194,13 @@ async function flameServer(page: Page) {
 }
 const flameAudit = (page: Page) =>
   page.evaluate(() => {
-    const ids = [...document.querySelectorAll('.streak-flame [id]')].map((e) => e.id);
-    const broken = [...document.querySelectorAll('.streak-flame [fill^="url("]')].filter((e) => {
-      const target = document.getElementById(e.getAttribute('fill')!.slice(5, -1));
+    const ids = [...document.querySelectorAll('.streak-flame [id], .traveller [id]')].map((e) => e.id);
+    // Every fill or clip that points at a gradient or clip path finds it inside its own drawing.
+    const refs = [...document.querySelectorAll('.streak-flame *, .traveller *')].flatMap((e) =>
+      ['fill', 'clip-path'].map((a) => e.getAttribute(a)).filter((v): v is string => !!v && v.startsWith('url(')).map((v) => [e, v.slice(5, -1)] as const),
+    );
+    const broken = refs.filter(([e, id]) => {
+      const target = document.getElementById(id);
       return !target || !e.closest('svg')!.contains(target);
     }).length;
     const moving = [...document.querySelectorAll('.streak-flame *')].filter((e) => getComputedStyle(e).animationName !== 'none').length;

@@ -66,7 +66,7 @@ export function streakFlame(days: number, height = 28): SVGSVGElement {
   const heat = level ? (level - 1) / 5 : 0; // 0 on day 1, 1 at 100 days
   const id = `sf${++instances}`;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg') as SVGSVGElement;
-  // Both boxes are 80:104 and put a globe a fifth of the box wide at the same spot.
+  // Both boxes are 80:104 and put the globe (half the box wide) at the same spot.
   svg.setAttribute('viewBox', level < 5 ? '-40 -72 80 104' : '-64 -128 128 166');
   svg.setAttribute('width', String(Math.round((height * 80) / 104)));
   svg.setAttribute('height', String(height));
