@@ -13,14 +13,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/((?!api/).*)",
       "has": [
         {
           "type": "host",
           "value": "globetrottergame.vercel.app"
         }
       ],
-      "destination": "https://playtrotle.com/:path*",
+      "destination": "https://playtrotle.com/$1",
       "permanent": true
     },
     {

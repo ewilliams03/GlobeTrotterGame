@@ -120,29 +120,32 @@ function gameBar(game: string) {
   const body = howto?.querySelector('.howto-body');
   if (!howto || !body) return;
   const sheet = document.createElement('dialog');
-  sheet.className = 'sheet howto-sheet';
+  sheet.className = 'gsheet howto-sheet';
   sheet.setAttribute('aria-labelledby', 'howto-title');
   const head = document.createElement('div');
-  head.className = 'sheet-head';
+  head.className = 'gsheet-head';
   const h2 = document.createElement('h2');
   h2.id = 'howto-title';
   h2.textContent = 'How to play';
   const close = document.createElement('button');
   close.type = 'button';
-  close.className = 'sheet-close';
+  close.className = 'gsheet-close';
   close.setAttribute('aria-label', 'Close');
   close.append(icon('close', 20));
   close.addEventListener('click', () => sheet.close());
   head.append(h2, close);
   const go = document.createElement('button');
   go.type = 'button';
-  go.className = 'btn btn-primary sheet-go';
+  go.className = 'btn btn-primary gsheet-go';
   go.textContent = "Let's play";
   go.addEventListener('click', () => sheet.close());
   sheet.append(head, body, go);
-  // A tap on the dimmed backdrop closes the sheet.
+  // A tap on the dimmed backdrop closes the sheet (a tap in the sheet's own padding doesn't).
   sheet.addEventListener('click', (e) => {
-    if (e.target === sheet) sheet.close();
+    if (e.target !== sheet) return;
+    const r = sheet.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside) sheet.close();
   });
   document.body.append(sheet);
   howto.remove();
@@ -162,10 +165,13 @@ function gameBar(game: string) {
   help.addEventListener('click', open);
   title.after(help);
 
-  // The first time someone opens a game, show them how it works.
+  // The first time someone opens a game, show them how it works. Anyone who has played it
+  // before (any saved state or stats for it on this device) already knows, and a game restored
+  // mid-round must never be covered by a sheet.
   const seen = load<string[]>('howto-seen', []);
   if (!seen.includes(game)) {
     save('howto-seen', [...seen, game]);
-    if (!/[?&]nohowto\b/.test(location.search) && !navigator.webdriver) requestAnimationFrame(open);
+    const played = Object.keys(localStorage).some((k) => k.startsWith(`gg:${game}:`));
+    if (!played && !/[?&]nohowto\b/.test(location.search) && !navigator.webdriver) requestAnimationFrame(open);
   }
 }

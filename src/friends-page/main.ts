@@ -165,7 +165,7 @@ async function signedIn(who: Me) {
   searchBox.setAttribute('role', 'search');
   searchBox.noValidate = true;
   const input = el('input', 'search-input');
-  Object.assign(input, { type: 'search', placeholder: 'Search by username', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
+  Object.assign(input, { type: 'search', maxLength: 20, placeholder: 'Search by username', autocomplete: 'off', spellcheck: false, enterKeyHint: 'search' });
   input.setAttribute('aria-label', 'Search by username');
   input.setAttribute('autocapitalize', 'off');
   const clear = iconButton('close', 'Clear search', 'icon-btn search-clear');

@@ -42,7 +42,7 @@ const BLOCKED = ['fuck', 'shit', 'cunt', 'bitch', 'nigg', 'retard', 'whore', 'sl
 // ...and blocked only as a whole name or a whole part between underscores ("Essex" and "cocktail" are fine).
 const BLOCKED_WORDS = new Set(['sex', 'dick', 'cock', 'fag', 'spic', 'kike', 'chink', 'rape', 'rapist', 'kkk', 'cum', 'ass', 'tits', 'nude', 'nudes', 'sexy', 'anal']);
 // Real places that contain a blocked string.
-const PLACES = ['scunthorpe', 'penistone'];
+const PLACES = ['scunthorpe', 'penistone', 'peniscola', 'bitche', 'retardant'];
 const unleet = (s) => s.toLowerCase().replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't');
 export function nameProblem(name) {
   if (typeof name !== 'string' || !UNAME.test(name)) return 'Use 3 to 20 letters, numbers or underscores.';
@@ -65,7 +65,7 @@ export function cleanText(v, max) {
   if (typeof v !== 'string') return '';
   const plain = v
     .normalize('NFC')
-    .replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ')
+    .replace(/(?![\u200D\u{E0020}-\u{E007F}])[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   return [...plain].slice(0, max).join('').trim();
@@ -74,7 +74,8 @@ export function cleanText(v, max) {
 /** The username blocklist, applied word by word to free text. */
 export function textProblem(text) {
   const words = unleet(text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')).split(/[^a-z0-9]+/).filter(Boolean);
-  for (const w of words) {
+  for (const [i, w] of words.entries()) {
+    if (w === 'cum' && words[i + 1] === 'laude') continue; // "magna cum laude"
     const checked = PLACES.reduce((t, p) => t.split(p).join(''), w);
     if (BLOCKED.some((b) => checked.includes(b)) || BLOCKED_WORDS.has(w)) return "That has a word that isn't allowed. Try something else.";
   }
@@ -473,7 +474,8 @@ export const friendActions = {
   async declineFriend(user, body) {
     if (!user) return json(401, { error: 'Not signed in.' });
     if (!UID.test(String(body.id))) return json(400, { error: 'Bad request.' });
-    await pipeline([['SREM', `acct:reqin:${user.uid}`, body.id], ['SREM', `acct:reqout:${body.id}`, user.uid]]);
+    // Only your side: the sender still sees "Requested", so a decline is never announced.
+    await pipeline([['SREM', `acct:reqin:${user.uid}`, body.id]]);
     return json(200, { ok: true });
   },
 
