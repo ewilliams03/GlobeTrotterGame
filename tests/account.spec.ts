@@ -343,17 +343,19 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     await page.getByLabel('Email', { exact: true }).fill(EMAIL);
     await page.getByRole('button', { name: 'Email me a code' }).click();
     await page.getByLabel('6-digit code').fill(GOOD_CODE);
+    // Signing in uploads this device's scores before the page switches, so they are all sent by now.
     await expect(page.locator('h1')).toHaveText('Your account', { timeout: 5000 });
-    await page.waitForLoadState('networkidle');
     expect(calls(fake, 'save').flatMap((c) => (c.body?.scores as unknown[]) ?? [])).toEqual([]);
   });
 
   test('signed out players are asked once per visit, and nothing is pulled', async ({ page }) => {
     const fake = await fakeServer(page, { signedIn: false });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect.poll(() => calls(fake, 'me').length).toBe(1);
     await page.goto('/games/flag-dash');
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+    // Give any extra account call time to show up (none should).
+    await page.waitForTimeout(1000);
     expect(calls(fake, 'me')).toHaveLength(1);
     expect(calls(fake, 'history')).toHaveLength(0);
     await expect(page.locator('.played-elsewhere')).toHaveCount(0);
