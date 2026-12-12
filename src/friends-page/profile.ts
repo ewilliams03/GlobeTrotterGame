@@ -4,6 +4,7 @@ import { friendProfile, nudge, removeFriend, ApiError, type Friend } from '../sh
 import { GAMES, type GameId } from '../shared/grades';
 import { traveller, lookFor } from '../shared/avatar';
 import { haptic } from '../shared/haptics';
+import { shareNudge, nudgeShareNote } from '../shared/share';
 import { liveStreak } from '../shared/friends';
 import { el, button, errText, flag, countryName, row, group, sheet } from '../account/ui';
 
@@ -48,13 +49,17 @@ export function openFriend(f: Friend, day: string, onChange: () => void) {
   } else {
     const p = el('p', 'fp-muted', streak >= 1 ? `Hasn’t played yet today. Their ${streak}-day streak is at risk.` : 'Hasn’t played yet today.');
     today.append(p);
-    if (f.nudgeable || f.nudged) {
+    {
       const b = button(f.nudged ? 'Nudged' : `Nudge ${shown}`, 'btn btn-sm');
       b.disabled = f.nudged;
       const status = el('p', 'fr-status');
       status.setAttribute('role', 'status');
       b.addEventListener('click', async () => {
         haptic.tap();
+        if (!f.nudgeable && !f.nudged) {
+          status.textContent = nudgeShareNote(await shareNudge(), shown);
+          return;
+        }
         b.disabled = true;
         try {
           const r = await nudge(f.id, day);

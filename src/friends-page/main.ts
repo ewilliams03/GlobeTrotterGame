@@ -16,6 +16,7 @@ import { readToday } from '../shared/grades';
 import { streakNow } from '../shared/streak';
 import { dayKey } from '../shared/daily';
 import { haptic } from '../shared/haptics';
+import { shareNudge, nudgeShareNote } from '../shared/share';
 import { refreshTabFace } from '../shared/nav';
 import { el, button, errText, uiIcon, iconButton, row, group, appBar, statusLine } from '../account/ui';
 import { openFriend } from './profile';
@@ -304,12 +305,16 @@ async function signedIn(who: Me) {
     const f = r.friend;
     // The streak stays in sight, with a nudge beside it while it's at risk.
     if (r.streak >= 1) side.append(streakBadge(r.streak));
-    if (f && !played.length && (f.nudgeable || f.nudged)) {
+    if (f && !played.length) {
       const b = button(f.nudged ? 'Nudged' : 'Nudge', 'btn fr-nudge');
       b.disabled = f.nudged;
       b.setAttribute('aria-label', f.nudged ? `Nudged ${r.name}` : `Nudge ${r.name} to play today`);
       b.addEventListener('click', async () => {
         haptic.tap();
+        if (!f.nudgeable && !f.nudged) {
+          status.textContent = nudgeShareNote(await shareNudge(), r.name);
+          return;
+        }
         b.disabled = true;
         try {
           const res = await nudge(f.id, day);

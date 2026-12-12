@@ -18,6 +18,8 @@ import { randomBytes } from 'node:crypto';
 import { pipeline } from './redis.js';
 import { allow, json } from './auth.js';
 import { devicesOf, sendTo, pushReady } from './push.js';
+import { mailReady, sendNudgeEmail } from './mail.js';
+import { decryptEmail } from './auth.js';
 import { COUNTRY_CODES } from './countries.js';
 
 export const MAX_FRIENDS = 200;
@@ -321,7 +323,7 @@ export const friendActions = {
     const res = list.length
       ? await pipeline(
           list.flatMap((id) => [
-            ['HMGET', `acct:user:${id}`, 'uname', 'streak', 'sday', 'avatar', 'dname'],
+            ['HMGET', `acct:user:${id}`, 'uname', 'streak', 'sday', 'avatar', 'dname', 'news'],
             ['HMGET', `acct:scores:${id}`, ...fields],
             ['SCARD', `acct:push:${id}`],
             ['EXISTS', `nudge:${user.uid}:${id}:${day}`],
@@ -330,13 +332,13 @@ export const friendActions = {
       : [];
     const friends = [];
     list.forEach((id, i) => {
-      const [[name, streak, sday, avatar, dname] = [], scores = [], devices, nudged] = res.slice(i * 4, i * 4 + 4);
+      const [[name, streak, sday, avatar, dname, news] = [], scores = [], devices, nudged] = res.slice(i * 4, i * 4 + 4);
       if (!name) return; // account deleted
       const today = {};
       GAMES.forEach((g, j) => {
         if (scores?.[j] != null) today[g] = Number(scores[j]);
       });
-      friends.push({ id, name, display: dname || null, avatar: avatar || null, streak: Number(streak) || 0, sday: sday || null, today, nudgeable: Number(devices) > 0 && pushReady(), nudged: Number(nudged) > 0 });
+      friends.push({ id, name, display: dname || null, avatar: avatar || null, streak: Number(streak) || 0, sday: sday || null, today, nudgeable: (Number(devices) > 0 && pushReady()) || (news === '1' && mailReady()), nudged: Number(nudged) > 0 });
     });
     // Keep the search index in step for accounts named before it existed.
     if (uname) await pipeline([['ZADD', 'acct:unames', 'NX', 0, String(uname).toLowerCase()]]);
@@ -521,7 +523,7 @@ export const friendActions = {
     const [first] = await pipeline([['SET', `nudge:${user.uid}:${body.id}:${body.day}`, '1', 'NX', 'EX', 172_800]]);
     if (first !== 'OK') return json(409, { error: 'Already nudged today.' });
     // A friend can be nudged by many people: at most 5 notifications a day reach them.
-    const [[streak, sday], got] = await pipeline([['HMGET', `acct:user:${body.id}`, 'streak', 'sday'], ['INCR', `nudged:${body.id}:${body.day}`], ['EXPIRE', `nudged:${body.id}:${body.day}`, 172_800]]).then((r) => [r[0], r[1]]);
+    const [[streak, sday, news, enc], got] = await pipeline([['HMGET', `acct:user:${body.id}`, 'streak', 'sday', 'news', 'enc'], ['INCR', `nudged:${body.id}:${body.day}`], ['EXPIRE', `nudged:${body.id}:${body.day}`, 172_800]]).then((r) => [r[0], r[1]]);
     let sent = 0;
     if (Number(got) <= 5 && pushReady()) {
       const alive = sday && dayAfter(sday) >= body.day && Number(streak) >= 2;
@@ -532,6 +534,16 @@ export const friendActions = {
         tag: `nudge-${user.uid}`,
       };
       for (const id of await devicesOf(body.id)) if (await sendTo(id, payload)) sent++;
+    }
+    // No phone reached: friends who chose Trotle emails get one nudge email a day instead.
+    if (!sent && Number(got) <= 5 && news === '1' && enc && mailReady()) {
+      const [claim] = await pipeline([['SET', `mail:nudge:${body.id}:${body.day}`, '1', 'NX', 'EX', 172_800]]);
+      if (claim === 'OK') {
+        const email = decryptEmail(enc);
+        const alive = Boolean(sday && dayAfter(sday) >= body.day && Number(streak) >= 2);
+        if (email && (await sendNudgeEmail(email, body.id, myName, alive ? Number(streak) : 0))) sent++;
+        else await pipeline([['DEL', `mail:nudge:${body.id}:${body.day}`]]);
+      }
     }
     return json(200, { ok: true, delivered: sent > 0 });
   },

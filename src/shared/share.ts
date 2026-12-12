@@ -98,3 +98,16 @@ async function send(text: string): Promise<'shared' | 'copied' | 'cancelled' | '
 
 export const shareText = (raw: string) => send(withExtras(raw));
 export const shareDay = () => send(dayText());
+
+/** A nudge sent from your own phone (share sheet, else clipboard), for friends with no reminders on. */
+export const shareNudge = () => send(`Your move on Trotle today. ${location.origin}/?src=nudge&c=share`);
+
+/** What to tell the player after a share-sheet nudge. */
+export const nudgeShareNote = (res: string, name: string) =>
+  res === 'copied'
+    ? `${name} hasn’t turned on reminders, so a message is copied. Paste it to them.`
+    : res === 'failed'
+      ? `${name} hasn’t turned on reminders yet. Send them the link yourself.`
+      : res === 'shared'
+        ? 'Sent from your phone.'
+        : '';

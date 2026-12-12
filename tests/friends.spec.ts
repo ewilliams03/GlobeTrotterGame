@@ -120,7 +120,14 @@ test.describe('friends', () => {
     await expect(priya).toContainText('Hasn’t played yet. Streak at risk.');
     const lee = rows.filter({ hasText: 'lee' });
     await expect(lee.locator('.fr-streak')).toHaveCount(0); // a broken streak isn't shown
-    await expect(lee.getByRole('button', { name: /Nudge/ })).toHaveCount(0); // reminders off
+    // Reminders off: the nudge goes out from your own phone instead (share sheet, else clipboard).
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
+    });
+    await lee.getByRole('button', { name: 'Nudge lee to play today' }).click();
+    await expect(lee.locator('.fr-status')).toContainText('hasn’t turned on reminders');
+    expect(callsTo(fake, 'nudge')).toHaveLength(0);
     await expect(rows.filter({ hasText: 'You' })).toHaveCount(1);
 
     const nudge = priya.getByRole('button', { name: 'Nudge Priya to play today' });

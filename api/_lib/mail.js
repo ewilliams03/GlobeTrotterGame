@@ -159,3 +159,29 @@ export async function sendStreakEmail(email, uid, streak) {
   }).catch(() => null);
   return Boolean(r?.ok);
 }
+
+/** A friend's nudge, for players with no phone reminders who chose Trotle emails. At most one a day. */
+export async function sendNudgeEmail(email, uid, fromName, streak) {
+  if (!mailReady()) return false;
+  const unsub = unsubUrl(uid);
+  const text = [
+    streak >= 2
+      ? `${fromName} nudged you on Trotle. Play any game today to keep your ${streak}-day streak.`
+      : `${fromName} nudged you on Trotle. Today's puzzles are ready.`,
+    '',
+    `Play now: ${site()}/?src=email&c=nudge`,
+    '',
+    'You get this because a friend nudged you and you asked for Trotle emails. One nudge email a day at most.',
+    `Stop these emails: ${unsub}`,
+    '',
+    `Trotle, ${process.env.MAIL_ADDRESS.trim()}`,
+  ].join('\n');
+  const r = await resend('POST', '/emails', {
+    from: process.env.NEWS_FROM || 'Trotle <hello@playtrotle.com>',
+    to: [email],
+    subject: `${fromName} nudged you to play Trotle today`,
+    text,
+    headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  }).catch(() => null);
+  return Boolean(r?.ok);
+}
