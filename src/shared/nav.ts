@@ -132,20 +132,46 @@ function gameBar(game: string) {
   close.className = 'gsheet-close';
   close.setAttribute('aria-label', 'Close');
   close.append(icon('close', 20));
-  close.addEventListener('click', () => sheet.close());
+  // Older iPhones (before iOS 15.4) have no dialog.showModal(): there the sheet is shown with the
+  // open attribute and a fallback style, and Escape and the buttons close it the same way.
+  const modal = typeof sheet.showModal === 'function';
+  if (!modal) sheet.classList.add('is-fallback');
+  let opener: HTMLElement | null = null;
+  const shut = () => {
+    if (modal) return sheet.close();
+    if (!sheet.hasAttribute('open')) return;
+    sheet.removeAttribute('open');
+    opener?.focus();
+  };
+  if (!modal) {
+    sheet.addEventListener('keydown', (e) => e.key === 'Escape' && shut());
+    // The fallback backdrop is only a shadow, so a tap outside the sheet would reach the game:
+    // catch it first, close the sheet and keep the game from seeing it.
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (!sheet.hasAttribute('open') || sheet.contains(e.target as Node)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        shut();
+      },
+      true,
+    );
+  }
+  close.addEventListener('click', shut);
   head.append(h2, close);
   const go = document.createElement('button');
   go.type = 'button';
   go.className = 'btn btn-primary gsheet-go';
   go.textContent = "Let's play";
-  go.addEventListener('click', () => sheet.close());
+  go.addEventListener('click', shut);
   sheet.append(head, body, go);
   // A tap on the dimmed backdrop closes the sheet (a tap in the sheet's own padding doesn't).
   sheet.addEventListener('click', (e) => {
     if (e.target !== sheet) return;
     const r = sheet.getBoundingClientRect();
     const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-    if (!inside) sheet.close();
+    if (!inside) shut();
   });
   document.body.append(sheet);
   howto.remove();
@@ -160,7 +186,11 @@ function gameBar(game: string) {
   help.setAttribute('aria-haspopup', 'dialog');
   help.append(icon('help', 22));
   const open = () => {
-    if (!sheet.open) sheet.showModal();
+    if (sheet.hasAttribute('open')) return;
+    if (modal) return sheet.showModal();
+    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    sheet.setAttribute('open', '');
+    close.focus();
   };
   help.addEventListener('click', open);
   title.after(help);

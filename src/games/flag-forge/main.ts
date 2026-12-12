@@ -579,8 +579,29 @@ function render() {
 type Tool = 'layout' | 'colours' | 'symbol';
 function showTool(tool: Tool) {
   $('tools').dataset.tab = tool;
-  $('tool-tabs').querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tool)));
+  $('tool-tabs').querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((t) => {
+    const on = t.dataset.tab === tool;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1; // one tab stop for the list; arrow keys move within it
+  });
 }
+// Screen readers hear the tools as tab panels only while the tabs are on screen (phones).
+// On a laptop all three tools show at once, so they stay plain labelled groups.
+const phoneTools = matchMedia('(max-width: 640px)');
+function syncToolPanels() {
+  const asTabs = phoneTools.matches;
+  $('tools').querySelectorAll<HTMLElement>('.tool').forEach((panel) => {
+    if (asTabs) {
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', `tab-${panel.dataset.tool}`);
+    } else {
+      panel.removeAttribute('role');
+      panel.removeAttribute('aria-labelledby');
+    }
+  });
+}
+syncToolPanels();
+phoneTools.addEventListener('change', syncToolPanels);
 $('tool-tabs').addEventListener('click', (e) => {
   const tab = (e.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
   if (!tab || tab.getAttribute('aria-selected') === 'true') return;

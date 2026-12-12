@@ -749,6 +749,26 @@ img, svg { -webkit-touch-callout: none; }
 .gsheet-close:active { transform: scale(0.92); }
 .howto-sheet .howto-body { display: grid; gap: 12px; padding: 0; color: var(--ink-2); font-size: 1.02rem; animation: none; max-width: none; }
 .gsheet-go { width: 100%; margin-top: 22px; }
+/* Browsers without dialog.showModal() (iPhones before iOS 15.4): the sheet floats over the page,
+   with a wide shadow standing in for the backdrop. */
+.gsheet.is-fallback {
+  position: fixed;
+  top: 7vh;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: block;
+  max-height: 86vh;
+  box-shadow: 0 0 0 100vmax rgba(20, 24, 40, 0.38), 0 30px 80px -20px rgba(20, 24, 40, 0.45);
+}
+.gsheet.is-fallback:not([open]) { display: none; }
+/* Those Safaris also predate oklch(), so the sheet gets plain colours there. */
+@supports not (color: oklch(0% 0 0)) {
+  .gsheet.is-fallback { background: #f8f5ee; color: #1c1f2a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .gsheet.is-fallback { background: #121520; color: #f1eee7; }
+  }
+}
 @media (max-width: 640px) {
   .gsheet {
     width: 100%;
@@ -769,6 +789,7 @@ img, svg { -webkit-touch-callout: none; }
     background: var(--paper-3);
   }
   .gsheet[open] { animation: sheet-up 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+  .gsheet.is-fallback { top: auto; bottom: 0; }
   @keyframes sheet-up { from { transform: translateY(100%); } }
 }
 
