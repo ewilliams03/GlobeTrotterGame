@@ -820,8 +820,12 @@ function renderResult() {
   startCountdown();
 }
 
+/** One round out of 100 as a coloured square and the score, for the share text. */
+const roundMark = (s: number) => `${s >= 80 ? '🟩' : s >= 50 ? '🟨' : s > 0 ? '🟧' : '⬛'} ${s}`;
+
 function shareString(): string {
-  const parts = rounds.map((r, i) => `${r.name} ${roundScore(state.attempts[i])}`).join(' · ');
+  // Round scores only: naming today's countries would give the puzzle away to anyone who hasn't played.
+  const parts = rounds.map((_, i) => roundMark(roundScore(state.attempts[i]))).join(' · ');
   const hints = hintsUsed() ? [`${hintsUsed()} ${hintsUsed() === 1 ? 'hint' : 'hints'} used`] : [];
   return [`Outline Drop No. ${puzzleNo} · ${score()}/${MAX}`, parts, ...hints, `${location.origin}/games/outline-sketch`].join('\n');
 }
