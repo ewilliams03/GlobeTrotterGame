@@ -247,13 +247,53 @@ export function layoutTray(answer: Layout, seed: string): (LayoutDef & { id: Lay
   return LAYOUTS.filter((l) => picked.has(l.id));
 }
 
-/** Six symbols: none, coat of arms, the right one, and others. */
+/**
+ * Symbols that look alike once drawn small. A many-pointed star (Nauru, the Marshall Islands) looks like
+ * a sun, and a sun's disc like a plain disc, so a tray never offers one of these next to the right answer.
+ */
+export const LOOKALIKES: Partial<Record<Symbol, Symbol[]>> = { star: ['sun'], sun: ['star', 'disc'], disc: ['sun'] };
+
+/** Six symbols: none, coat of arms, the right one, and others that don't look like it. */
 export function symbolTray(answer: Symbol, seed: string) {
   const shuffle = seeded(`symbols:${seed}`);
   const picked = new Set<Symbol>(['none', 'emblem', answer]);
-  for (const s of shuffle(SYMBOLS.filter((s) => !picked.has(s.id)))) {
+  const tooClose = new Set(LOOKALIKES[answer] ?? []);
+  for (const s of shuffle(SYMBOLS.filter((s) => !picked.has(s.id) && !tooClose.has(s.id)))) {
     if (picked.size >= SYMBOL_CHOICES) break;
     picked.add(s.id);
   }
   return SYMBOLS.filter((s) => picked.has(s.id));
+}
+
+/* ---------- Scoring ---------- */
+export interface Check {
+  label: string;
+  ok: boolean;
+  detail: string;
+}
+const STRIPES: Layout[] = ['h2', 'h3', 'v2', 'v3', 'h121', 'v121'];
+
+/** One check per part of the flag. Each part is judged on its own: a white symbol is the right colour even if the symbol isn't. */
+export function evaluate(target: Spec, guess: Spec): Check[] {
+  const checks: Check[] = [];
+  const tl = layoutOf(target.layout);
+  checks.push({ label: 'Layout', ok: guess.layout === target.layout, detail: tl.label });
+  // Stripes in the right order still count when only the direction is wrong (three across for three
+  // down, say): the layout check already takes the point for that.
+  const striped = (l: Layout) => STRIPES.includes(l);
+  const sameSlots =
+    guess.layout === target.layout || (striped(guess.layout) && striped(target.layout) && layoutOf(guess.layout).slots.length === tl.slots.length);
+  tl.slots.forEach((slot, i) => {
+    const want = target.colors[i] as Colour;
+    checks.push({ label: `${slot} colour`, ok: sameSlots && guess.colors[i] === want, detail: COLOUR_NAME[want] });
+  });
+  checks.push({ label: 'Symbol', ok: guess.symbol === target.symbol, detail: symbolOf(target.symbol).label });
+  if (symbolOf(target.symbol).coloured && target.symbolColor) {
+    checks.push({
+      label: 'Symbol colour',
+      ok: symbolOf(guess.symbol).coloured && guess.symbolColor === target.symbolColor,
+      detail: COLOUR_NAME[target.symbolColor],
+    });
+  }
+  return checks;
 }

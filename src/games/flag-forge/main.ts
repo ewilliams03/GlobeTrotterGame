@@ -12,7 +12,7 @@ import { showGrade } from '../../shared/grades';
 import { addTestReset } from '../../shared/testing';
 import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop } from '../../shared/session';
 import { loadToday, showLoadError } from '../../shared/bank';
-import { COLOURS, COLOUR_NAME, HEX, SYMBOLS, LAYOUTS, layoutOf, symbolOf, drawFlag, layoutTray, symbolTray, type Colour, type Layout, type Spec } from './shapes';
+import { COLOURS, COLOUR_NAME, HEX, SYMBOLS, LAYOUTS, layoutOf, symbolOf, drawFlag, layoutTray, symbolTray, evaluate, type Check, type Colour, type Layout, type Spec } from './shapes';
 
 /* ---------- Model ---------- */
 interface Flag {
@@ -35,7 +35,6 @@ interface State {
 }
 
 /** Plain stripes: the right colours in the wrong direction still score. */
-const STRIPES: Layout[] = ['h2', 'h3', 'v2', 'v3', 'h121', 'v121'];
 const FREE_HINTS = 3;
 
 const flagUrls = import.meta.glob('/node_modules/flag-icons/flags/4x3/*.svg', {
@@ -108,31 +107,7 @@ $('puzzle-meta').textContent = `No. ${puzzleNo} · ${new Intl.DateTimeFormat(und
   month: 'short',
 }).format(new Date())}`;
 
-/* ---------- Scoring ---------- */
-interface Check {
-  label: string;
-  ok: boolean;
-  detail: string;
-}
-function evaluate(target: Spec, guess: Spec): Check[] {
-  const checks: Check[] = [];
-  const tl = layoutOf(target.layout);
-  checks.push({ label: 'Layout', ok: guess.layout === target.layout, detail: tl.label });
-  // Stripes in the right order still count when only the direction is wrong (three across for three
-  // down, say): the layout check already takes the point for that.
-  const striped = (l: Layout) => STRIPES.includes(l);
-  const sameSlots =
-    guess.layout === target.layout || (striped(guess.layout) && striped(target.layout) && layoutOf(guess.layout).slots.length === tl.slots.length);
-  tl.slots.forEach((slot, i) => {
-    const want = target.colors[i] as Colour;
-    checks.push({ label: `${slot} colour`, ok: sameSlots && guess.colors[i] === want, detail: COLOUR_NAME[want] });
-  });
-  checks.push({ label: 'Symbol', ok: guess.symbol === target.symbol, detail: symbolOf(target.symbol).label });
-  if (symbolOf(target.symbol).coloured && target.symbolColor) {
-    checks.push({ label: 'Symbol colour', ok: guess.symbol === target.symbol && guess.symbolColor === target.symbolColor, detail: COLOUR_NAME[target.symbolColor] });
-  }
-  return checks;
-}
+/* ---------- Scoring (evaluate lives in shapes.ts so the tests can check it) ---------- */
 const scoreOf = (checks: Check[]) => Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
 
 /* ---------- Rendering ---------- */
