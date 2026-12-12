@@ -1,5 +1,5 @@
 // After a game: one tap into the next one. The games still to play today, most popular first,
-// right under the Share button, so players go game to game without a trip back home.
+// under Home and Share, so players go game to game without a trip back home.
 import { readToday, type GameId } from './grades';
 import { unplayed, thumbOf, POPULAR } from './games';
 import { shareDay } from './share';
@@ -69,8 +69,8 @@ export function upNext(result: HTMLElement, game: GameId) {
     parts.push(p);
   }
 
-  // Two or more games played: one message with the whole day.
-  if (played >= 2) {
+  // Every game played: one message with the whole day.
+  if (!left.length && played >= 2) {
     const day = document.createElement('button');
     day.type = 'button';
     day.className = 'btn btn-quiet up-next-day';
@@ -84,10 +84,5 @@ export function upNext(result: HTMLElement, game: GameId) {
     parts.push(day);
   }
 
-  const all = document.createElement('a');
-  all.className = 'up-next-all';
-  all.href = '/';
-  all.textContent = 'All games';
-  parts.push(all);
   box.replaceChildren(...parts);
 }

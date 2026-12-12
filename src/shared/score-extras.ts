@@ -1,14 +1,11 @@
-// Extras under the grade on a finished game: how the score compares with today's players,
-// the player's own history when signed in, and a quiet offer to save scores when not.
+// Extras on a finished game: how the score compares with today's players, a few numbers from the
+// player's own history when signed in, and a one-line offer to save scores when not.
 import './account.css';
-import { playedElsewhere, type GameId } from './grades';
-import { betterThan, accountsEnabled, signedInHint, saveScores, history, pastFor, passkeysAvailable, biometricName, addPasskey, isCancel, me, ApiError } from './account';
+import { topShare, type GameId } from './grades';
+import { betterThan, accountsEnabled, signedInHint, saveScores, history, passkeysAvailable, biometricName, addPasskey, isCancel, me, ApiError, type Score } from './account';
 import { load, save } from './storage';
 import { icon } from './icons';
-import { streakNow, streakLabel } from './streak';
-import { traveller, myLook } from './avatar';
-import { streakFlame } from './flame';
-import { reminderControl, reminderState } from './reminders';
+import { streakNow } from './streak';
 
 const SNOOZE = 'save-snooze';
 const SNOOZE_DAYS = 14;
@@ -20,75 +17,59 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
   return n;
 };
 
+/** Where the extras go: in the result's action column, under Home and Share. */
+const slot = (box: HTMLElement) => box.closest('.result')?.querySelector<HTMLElement>('.result-actions') ?? box.parentElement!;
+
 export async function enhance(box: HTMLElement, game: GameId, pct: number, day: string) {
-  const info = box.querySelector('.grade-info');
-  if (!info) return;
-
   // 1. Everyone: today's standing.
-  const rank = el('p', 'grade-rank');
-  rank.textContent = ' ';
-  info.append(rank);
-  void betterThan(game, pct).then((n) => {
-    rank.replaceChildren('Better than ', Object.assign(el('strong'), { textContent: `${n}%` }), " of today's players");
-  });
+  const rank = box.querySelector<HTMLElement>('.grade-rank');
+  if (rank) void betterThan(game, pct).then((n) => rank.replaceChildren('Top ', Object.assign(el('strong'), { textContent: `${topShare(n)}%` }), ' of players today'));
 
-  // Everyone: the daily streak, and an offer of a reminder so it doesn't break.
-  const s = streakNow();
-  // Your Trotle streak (any game counts); the Game streak tile below is this game's own.
-  const streakLine = el('p', 'grade-streak');
-  streakLine.append(
-    traveller(myLook(), 32),
-    streakFlame(Math.max(1, s.current), 34),
-    el('span', 'grade-streak-text', s.current >= 2 ? `${streakLabel(s)} on Trotle. Come back tomorrow to make it ${s.current + 1}.` : 'Day 1 of your Trotle streak. Come back tomorrow to make it 2.'),
-  );
-  info.append(streakLine);
-  const remind = reminderState() === 'off' || reminderState() === 'install-first' ? reminderControl(s.current >= 2 ? `Don't lose your ${s.current}-day streak: get a reminder in the evening if you haven't played.` : 'Get a reminder in the evening so you keep your streak going.') : null;
-  if (remind) box.after(remind);
-
-  // 2. Signed in: save today's score and compare with past days.
-  const mine = el('p', 'grade-mine');
-  info.append(mine);
-  // A replay of a game already played on another device: the first score is the one saved.
-  if (playedElsewhere(game, day)) {
-    await showMine(mine, game, pct, day, 'Your first score today is the one saved to your account.');
-    return;
-  }
+  // 2. Signed in: save today's score and show a few numbers from past days.
   // The hint can be missing while the sign-in cookie is still good, so ask the server when unsure.
   if (signedInHint() || (await me().catch(() => ({ signedIn: false }))).signedIn) {
     try {
       await saveScores([{ day, game, pct }]);
-      await showMine(mine, game, pct, day);
+      slot(box).append(await historyTiles(game, pct, day));
       return;
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 401)) {
-        mine.textContent = "Couldn't save this one to your account. It's still kept on this device.";
+        slot(box).append(el('p', 'result-history-note', "Couldn't save this one to your account. It's still kept on this device."));
         return;
       }
       /* signed out somewhere else: fall through to the offer */
     }
   }
-  mine.remove();
 
-  // 3. Not signed in: a small, dismissible offer below the grade.
+  // 3. Not signed in: a one-line, dismissible offer.
   const snoozed = load<number>(SNOOZE, 0);
   if (snoozed && Date.now() - snoozed < SNOOZE_DAYS * 86_400_000) return;
   if (!(await accountsEnabled())) return;
-  box.after(offer(game, pct, day));
+  slot(box).append(offer(game, pct, day));
 }
 
-async function showMine(p: HTMLElement, game: GameId, pct: number, day: string, firstText = "Saved to your account. From tomorrow you'll see how each day compares.") {
-  const past = pastFor(await history().catch(() => []), game, day);
-  if (!past) {
-    p.textContent = firstText;
-    return;
+/** Your average and best in this game (today included), and your Trotle streak. */
+async function historyTiles(game: GameId, pct: number, day: string): Promise<HTMLElement> {
+  const scores: Score[] = await history().catch(() => []);
+  const byDay = new Map<string, number>();
+  for (const s of scores) if (s.game === game) byDay.set(s.day, s.pct);
+  byDay.set(day, byDay.get(day) ?? pct);
+  const all = [...byDay.values()];
+  const avg = Math.round(all.reduce((a, b) => a + b, 0) / all.length);
+  const best = Math.max(...all);
+  const streak = Math.max(1, streakNow().current);
+  const dl = el('dl', 'result-history');
+  dl.setAttribute('aria-label', 'Your history');
+  for (const [label, value] of [
+    ['Your average', `${avg}%`],
+    [pct >= best && all.length > 1 ? 'New best' : 'Your best', `${best}%`],
+    ['Day streak', String(streak)],
+  ]) {
+    const d = el('div');
+    d.append(el('dt', '', label), el('dd', '', value));
+    dl.append(d);
   }
-  const diff = pct - past.avg;
-  const trend = diff > 0 ? `${diff} points above` : diff < 0 ? `${-diff} points below` : 'right on';
-  p.replaceChildren(
-    `${trend} your average of ${past.avg}%`,
-    el('span', 'grade-mine-sep', ' · '),
-    pct > past.best ? 'a new personal best!' : `best ${past.best}%`,
-  );
+  return dl;
 }
 
 function offer(game: GameId, pct: number, day: string): HTMLElement {
@@ -97,7 +78,7 @@ function offer(game: GameId, pct: number, day: string): HTMLElement {
   const open = el('button', 'save-offer-open');
   open.type = 'button';
   open.setAttribute('aria-expanded', 'false');
-  open.append(el('span', 'save-offer-title', 'Keep your scores?'), el('span', 'save-offer-sub', 'Save them with your email and see how you improve.'));
+  open.append(el('span', 'save-offer-title', 'Save your scores'), el('span', 'save-offer-sub', 'Free. See your average, best and streak.'));
   const close = el('button', 'save-offer-close');
   close.type = 'button';
   close.setAttribute('aria-label', 'Not now');
@@ -136,9 +117,7 @@ async function done(game: GameId, pct: number, day: string): Promise<HTMLElement
   const out = el('div', 'save-done');
   const title = el('p', 'save-done-title', 'Saved. Your scores now follow you to any device.');
   title.tabIndex = -1;
-  const mine = el('p', 'save-done-sub');
-  out.append(title, mine);
-  await showMine(mine, game, pct, day, "From tomorrow you'll see how each day compares with your usual.").catch(() => mine.remove());
+  out.append(title, await historyTiles(game, pct, day));
   // Offer Face ID / Touch ID / Windows Hello for next time, if this device has it and none is set up.
   const [can, who] = await Promise.all([passkeysAvailable(), me(true).catch(() => ({ signedIn: false, passkeys: 0 }))]);
   if (can && who.signedIn && !who.passkeys) {

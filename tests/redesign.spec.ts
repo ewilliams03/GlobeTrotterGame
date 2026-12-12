@@ -26,7 +26,7 @@ test('home: Play now goes straight into the most popular game not yet played', a
   expect(problems).toEqual([]);
 });
 
-test('result: Up next links to games still to play, and today\'s scores share as one message', async ({ page, problems }, info) => {
+test('result: Up next links to games still to play; once all are done, today\'s scores share as one message', async ({ page, problems }, info) => {
   await page.goto('/');
   await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ 'globe-links': { pct: 91, grade: 'A' } })), `gg:summary:${today()}`);
   await page.goto('/games/flag-dash');
@@ -38,23 +38,40 @@ test('result: Up next links to games still to play, and today\'s scores share as
   await expect(next.locator('.up-next-row').first()).toHaveAttribute('href', '/games/fact-or-fib');
   await expect(next.locator('.up-next-row')).toHaveCount(3);
   await expect(next.locator('.up-next-head')).toContainText('7 left today');
-  const day = next.getByRole('button', { name: /Share today's 2 scores/ });
-  await expect(day).toBeVisible();
+  // Games still to play: no extra share button, just the next games.
+  await expect(next.getByRole('button', { name: /Share today's/ })).toHaveCount(0);
   if (info.project.name === 'laptop') {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.locator('#share').click();
     const one = await page.evaluate(() => navigator.clipboard.readText());
     expect(one.startsWith('🌍 Trotle · Flag Dash #')).toBe(true);
     expect(one).toMatch(/\n🟥|\n🟩|\n🟦|\n🟨/);
+  }
+  await next.locator('.up-next-row').first().click();
+  await expect(page).toHaveURL(/\/games\/fact-or-fib$/);
+
+  // Every other game played: the last result offers the whole day as one message.
+  const others = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'country-craft', 'countrygories'];
+  await page.evaluate(
+    ([key, ids]) => localStorage.setItem(key as string, JSON.stringify(Object.fromEntries((ids as string[]).map((id) => [id, { pct: 91, grade: 'A' }])))),
+    [`gg:summary:${today()}`, others] as const,
+  );
+  await page.goto('/games/flag-dash');
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('gg:flag-dash:day')).forEach((k) => localStorage.removeItem(k)));
+  await page.reload();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
+  await expect(page.locator('#result .up-next-head')).toContainText('All done for today');
+  const day = page.locator('#result .up-next').getByRole('button', { name: /Share today's 9 scores/ });
+  await expect(day).toBeVisible();
+  if (info.project.name === 'laptop') {
     await day.click();
     await expect(page.locator('#result-msg')).toContainText("Today's scores copied");
     const all = await page.evaluate(() => navigator.clipboard.readText());
-    expect(all).toContain('2 of 9 games');
+    expect(all).toContain('9 of 9 games');
     expect(all).toContain('Globe Links · A');
     expect(all).toContain('Flag Dash · ');
     expect(all).toMatch(/\/\?src=share-day$/);
   }
-  await next.locator('.up-next-row').first().click();
-  await expect(page).toHaveURL(/\/games\/fact-or-fib$/);
   expect(problems).toEqual([]);
 });

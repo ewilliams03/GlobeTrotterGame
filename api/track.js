@@ -129,6 +129,12 @@ export async function POST(request) {
       if (ev.r1 === true && age >= 0 && age <= 2) cohort('r1');
       if (ev.r7 === true && age >= 0 && age <= 8) cohort('r7');
     }
+  } else if (ev.t === 'install') {
+    // The Add to Home Screen card: taps per kind, counted only (no visitor id).
+    const step = ['ios', 'prompt', 'dismiss'].includes(ev.step) ? ev.step : null;
+    if (!step) return ok();
+    cmds.push(['HINCRBY', k('install'), step, 1]);
+    touch(k('install'));
   } else {
     return ok();
   }

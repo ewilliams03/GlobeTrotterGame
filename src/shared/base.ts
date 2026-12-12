@@ -78,33 +78,57 @@ import { soundOn, setSound, sound } from './sound';
   void me().catch(() => {});
 })();
 
-/* ---------- Played today on another device? ---------- */
-// Signed-in players keep their day across devices: a game finished on the phone shows as played
-// on the laptop (and in the home-screen app), with a note on its page that a replay won't count.
-import { pullToday } from './account';
-import { playedElsewhere, readToday, GAMES, type GameId } from './grades';
-import { dayKey } from './daily';
+/* ---------- Played today on another device? One play a day. ---------- */
+// Signed-in players keep their day across devices. A game finished on the phone is done on the
+// laptop too (and in the Home Screen app): its page shows that grade instead of the board, so
+// nobody plays the same puzzle twice.
+import { pullToday, betterThan } from './account';
+import { playedElsewhere, readToday, gradeBlock, topShare, GAMES, type GameId } from './grades';
+import { dayKey, msUntilTomorrow } from './daily';
 (() => {
   const m = /^\/games\/([a-z-]+)/.exec(location.pathname);
   const game = GAMES.find((g) => g.id === m?.[1])?.id as GameId | undefined;
   if (!game) return;
-  const show = () => {
-    if (!playedElsewhere(game) || document.querySelector('.played-elsewhere')) return;
+  const lock = () => {
+    if (!playedElsewhere(game) || document.getElementById('played-card')) return;
     const r = readToday()[game];
-    if (!r) return;
+    const main = document.querySelector<HTMLElement>('main.game');
+    if (!r || !main) return;
+    const card = document.createElement('section');
+    card.className = 'result played-card';
+    card.id = 'played-card';
+    card.setAttribute('aria-labelledby', 'played-title');
+    const h = document.createElement('h2');
+    h.id = 'played-title';
+    h.textContent = 'Already played today';
+    const box = document.createElement('div');
+    const { rank } = gradeBlock(box, r.pct);
+    void betterThan(game, r.pct).then((n) => rank.replaceChildren('Top ', Object.assign(document.createElement('strong'), { textContent: `${topShare(n)}%` }), ' of players today'));
     const note = document.createElement('p');
-    note.className = 'played-elsewhere';
-    note.setAttribute('role', 'status');
-    note.textContent = `You already played this today on another device: grade ${r.grade} (${r.pct}%). Play again here for fun; your score stays.`;
-    const main = document.querySelector('main');
-    const head = main?.querySelector('.game-head');
-    if (head) head.after(note);
-    else main?.prepend(note);
+    note.className = 'played-note';
+    const left = document.createElement('time');
+    note.append('You played this one on another device today. One play a day: the next puzzle is in ', left, '.');
+    const tick = () => {
+      const sec = Math.floor(msUntilTomorrow() / 1000);
+      left.textContent = [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map((n) => String(n).padStart(2, '0')).join(':');
+    };
+    tick();
+    setInterval(tick, 1000);
+    const actions = document.createElement('div');
+    actions.className = 'result-actions';
+    const home = document.querySelector('#result .result-home')?.cloneNode(true) as HTMLElement | undefined;
+    if (home) actions.append(home);
+    card.append(h, box, note, actions);
+    const head = main.querySelector('.game-head');
+    if (head) head.after(card);
+    else main.prepend(card);
+    document.documentElement.classList.add('played-lock');
+    void import('./up-next').then((u) => u.upNext(card, game)).catch(() => {});
   };
-  show();
-  void pullToday(dayKey()).then(show, () => {});
+  lock();
+  void pullToday(dayKey()).then(lock, () => {});
   window.addEventListener('gg:account', (e) => {
-    if ((e as CustomEvent<boolean>).detail) void pullToday(dayKey()).then(show, () => {});
+    if ((e as CustomEvent<boolean>).detail) void pullToday(dayKey()).then(lock, () => {});
   });
 })();
 

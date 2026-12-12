@@ -233,6 +233,7 @@ html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px))
   color: var(--ink-2);
 }
 .report-sub { font-size: 0.92rem; color: var(--ink-2); }
+.report-name { color: var(--ink); font-weight: 720; }
 .report-compare { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
 .report-compare:empty, .report-sub[hidden] { display: none; }
 .report-letter {
@@ -425,3 +426,6 @@ html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px))
   .app-signin-link:hover .app-signin-title { text-decoration: underline; text-underline-offset: 3px; }
   .app-signin-close:hover { color: var(--ink); }
 }
+
+/* Page-to-page slides between the tab pages (see base.css and wayfinding.ts). */
+@view-transition { navigation: auto; }

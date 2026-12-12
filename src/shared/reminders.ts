@@ -6,6 +6,7 @@ import { dayKey } from './daily';
 import { streakNow } from './streak';
 import { haptic } from './haptics';
 import { signedInHint } from './account';
+import { icon } from './icons';
 import './growth.css';
 
 interface PushState {
@@ -119,12 +120,25 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 /**
  * A small "Remind me" control. `pitch` is the line shown before reminders are on.
- * Renders nothing where notifications can't work at all.
+ * Renders nothing where notifications can't work at all. With `onClose`, it has an X to wave it off.
  */
-export function reminderControl(pitch = "Get a reminder before your streak ends."): HTMLElement | null {
+export function reminderControl(pitch = "Get a reminder before your streak ends.", opts: { onClose?: () => void } = {}): HTMLElement | null {
   const state = reminderState();
   if (state === 'unsupported') return null;
   const box = el('div', 'remind');
+  if (opts.onClose) {
+    box.classList.add('has-close');
+    const close = el('button', 'remind-close');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Not now');
+    close.append(icon('close', 16));
+    close.addEventListener('click', () => {
+      haptic.tap();
+      box.remove();
+      opts.onClose?.();
+    });
+    box.append(close);
+  }
   const text = el('p', 'remind-text');
   const status = el('p', 'remind-status');
   status.setAttribute('role', 'status');

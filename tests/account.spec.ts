@@ -237,7 +237,8 @@ test.describe('header label and saved scores on other pages', () => {
     await page.getByRole('button', { name: 'Start' }).click();
     await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
     await expect(page.locator('#result')).toBeVisible();
-    await expect(page.locator('.grade-mine')).toContainText('Saved to your account');
+    // Signed in: a few numbers from the account's history, under Home and Share.
+    await expect(page.locator('.result-history dt')).toHaveText(['Your average', 'Your best', 'Day streak']);
     expect(calls(fake, 'save').at(-1)?.body).toMatchObject({ scores: [{ game: 'flag-dash' }] });
     await expect(page.locator('.save-offer')).toHaveCount(0);
     expect(problems).toEqual([]);
@@ -254,6 +255,38 @@ test.describe('header label and saved scores on other pages', () => {
     await expect(page.locator('.save-offer')).toBeVisible();
     await expect(accountLabel(page, info)).toHaveAttribute('data-signed', 'no');
     expect(await hint(page)).toBeNull();
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+});
+
+test.describe('signing up asks about reminders (2026-12-12)', () => {
+  test('a new account gets one question about evening reminders; Not now carries on', async ({ page, problems }, info) => {
+    // A browser that hasn't been asked about notifications yet, on a site with reminders set up.
+    await page.addInitScript(() => {
+      if (!('Notification' in window)) return;
+      Object.defineProperty(Notification, 'permission', { get: () => 'default' });
+    });
+    await page.route('**/api/push?a=key', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: `B${'A'.repeat(86)}` }) }));
+    await fakeServer(page);
+    await page.goto('/account');
+    await page.getByLabel('Email', { exact: true }).fill(EMAIL);
+    await page.getByRole('button', { name: 'Email me a code' }).click();
+    await page.getByLabel('6-digit code').fill(GOOD_CODE);
+    const step = page.locator('.si-remind');
+    await expect(step).toBeVisible({ timeout: 5000 });
+    await expect(step).toContainText("Want a reminder in the evening if you haven't played yet?");
+    await expect(step.getByRole('button', { name: 'Turn on reminders' })).toBeVisible();
+    if (info.project.name === 'iphone') {
+      // In a Safari tab the steps to add the app come first.
+      await step.getByRole('button', { name: 'Turn on reminders' }).click();
+      await expect(step.locator('.remind-steps li')).toHaveCount(3);
+      await expect(step.getByRole('button', { name: 'Continue' })).toBeVisible();
+      await step.getByRole('button', { name: 'Continue' }).click();
+    } else {
+      await step.getByRole('button', { name: 'Not now' }).click();
+    }
+    await expect(page.locator('h1')).toHaveText('Your profile');
     await expectNoSidewaysScroll(page);
     expect(problems).toEqual([]);
   });
@@ -306,19 +339,27 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     expect(await hint(page)).toBe('true');
   });
 
-  test('the game page says it was played elsewhere, and a replay keeps the first score', async ({ page }) => {
+  test('one play a day: a game played on another device shows its grade, not the board', async ({ page, problems }) => {
     const fake = await fakeServer(page, { signedIn: true });
     await page.goto('/about');
     fake.scores.push({ day: await localDay(page), game: 'flag-dash', pct: 85 });
     await page.goto('/games/flag-dash');
-    await expect(page.locator('.played-elsewhere')).toContainText('already played this today on another device', { timeout: 3000 });
-    await page.getByRole('button', { name: 'Start' }).click();
-    await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
-    await expect(page.locator('#result')).toBeVisible();
-    await expect(page.locator('.grade-replay')).toContainText('stays at 85%');
+    const card = page.locator('#played-card');
+    await expect(card).toBeVisible({ timeout: 3000 });
+    await expect(card.locator('.grade-letter')).toHaveText('A-');
+    await expect(card.locator('.grade-name')).toHaveText('Global Citizen');
+    await expect(card.locator('.grade-pct')).toHaveText('85% of a perfect game');
+    await expect(card.locator('.played-note')).toContainText('One play a day');
+    await expect(card.locator('.result-home')).toBeVisible();
+    // No way to play it again here.
+    await expect(page.locator('#board')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Start' })).toBeHidden();
+    await expect(card.locator('.up-next-row').first()).toBeVisible();
     expect(calls(fake, 'save')).toHaveLength(0);
+    await expectNoSidewaysScroll(page);
     await page.goto('/');
     await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Grade A-');
+    expect(problems).toEqual([]);
   });
 
   test('on a shared device, signing out removes the copied scores and they never reach the next account', async ({ page }) => {
@@ -334,7 +375,7 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     await page.goto('/');
     await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText('Not played today');
     await page.goto('/games/flag-dash');
-    await expect(page.locator('.played-elsewhere')).toHaveCount(0);
+    await expect(page.locator('#played-card')).toHaveCount(0);
     // Someone else signs in here: the first person's score is not uploaded into their account.
     // (An older copied score left by a version before this fix must not be uploaded either.)
     fake.scores = [];
@@ -358,7 +399,7 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     await page.waitForTimeout(1000);
     expect(calls(fake, 'me')).toHaveLength(1);
     expect(calls(fake, 'history')).toHaveLength(0);
-    await expect(page.locator('.played-elsewhere')).toHaveCount(0);
+    await expect(page.locator('#played-card')).toHaveCount(0);
   });
 });
 

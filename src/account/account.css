@@ -683,3 +683,6 @@ a.fr-open { text-decoration: none; }
   .lg, .empty, .search-input, .field-input { border: 1px solid CanvasText; }
 }
 .app-root h1, .app-root h2, .lg-title, .pf-user { overflow-wrap: anywhere; }
+
+/* Page-to-page slides between the tab pages (see base.css and wayfinding.ts). */
+@view-transition { navigation: auto; }

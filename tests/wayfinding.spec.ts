@@ -83,6 +83,49 @@ test.describe('tab swipes', () => {
     await expect.poll(() => path(page)).toBe('/');
   });
 
+  test('the page follows the finger, springs back on a short drag, and tab taps remember the direction', async ({ page, problems }) => {
+    await page.goto('/');
+    const transform = () => page.evaluate(() => document.querySelector('main')!.style.transform);
+    // Start a drag and hold it: the page moves with the finger.
+    await page.evaluate(() => {
+      const y = Math.round(window.innerHeight * 0.6);
+      const x0 = window.innerWidth / 2;
+      const target = document.elementFromPoint(x0, y) ?? document.body;
+      const fire = (type: string, x: number) => {
+        const t = { identifier: 1, target, clientX: x, clientY: y };
+        const list = type === 'touchend' ? [] : [t];
+        const ev = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperties(ev, { touches: { value: list }, targetTouches: { value: list }, changedTouches: { value: [t] } });
+        target.dispatchEvent(ev);
+      };
+      fire('touchstart', x0);
+      fire('touchmove', x0 - 20);
+      fire('touchmove', x0 - 50);
+      (window as unknown as { endDrag: () => void }).endDrag = () => fire('touchend', x0 - 50);
+    });
+    expect(await transform()).toMatch(/^translateX\(-50(\.0)?px\)$/);
+    // Let go before a third of the screen, slowly: it settles back and stays on this tab.
+    await page.waitForTimeout(950);
+    await page.evaluate(() => (window as unknown as { endDrag: () => void }).endDrag());
+    expect(await transform()).toBe('');
+    await page.waitForTimeout(300);
+    expect(path(page)).toBe('/');
+    // A tap on the tab bar marks which side the next tab slides in from.
+    const dir = await page.evaluate(() => {
+      let seen: string | null = null;
+      document.addEventListener('click', (e) => {
+        seen = sessionStorage.getItem('gg-tab-in');
+        e.preventDefault();
+      });
+      document.querySelector<HTMLAnchorElement>('.tabbar a[href="/account"]')!.click();
+      const right = seen;
+      document.querySelector<HTMLAnchorElement>('.tabbar a[href="/friends"]')!.click();
+      return [right, seen];
+    });
+    expect(dir).toEqual(['next', 'prev']);
+    expect(problems).toEqual([]);
+  });
+
   test('a swipe inside a game does nothing', async ({ page }) => {
     await page.goto('/games/fact-or-fib');
     await swipe(page, -160);
@@ -117,6 +160,11 @@ test.describe('keyboard in the layout', () => {
         expect(r!.y + r!.height).toBeLessThanOrEqual(visible + 1);
       }
       expect(await page.locator('#guess-input').getAttribute('placeholder')).not.toMatch(/country/i);
+      // iPhone offers contacts for a field labelled like a name or a country, and drops its word
+      // suggestions with autocorrect off: the label says "Your guess" and suggestions stay on.
+      await expect(page.getByLabel('Your guess', { exact: true })).toHaveCount(1);
+      await expect(box).toHaveAttribute('autocorrect', 'on');
+      await expect(box).toHaveAttribute('autocomplete', 'off');
       expect(problems).toEqual([]);
     });
   }

@@ -37,6 +37,42 @@ export function gradeFor(pct: number): string {
 /** Grade family (A–F), used for colour. */
 export const bandOf = (grade: string) => grade[0];
 
+/** A name for every grade, from a first-time tourist to a true globetrotter. */
+const NAMES: Record<string, string> = { A: 'Global Citizen', B: 'Explorer', C: 'Backpacker', D: 'Day Tripper', F: 'Tourist' };
+export const gradeName = (grade: string) => (grade === 'A+' ? 'Globetrotter' : NAMES[bandOf(grade)] ?? 'Tourist');
+
+/** "Top 18%": the other side of "better than 82% of players". */
+export const topShare = (betterThanPct: number) => Math.max(1, Math.min(99, 100 - Math.round(betterThanPct)));
+
+/**
+ * The grade block at the top of a result: the letter, its name, the score, and a line that
+ * score-extras fills with today's standing ("Top 18% of players today").
+ */
+export function gradeBlock(box: HTMLElement, pct: number) {
+  const p = toPct(pct);
+  const grade = gradeFor(p);
+  box.classList.add('grade');
+  box.dataset.band = bandOf(grade);
+  const letter = document.createElement('p');
+  letter.className = 'grade-letter';
+  letter.textContent = grade;
+  letter.setAttribute('aria-label', `Grade ${grade.replace('+', ' plus').replace('-', ' minus')}`);
+  const info = document.createElement('div');
+  info.className = 'grade-info';
+  const name = document.createElement('p');
+  name.className = 'grade-name';
+  name.textContent = gradeName(grade);
+  const pctLine = document.createElement('p');
+  pctLine.className = 'grade-pct';
+  pctLine.textContent = `${p}% of a perfect game`;
+  const rank = document.createElement('p');
+  rank.className = 'grade-rank';
+  rank.textContent = '\u00a0';
+  info.append(name, pctLine, rank);
+  box.replaceChildren(letter, info);
+  return { grade, rank };
+}
+
 export interface DayResult {
   pct: number;
   grade: string;
@@ -147,29 +183,10 @@ export function showGrade(game: GameId, pct: number, key: string) {
   let box = result.querySelector<HTMLElement>('.grade');
   if (!box) {
     box = document.createElement('div');
-    box.className = 'grade';
     result.prepend(box);
   }
-  box.dataset.band = bandOf(grade);
-  const letter = document.createElement('p');
-  letter.className = 'grade-letter';
-  letter.textContent = grade;
-  letter.setAttribute('aria-label', `${replay ? 'Replay grade' : 'Grade'} ${grade.replace('+', ' plus').replace('-', ' minus')}`);
-  const info = document.createElement('div');
-  info.className = 'grade-info';
-  const pctLine = document.createElement('p');
-  pctLine.className = 'grade-pct';
-  pctLine.textContent = replay ? `Replay: ${p}% of a perfect game` : `${p}% of a perfect game`;
-  info.append(pctLine);
-  if (replay) {
-    const note = document.createElement('p');
-    note.className = 'grade-replay';
-    note.textContent = `A replay. Your score for today stays at ${before.pct}% from when you played on another device.`;
-    info.append(note);
-  }
-  box.replaceChildren(letter, info);
-  result.querySelector('.save-offer')?.remove();
-  result.querySelector('.remind')?.remove();
+  gradeBlock(box, p);
+  result.querySelectorAll('.save-offer, .result-history').forEach((n) => n.remove());
   // Today's standing, saved history and the save offer load separately so the grade never waits.
   const card = box;
   // If the grade is drawn again before the extras load, only the latest drawing gets them.

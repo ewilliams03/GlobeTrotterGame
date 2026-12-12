@@ -150,6 +150,8 @@ export function signInForm(opts: SignInOptions): HTMLElement {
     say('');
     try {
       const r = await verifyEmail(email, code, { news: newsBox.checked });
+      // A new account: ask about reminders before moving on (one tap, or "Not now").
+      if (r.newAccount) await reminderStep(root);
       opts.onDone({ newAccount: !!r.newAccount });
     } catch (err) {
       say(err instanceof Error ? err.message : 'Something went wrong.', 'error');
@@ -212,4 +214,39 @@ export function signInForm(opts: SignInOptions): HTMLElement {
 
   root.append(emailForm, faceWrap, codeForm, status, note);
   return root;
+}
+
+/**
+ * After signing up: "Want a reminder in the evening if you haven't played?" The notification
+ * prompt has to come from a tap, so this is its own short step. Skipped where reminders can't
+ * work, are already on, or the server isn't set up for them.
+ */
+async function reminderStep(root: HTMLElement): Promise<void> {
+  const r = await import('./reminders').catch(() => null);
+  if (!r) return;
+  const state = r.reminderState();
+  if ((state !== 'off' && state !== 'install-first') || !(await r.pushKey())) return;
+  const control = r.reminderControl("Want a reminder in the evening if you haven't played yet? It keeps your streak going.");
+  if (!control) return;
+  return new Promise<void>((resolve) => {
+    const step = el('div', 'si-step si-remind');
+    const title = el('p', 'si-remind-title', "You're in. One more thing:");
+    title.tabIndex = -1;
+    const next = el('button', 'btn btn-ghost si-remind-next', 'Not now');
+    next.type = 'button';
+    // Once reminders are on (or the iPhone steps are showing), "Not now" becomes "Continue".
+    new MutationObserver(() => {
+      if (control.dataset.state === 'on' || control.querySelector('.remind-steps')) next.textContent = 'Continue';
+    }).observe(control, { attributes: true, childList: true, subtree: true });
+    const before = [...root.children].map((c) => [c, c.hasAttribute('hidden')] as const);
+    next.addEventListener('click', () => {
+      step.remove();
+      before.forEach(([c, wasHidden]) => c.toggleAttribute('hidden', wasHidden));
+      resolve();
+    });
+    step.append(title, control, next);
+    before.forEach(([c]) => c.setAttribute('hidden', ''));
+    root.prepend(step);
+    title.focus();
+  });
 }

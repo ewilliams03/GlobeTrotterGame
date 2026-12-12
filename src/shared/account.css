@@ -1,23 +1,10 @@
 /* ---------- Today's standing and personal history, inside the grade box ---------- */
-.grade-rank {
-  margin-top: 6px;
-  font-size: 0.95rem;
-  color: var(--ink);
-}
-.grade-rank strong {
-  font-family: var(--font-display);
-  font-weight: 760;
-}
-.grade-mine {
-  margin-top: 2px;
-  font-size: 0.86rem;
-  color: var(--ink-2);
-}
-.grade-mine:empty { display: none; }
+.grade-rank { font-size: 1rem; color: var(--ink); }
+.grade-rank strong { font-family: var(--font-display); font-weight: 760; }
 
 /* ---------- The quiet "keep your scores?" offer ---------- */
 .save-offer {
-  margin: -4px 0 18px;
+  margin: 0;
   border-radius: var(--r-md);
   background: color-mix(in oklch, var(--paper) 70%, transparent);
   box-shadow: inset 0 0 0 1px var(--warm-line);
@@ -76,6 +63,11 @@
 .save-face { margin-top: 12px; min-height: 42px; }
 
 /* ---------- Sign-in form (shared) ---------- */
+.si-remind { gap: 10px; }
+.si-remind-title { font-family: var(--font-display); font-weight: 720; font-size: 1.1rem; letter-spacing: -0.015em; }
+.si-remind-title:focus { outline: none; }
+.si-remind .remind { margin: 0; }
+.si-remind-next { justify-self: start; }
 .si { display: grid; gap: 10px; }
 .si-step { display: grid; gap: 6px; }
 .si-label { font-weight: 600; font-size: 0.88rem; }

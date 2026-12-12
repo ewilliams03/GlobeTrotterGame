@@ -192,13 +192,23 @@ test.describe('streaks', () => {
     const streak = page.locator('#report-streak');
     await expect(streak).toContainText('3-day streak');
     await expect(streak).toContainText('Play any game today to keep it going.');
-    await expect(page.locator('#report-remind .remind')).toBeVisible();
-    await expect(page.locator('#report-remind .remind-btn')).toHaveText('Turn on reminders');
     if (info.project.name === 'iphone') {
-      // In a Safari tab, iPhone can't show notifications: explain the Home Screen step instead.
-      await page.locator('#report-remind .remind-btn').click();
-      await expect(page.locator('.remind-steps li')).toHaveCount(3);
-      await expect(page.locator('.remind-steps')).toContainText('Add to Home Screen');
+      // A phone in a Safari tab: the app comes first (reminders only work from there on iPhone).
+      const card = page.locator('#report-remind .install');
+      await expect(card).toBeVisible();
+      await expect(page.locator('#report-remind .remind')).toHaveCount(0);
+      await card.getByRole('button', { name: 'Add to Home Screen' }).click();
+      await expect(card.locator('.install-steps li')).toHaveCount(3);
+      await expect(card.locator('.install-steps')).toContainText('Add to Home Screen');
+    } else {
+      await expect(page.locator('#report-remind .remind')).toBeVisible();
+      await expect(page.locator('#report-remind .remind-btn')).toHaveText('Turn on reminders');
+      // Not interested: the X puts it away, and it stays away.
+      await page.locator('#report-remind .remind-close').click();
+      await expect(page.locator('#report-remind .remind')).toHaveCount(0);
+      await page.reload();
+      await expect(streak).toContainText('3-day streak');
+      await expect(page.locator('#report-remind .remind')).toHaveCount(0);
     }
     expect(problems).toEqual([]);
   });
@@ -212,15 +222,17 @@ test.describe('streaks', () => {
     expect(problems).toEqual([]);
   });
 
-  test('finishing a game extends the streak on the results card and in the shared text', async ({ page, context, problems }, info) => {
+  test('finishing a game shows a simple results card and extends the streak in the shared text', async ({ page, context, problems }, info) => {
     await normalNotifications(page);
     await page.goto('/');
     await playedOn(page, [-1]);
     await page.goto('/games/flag-dash');
     await page.getByRole('button', { name: 'Start' }).click();
     await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
-    await expect(page.locator('.grade-streak')).toHaveText('2-day streak on Trotle. Come back tomorrow to make it 3.');
-    await expect(page.locator('#result .remind')).toBeVisible();
+    // The card stays simple: grade, its name, the score and today's standing; no streak or reminder clutter.
+    await expect(page.locator('#result .grade-name')).toHaveText(/Globetrotter|Global Citizen|Explorer|Backpacker|Day Tripper|Tourist/);
+    await expect(page.locator('#result .grade-rank')).toContainText(/^Top \d+% of players today$/);
+    await expect(page.locator('#result .remind')).toHaveCount(0);
     if (info.project.name === 'laptop') {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
       await page.locator('#share').click();

@@ -799,3 +799,20 @@ img, svg { -webkit-touch-callout: none; }
 .sound-toggle:active { transform: scale(0.95); }
 .sound-toggle[aria-pressed="false"] { color: var(--ink-3, var(--ink-2)); opacity: 0.6; }
 @media (hover: hover) and (pointer: fine) { .sound-toggle:hover { background: var(--paper-2); color: var(--ink); } }
+
+/* ---------- Moving between Friends, Play and Profile ----------
+   The tab pages opt in to page-to-page transitions (hub.css, account.css); wayfinding.ts sets
+   data-tab-in on a tab move and skips every other transition. The page slides like a pager while the
+   top bar and tab bar stay put. */
+.site-header { view-transition-name: site-header; }
+.tabbar { view-transition-name: tabbar; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-tab-in='next']::view-transition-old(root) { animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both tab-out-left; }
+  html[data-tab-in='next']::view-transition-new(root) { animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both tab-in-right; }
+  html[data-tab-in='prev']::view-transition-old(root) { animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both tab-out-right; }
+  html[data-tab-in='prev']::view-transition-new(root) { animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both tab-in-left; }
+}
+@keyframes tab-out-left { to { transform: translateX(-100%); } }
+@keyframes tab-in-right { from { transform: translateX(100%); } }
+@keyframes tab-out-right { to { transform: translateX(100%); } }
+@keyframes tab-in-left { from { transform: translateX(-100%); } }

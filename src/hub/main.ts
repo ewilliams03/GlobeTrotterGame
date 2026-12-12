@@ -6,7 +6,7 @@ import { getLand, reducedMotion } from '../shared/geo';
 import { COUNTRIES } from '../data/countries';
 import { haptic } from '../shared/haptics';
 import { depart, warm, type Rotation } from '../shared/travel';
-import { GAMES, readToday, overall, bandOf, type GameId, type DayResult } from '../shared/grades';
+import { GAMES, readToday, overall, bandOf, gradeName, topShare, type GameId, type DayResult } from '../shared/grades';
 import { betterThan, isSignedIn, history, pullToday, isHomeScreenApp, accountsEnabled, me, signedInHint } from '../shared/account';
 import { POPULAR, unplayed } from '../shared/games';
 import { load, save } from '../shared/storage';
@@ -15,6 +15,7 @@ import { dayKey } from '../shared/daily';
 import { watchDayChange } from '../shared/session';
 import { streakNow, addAccountDays, type Streak } from '../shared/streak';
 import { reminderControl, reminderState } from '../shared/reminders';
+import { installCard, onInstallable } from '../shared/install';
 import { traveller, myLook } from '../shared/avatar';
 import { streakFlame } from '../shared/flame';
 import { myPlaces, shapesFor, routeStops, coordOf, angularDistance, type Places } from './places';
@@ -30,12 +31,34 @@ function renderStreak(s: Streak = streakNow()) {
       line.replaceChildren(streakFlame(s.current, 28), head, ...note);
     } else line.replaceChildren(s.best >= 2 ? `Best streak: ${s.best} days. Play any game to start a new one.` : '');
   }
-  const slot = document.getElementById('report-remind');
-  if (slot && !slot.childElementCount && s.current >= 1 && !['on', 'blocked'].includes(reminderState())) {
-    const c = reminderControl('Get a reminder in the evening if you haven\'t played yet.');
-    if (c) slot.append(c);
-  }
+  renderNudgeCard();
 }
+
+/* ---------- One card under the report: get the app (phones), else streak reminders ---------- */
+// On a phone that isn't using the Home Screen app yet, the app comes first: on iPhone, reminders
+// only work from there anyway. Either card has an X, and stays away for a while once closed.
+const REMIND_SNOOZE = 'remind-snooze';
+function renderNudgeCard() {
+  const slot = document.getElementById('report-remind');
+  if (!slot || slot.childElementCount) return;
+  const install = installCard();
+  if (install) {
+    slot.append(install);
+    return;
+  }
+  const snoozedAt = load<number>(REMIND_SNOOZE, 0);
+  if (snoozedAt && Date.now() - snoozedAt < 60 * 86_400_000) return;
+  if (streakNow().current < 1 || reminderState() !== 'off') return;
+  const c = reminderControl("Get a reminder in the evening if you haven't played yet.", { onClose: () => save(REMIND_SNOOZE, Date.now()) });
+  if (c) slot.append(c);
+}
+// Chrome on Android says it can install a moment after the page loads.
+onInstallable(() => {
+  const slot = document.getElementById('report-remind');
+  if (!slot || slot.querySelector('.install')) return;
+  const install = installCard();
+  if (install) slot.replaceChildren(install);
+});
 
 // On click, not pointerdown: a finger that lands on a card only to scroll the page shouldn't buzz.
 document.querySelectorAll('a.route-link, .hero-actions .btn').forEach((el) => el.addEventListener('click', () => haptic.tap()));
@@ -106,7 +129,9 @@ function renderReport() {
   if (total) {
     box.dataset.band = bandOf(total.grade);
     letter.textContent = total.grade;
-    sub.textContent = played === GAMES.length ? `All done: ${total.pct}% overall. New games at midnight.` : `${total.pct}% overall so far.`;
+    // The grade's name leads: "Explorer · 72% overall so far."
+    const name = Object.assign(document.createElement('strong'), { className: 'report-name', textContent: gradeName(total.grade) });
+    sub.replaceChildren(name, played === GAMES.length ? ` · ${total.pct}% overall. New games at midnight.` : ` · ${total.pct}% overall so far.`);
   } else {
     delete box.dataset.band;
     letter.textContent = '';
@@ -118,7 +143,7 @@ function renderReport() {
   void compare(results, total);
 }
 
-/** "Better than X% of today's players" per game, plus your usual scores when signed in. */
+/** "Top X% of players" over today's games, plus your usual scores when signed in. */
 let compareRun = 0;
 async function compare(results: Partial<Record<GameId, DayResult>>, total: DayResult | null) {
   const run = ++compareRun;
@@ -144,7 +169,7 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
     return;
   }
   const avgRank = Math.round(ranks.reduce((a, b) => a + b, 0) / ranks.length);
-  const parts = [`Better than ${avgRank}% of players`];
+  const parts = [`Top ${topShare(avgRank)}% of players`];
   // Your usual day: the average of each past day's overall score.
   const byDay = new Map<string, number[]>();
   for (const s of past) if (s.day < today) byDay.set(s.day, [...(byDay.get(s.day) ?? []), s.pct]);

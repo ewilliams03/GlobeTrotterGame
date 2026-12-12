@@ -246,16 +246,18 @@
   color: var(--ink);
   animation: land 420ms var(--ease-out) both;
 }
-.result h2 {
-  font-size: clamp(1.5rem, 4.4vw, 2.1rem);
-  font-weight: 740;
-  letter-spacing: -0.035em;
+/* The game's own headline, summary and stat tiles stay in the markup for screen readers and old
+   saves, but the card shows only: grade, Home and Share, your history, and the next games. */
+.result > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.result-sub {
-  margin-top: 6px;
-  color: var(--ink-2);
-  max-width: 52ch;
-}
+.result > .result-sub,
+.result > .stats { display: none; }
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -263,20 +265,24 @@
   margin: 20px 0 22px;
   padding: 0;
 }
-.stats div {
+.stats div,
+.result-history div {
   display: grid;
+  align-content: start;
   gap: 2px;
   padding: 12px 12px 10px;
   border-radius: var(--r-sm);
   background: var(--paper);
 }
-.stats dt {
+.stats dt,
+.result-history dt {
   order: 2;
   font-size: 0.76rem;
   color: var(--ink-2);
   line-height: 1.25;
 }
-.stats dd {
+.stats dd,
+.result-history dd {
   margin: 0;
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
@@ -284,17 +290,32 @@
   font-weight: 740;
   letter-spacing: -0.02em;
 }
+/* Three equal tiles in one row, on every screen. */
+.result-history { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; padding: 0; }
+.result-history-note { font-size: 0.88rem; color: var(--ink-2); text-align: center; }
+
+/* Home and Share side by side, the same size; everything else full width under them. */
 .result-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.result-actions > #share { order: 1; min-height: 54px; font-size: 1.04rem; }
-.result-actions > .result-msg { order: 2; }
-.result-actions > .up-next { order: 3; }
-.result-actions > .result-home { order: 4; display: none; }
-.result-actions > .next { order: 5; }
+.result-actions > * { grid-column: 1 / -1; }
+.result-actions > .result-home,
+.result-actions > #share {
+  grid-column: auto;
+  min-height: 58px;
+  font-size: 1.08rem;
+  justify-content: center;
+}
+.result-actions > .result-home { order: 1; display: inline-flex; }
+.result-actions > #share { order: 2; }
+.result-actions > .result-msg { order: 3; }
+.result-actions > .result-history,
+.result-actions > .result-history-note,
+.result-actions > .save-offer { order: 4; }
+.result-actions > .up-next { order: 5; }
+.result-actions > .next { order: 6; }
 .next {
   color: var(--ink-3);
   font-size: 0.88rem;
@@ -308,9 +329,10 @@
   margin-left: 4px;
 }
 .result-msg { text-align: center; font-size: 0.9rem; color: var(--ink-2); }
+.result-msg:empty { display: none; }
 
 /* Up next: the games still to play today, one tap each. */
-.up-next { display: grid; gap: 10px; margin-top: 14px; }
+.up-next { display: grid; gap: 10px; margin-top: 8px; }
 .up-next-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .up-next-head h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 720; letter-spacing: -0.02em; margin: 0; }
 .up-next-head span { font-size: 0.85rem; font-weight: 600; color: var(--ink-3); }
@@ -554,33 +576,27 @@
   .actions .btn { padding-inline: 12px; font-size: 0.92rem; }
 }
 
-/* ---------- Letter grade on the result card ---------- */
+/* ---------- Letter grade on the result card: the letter, its name, the score, today's standing ---------- */
 .grade {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 16px;
-  row-gap: 2px;
-  margin-bottom: 18px;
+  column-gap: 18px;
+  margin-bottom: 20px;
 }
-.grade-info { display: contents; }
-.grade-info > * { grid-column: 2; }
-.grade-letter { grid-row: span 2; }
-.grade-info > .grade-streak, .grade-info > .grade-mine { grid-column: 1 / -1; margin-top: 12px; }
-.grade-info > .grade-pct { align-self: end; }
-.grade-info > :nth-child(2) { align-self: start; }
+.grade-info { display: grid; gap: 2px; min-width: 0; }
 .grade-letter {
   display: grid;
   place-items: center;
-  width: 84px;
-  height: 84px;
+  width: 92px;
+  height: 92px;
   flex: none;
   border-radius: 50%;
   background: var(--band, var(--paper));
   color: var(--on-route);
   font-family: var(--font-display);
   font-weight: 780;
-  font-size: 2.4rem;
+  font-size: 2.6rem;
   letter-spacing: -0.04em;
   animation: grade-stamp 520ms var(--ease-out) both;
 }
@@ -589,7 +605,15 @@
 .grade[data-band='C'] { --band: var(--route-3); }
 .grade[data-band='D'],
 .grade[data-band='F'] { --band: var(--route-4); }
-.grade-pct { font-family: var(--font-display); font-weight: 720; font-size: 1.2rem; letter-spacing: -0.02em; }
+.grade-name {
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-size: clamp(1.45rem, 5.6vw, 1.85rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.grade-pct { font-size: 1rem; font-weight: 600; color: var(--ink-2); }
 @keyframes grade-stamp {
   0% { opacity: 0; transform: scale(1.35); }
   60% { opacity: 1; transform: scale(0.96); }
@@ -625,17 +649,11 @@
 .game-about p { color: var(--ink-2); }
 .game-about-more { font-size: 0.92rem; }
 
-/* Already played today on another device (the score came from the account). */
-.played-elsewhere {
-  margin-top: 12px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: color-mix(in oklch, var(--ink-2) 8%, transparent);
-  color: var(--ink-2);
-  font-size: 0.92rem;
-  line-height: 1.45;
-}
-.grade-replay { margin-top: 6px; font-size: 0.85rem; color: var(--ink-2); }
+/* Played today on another device: one play a day, so the game shows its grade instead of the board. */
+html.played-lock main.game > :not(.game-head):not(.played-card):not(.game-about) { display: none !important; }
+.played-card .played-note { margin: -6px 0 18px; color: var(--ink-2); font-size: 0.95rem; text-wrap: pretty; }
+.played-card .played-note time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+.played-card .result-actions > .result-home { grid-column: 1 / -1; }
 
 /* ---------- Phones: the game owns the screen ----------
    The top bar shrinks to back / name / help (nav.ts), the tab bar hides, and the board is at least

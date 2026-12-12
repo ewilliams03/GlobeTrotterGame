@@ -8,7 +8,8 @@ import { dayKey } from './daily';
 type Event =
   | { t: 'view'; path: string; ref: string; dev: 'phone' | 'tablet' | 'computer' }
   | { t: 'leave'; secs: number }
-  | { t: 'finish'; game: string; pct: number; grade: string; puzzle: number; secs: number };
+  | { t: 'finish'; game: string; pct: number; grade: string; puzzle: number; secs: number }
+  | { t: 'install'; step: 'ios' | 'prompt' | 'dismiss' };
 
 const skip = () => MOVING || location.pathname.startsWith('/admin') || !/^https?:$/.test(location.protocol);
 
