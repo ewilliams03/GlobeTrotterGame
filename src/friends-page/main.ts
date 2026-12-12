@@ -320,7 +320,7 @@ async function signedIn(who: Me) {
           const res = await nudge(f.id, day);
           f.nudged = true;
           b.textContent = 'Nudged';
-          status.textContent = res.delivered ? 'Sent.' : "Couldn't reach their device. Try again tomorrow.";
+          status.textContent = res.delivered ? 'Sent.' : 'Nudged. They can’t be reached today.';
         } catch (err) {
           if (err instanceof ApiError && err.status === 409) b.textContent = 'Nudged';
           else {

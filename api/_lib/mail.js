@@ -160,7 +160,13 @@ export async function sendStreakEmail(email, uid, streak) {
   return Boolean(r?.ok);
 }
 
-/** A friend's nudge, for players with no phone reminders who chose Trotle emails. At most one a day. */
+/**
+ * Nudge emails need the opt-in worded to include them ("...and when a friend nudges me", newsV 2,
+ * from 12 December 2026). Players who ticked the older wording get streak and news emails only.
+ */
+export const nudgeMailOk = (news, newsV) => news === '1' && newsV === '2' && mailReady();
+
+/** A friend's nudge, for players with no phone reminders who chose these emails. At most one a day. */
 export async function sendNudgeEmail(email, uid, fromName, streak) {
   if (!mailReady()) return false;
   const unsub = unsubUrl(uid);
@@ -171,7 +177,7 @@ export async function sendNudgeEmail(email, uid, fromName, streak) {
     '',
     `Play now: ${site()}/?src=email&c=nudge`,
     '',
-    'You get this because a friend nudged you and you asked for Trotle emails. One nudge email a day at most.',
+    'You get this because a friend nudged you and you asked for emails when a friend nudges you. One nudge email a day at most.',
     `Stop these emails: ${unsub}`,
     '',
     `Trotle, ${process.env.MAIL_ADDRESS.trim()}`,
@@ -183,5 +189,6 @@ export async function sendNudgeEmail(email, uid, fromName, streak) {
     text,
     headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   }).catch(() => null);
+  if (r?.ok) await pipeline([['INCR', `d:${dayKey()}:nudgemail`], ['EXPIRE', `d:${dayKey()}:nudgemail`, TTL]]);
   return Boolean(r?.ok);
 }

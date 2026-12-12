@@ -65,7 +65,7 @@ const validTz = (tz) => {
 async function setNews(uid, email, on) {
   await pipeline(
     on
-      ? [['HSET', `acct:user:${uid}`, 'news', '1', 'newsAt', Date.now()], ['SADD', 'acct:news', uid]]
+      ? [['HSET', `acct:user:${uid}`, 'news', '1', 'newsAt', Date.now(), 'newsV', '2'], ['SADD', 'acct:news', uid]]
       : [['HDEL', `acct:user:${uid}`, 'news'], ['HSET', `acct:user:${uid}`, 'newsOffAt', Date.now()], ['SREM', 'acct:news', uid]],
   );
   await syncNews(email ?? (await userEmail(uid)), on, uid);

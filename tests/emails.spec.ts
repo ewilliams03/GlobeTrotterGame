@@ -50,7 +50,7 @@ const calls = (fake: Fake, action: string) => fake.calls.filter((c) => c.action 
 
 async function signIn(page: Page, tick: boolean) {
   await page.goto('/account');
-  const box = page.getByLabel('Email me about new games and when my streak is about to end.');
+  const box = page.getByLabel('Email me about new games, my streak, and when a friend nudges me.');
   await expect(box).not.toBeChecked();
   if (tick) await box.check();
   await page.getByLabel('Email', { exact: true }).fill('player@example.com');

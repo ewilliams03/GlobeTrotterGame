@@ -100,7 +100,7 @@ export const shareText = (raw: string) => send(withExtras(raw));
 export const shareDay = () => send(dayText());
 
 /** A nudge sent from your own phone (share sheet, else clipboard), for friends with no reminders on. */
-export const shareNudge = () => send(`Your move on Trotle today. ${location.origin}/?src=nudge&c=share`);
+export const shareNudge = () => send(`Your move on Trotle today. ${home()}/?src=nudge&c=share`);
 
 /** What to tell the player after a share-sheet nudge. */
 export const nudgeShareNote = (res: string, name: string) =>

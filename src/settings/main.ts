@@ -92,7 +92,7 @@ async function render(fresh = false) {
     const sw = switchRow({
       id: 'acct-news',
       title: 'News emails',
-      sub: 'New games, and a note when your streak is about to end. At most one a day.',
+      sub: 'New games, a note when your streak is about to end, and a friend’s nudge if your phone has no reminders.',
       checked: who.news === true,
       onChange: async (want, input) => {
         input.disabled = true;
@@ -101,7 +101,7 @@ async function render(fresh = false) {
           await setEmailPrefs(want);
           haptic.select();
           msg.dataset.kind = 'ok';
-          msg.textContent = want ? 'Done. We’ll email you about new games and your streak.' : 'Done. No more emails except sign-in codes.';
+          msg.textContent = want ? 'Done. We’ll email you about new games, your streak and friends’ nudges.' : 'Done. No more emails except sign-in codes.';
         } catch (err) {
           input.checked = !want;
           msg.dataset.kind = 'error';

@@ -66,7 +66,7 @@ export function signInForm(opts: SignInOptions): HTMLElement {
   const newsLabel = el('label', 'si-check');
   const newsBox = el('input');
   Object.assign(newsBox, { type: 'checkbox', id: `${id}-news`, name: 'news', checked: false });
-  newsLabel.append(newsBox, el('span', '', 'Email me about new games and when my streak is about to end.'));
+  newsLabel.append(newsBox, el('span', '', 'Email me about new games, my streak, and when a friend nudges me.'));
   emailForm.append(newsLabel);
 
   const faceBtn = el('button', 'btn btn-ghost si-face');

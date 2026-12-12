@@ -49,6 +49,7 @@ export function openFriend(f: Friend, day: string, onChange: () => void) {
   } else {
     const p = el('p', 'fp-muted', streak >= 1 ? `Hasn’t played yet today. Their ${streak}-day streak is at risk.` : 'Hasn’t played yet today.');
     today.append(p);
+    // Everyone gets a Nudge: from the server when they can be reached, else from your own phone.
     {
       const b = button(f.nudged ? 'Nudged' : `Nudge ${shown}`, 'btn btn-sm');
       b.disabled = f.nudged;
@@ -65,7 +66,7 @@ export function openFriend(f: Friend, day: string, onChange: () => void) {
           const r = await nudge(f.id, day);
           f.nudged = true;
           b.textContent = 'Nudged';
-          status.textContent = r.delivered ? 'Sent.' : "Couldn't reach their device. Try again tomorrow.";
+          status.textContent = r.delivered ? 'Sent.' : 'Nudged. They can’t be reached today.';
           onChange();
         } catch (err) {
           if (err instanceof ApiError && err.status === 409) b.textContent = 'Nudged';
