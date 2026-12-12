@@ -205,3 +205,15 @@
   .is-game .od-grid, .is-game .od-frame { margin-top: 10px; }
   .is-game .os .os-actions { margin-top: auto; padding-top: 10px; }
 }
+
+/* Phones: the four outlines share the card's height (up to 220px a row), drawn larger to match. */
+@media (max-width: 640px) {
+  .is-game .board > .card > .od-options:not([hidden]) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(2 * 220px + 18px);
+  }
+  .is-game .board .od-grid { flex: 1 1 auto; grid-auto-rows: minmax(112px, 1fr); }
+  .is-game .od-option svg { max-height: min(180px, 100%); }
+}

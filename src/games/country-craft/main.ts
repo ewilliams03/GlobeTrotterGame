@@ -296,7 +296,7 @@ function renderResult() {
     ['Played', String(st.played)],
     ['Average', st.played ? String(Math.round(st.total / st.played)) : '0'],
     ['Best', String(st.best)],
-    ['Day streak', String(streak)],
+    ['Game streak', String(streak)],
   ];
   $('stats').replaceChildren(
     ...rows.map(([k, v]) => {

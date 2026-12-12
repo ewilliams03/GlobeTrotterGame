@@ -297,3 +297,15 @@
   .is-game .bet-q { margin-bottom: 6px; font-size: 0.9rem; }
   .is-game .bet-btn { min-height: 50px; padding-block: 5px; }
 }
+
+/* Phones: the three statements share the card's height (up to 150px each) until one is picked,
+   then give room back to the bet. */
+@media (max-width: 640px) {
+  .is-game .board > .card > .claims:not(:has(.is-revealed)) {
+    flex: 1 1 auto;
+    grid-auto-rows: auto;
+    max-height: calc(3 * 150px + 2 * 8px);
+  }
+  .is-game .claims > li { display: flex; }
+  .is-game .claims:not(:has(.is-revealed)) .claim { align-items: center; }
+}

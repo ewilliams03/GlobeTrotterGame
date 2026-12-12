@@ -5,6 +5,8 @@ import { icon } from './icons';
 import { signedInHint } from './account';
 import { savedLook, traveller } from './avatar';
 import { load, save } from './storage';
+import { gameHistory, tabSwipe } from './wayfinding';
+import { keyboardFit } from './fit';
 
 /** Swap the Profile tab's icon for the player's traveller. */
 export function refreshTabFace(look: string) {
@@ -86,7 +88,13 @@ export function buildNav() {
     }
   }
 
-  if (isGame) gameBar(path.split('/')[2]);
+  if (isGame) {
+    gameHistory();
+    keyboardFit();
+    gameBar(path.split('/')[2]);
+  } else {
+    tabSwipe();
+  }
 }
 
 /** The compact top bar of a game page, and How to play as a sheet. */

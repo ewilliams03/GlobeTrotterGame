@@ -734,5 +734,49 @@
   .is-game .card .after .btn { flex: none; }
 
   /* Globe Links' floating action pill: the tab bar is hidden on game pages, so sit on the screen's edge. */
-  .is-game .board > .actions { margin-top: auto; bottom: max(10px, env(safe-area-inset-bottom)); }
+  .is-game .board > .actions { margin-top: 12px; bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Phones: the game fills the screen, and the keyboard is part of the layout ----------
+   The board is one screen tall (above). Each game lets its play area (tiles, stamps, statements,
+   rows) grow into that height, up to a comfortable size, so there's no empty half screen and the
+   main button sits right under what it acts on.
+   While a guess box has focus and the keyboard is up, fit.ts sets html.kb-open, --vvh (the height
+   still visible above the keyboard) and --vvt (how far iOS has panned the view). The top bar and
+   the board are then pinned to exactly that strip, so nothing hides behind the keyboard and the
+   page can't scroll the top bar away. Each typing game adds its compact layout for this mode. */
+@media (max-width: 640px) {
+  html.is-game.kb-open { overflow: hidden; }
+  .is-game.kb-open body { overflow: hidden; }
+  .is-game.kb-open .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    transform: translateY(var(--vvt, 0px));
+  }
+  .is-game.kb-open main.game > :not(.board) { display: none; }
+  .is-game.kb-open .board {
+    --board-h: calc(var(--vvh, 100svh) - 56px - env(safe-area-inset-top));
+    position: fixed;
+    z-index: 15;
+    left: 0;
+    right: 0;
+    top: calc(56px + env(safe-area-inset-top));
+    height: var(--board-h);
+    min-height: 0;
+    padding: 2px max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left));
+    background: var(--paper);
+    transform: translateY(var(--vvt, 0px));
+    overflow: hidden;
+  }
+  .is-game.kb-open .board > .card { flex: 1 1 auto; min-height: 0; padding: 10px 12px 10px; }
+  .is-game.kb-open .board-bar { min-height: 36px; margin-bottom: 6px; }
+  .is-game.kb-open .board-bar .hint-btn { min-height: 36px; font-size: 0.86rem; }
+  .is-game.kb-open .trip .stop { width: 24px; height: 24px; }
+  .is-game.kb-open .trip li.is-current .stop { transform: scale(1.06); }
+  .is-game.kb-open .card .score strong { font-size: 1.1rem; }
+  .is-game.kb-open .guess { margin-top: 8px; }
+  .is-game.kb-open .combo input { min-height: 44px; }
+  .is-game.kb-open .guess .btn { min-height: 44px; }
 }

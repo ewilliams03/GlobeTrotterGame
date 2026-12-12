@@ -218,7 +218,7 @@ test.describe('streaks', () => {
     await page.goto('/games/flag-dash');
     await page.getByRole('button', { name: 'Start' }).click();
     await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
-    await expect(page.locator('.grade-streak')).toHaveText('2-day streak. Come back tomorrow to make it 3.');
+    await expect(page.locator('.grade-streak')).toHaveText('2-day streak on Trotle. Come back tomorrow to make it 3.');
     await expect(page.locator('#result .remind')).toBeVisible();
     if (info.project.name === 'laptop') {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);

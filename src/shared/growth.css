@@ -6,7 +6,9 @@
   color: var(--ink);
 }
 .grade-streak:empty { display: none; }
-.grade-streak .traveller { display: inline-block; vertical-align: middle; margin-right: 8px; }
+.grade-streak { display: flex; align-items: center; gap: 8px; }
+.grade-streak .traveller, .grade-streak svg { flex: none; }
+.grade-streak-text { flex: 1 1 auto; min-width: 0; text-wrap: pretty; line-height: 1.35; }
 
 .remind {
   display: grid;

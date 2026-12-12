@@ -11,7 +11,7 @@ import { traveller, travellerBuilder, myLook } from '../shared/avatar';
 import { streakNow } from '../shared/streak';
 import { haptic } from '../shared/haptics';
 import { refreshTabFace } from '../shared/nav';
-import { el, button, errText, uiIcon, flag, countryName, row, group, sheet, headButton, appBar, settingsLink, COUNTRY_TOTAL } from './ui';
+import { el, button, errText, uiIcon, flag, countryName, row, group, sheet, headButton, appBar, settingsLink, placesBlock } from './ui';
 import { openCountryPicker } from './picker';
 
 /* ---------- Old links: invites live on Friends, email choices in Settings ---------- */
@@ -138,7 +138,7 @@ async function signedIn(who: Me) {
   const bar = appBar({ title: titleText(), actions: [settingsLink()] });
   const head = el('section', 'pf-head tv-card');
   head.setAttribute('aria-label', 'Your profile');
-  const countriesSec = el('section', 'pf-sec');
+  const countriesSec = el('section', 'pf-sec pf-places');
   countriesSec.setAttribute('aria-labelledby', 'pf-countries');
   const favSec = el('section', 'pf-sec');
   favSec.setAttribute('aria-labelledby', 'pf-fav');
@@ -196,11 +196,8 @@ async function signedIn(who: Me) {
   };
 
   const drawCountries = () => {
-    const h = el('h2', '', 'Countries trotted');
+    const h = el('h2', 'pf-eyebrow', 'Countries trotted');
     h.id = 'pf-countries';
-    if (profile.countries.length) h.append(el('span', 'pf-count', `${profile.countries.length} of ${COUNTRY_TOTAL}`));
-    const sh = el('div', 'pf-sec-head');
-    sh.append(h);
     const pick = () =>
       openCountryPicker({
         mode: 'many',
@@ -213,32 +210,23 @@ async function signedIn(who: Me) {
         },
       });
     if (profile.countries.length) {
-      const editBtn = button('Edit', 'text-btn');
+      const editBtn = button('Edit countries', 'btn btn-sm pf-places-edit');
       editBtn.setAttribute('aria-label', 'Edit countries trotted');
+      editBtn.prepend(uiIcon('pencil', 16));
       editBtn.addEventListener('click', pick);
-      sh.append(editBtn);
-      const chips = el('ul', 'chips');
-      chips.setAttribute('role', 'list');
-      for (const code of [...profile.countries].sort((a, b) => countryName(a).localeCompare(countryName(b), 'en'))) {
-        const li = el('li', 'chip');
-        li.append(flag(code, 26), el('span', '', countryName(code)));
-        chips.append(li);
-      }
-      countriesSec.replaceChildren(sh, chips);
+      countriesSec.replaceChildren(h, placesBlock({ codes: profile.countries, fav: profile.fav, label: 'Countries trotted' }), editBtn);
     } else {
       const empty = el('div', 'empty');
       const add = button('Add countries', 'btn btn-sm');
       add.addEventListener('click', pick);
       empty.append(el('p', 'empty-title', 'Where have you been?'), el('p', 'empty-text', 'Mark every country you’ve visited and watch your map fill up.'), add);
-      countriesSec.replaceChildren(sh, empty);
+      countriesSec.replaceChildren(h, empty);
     }
   };
 
   const drawFav = () => {
-    const h = el('h2', '', 'Favourite country');
+    const h = el('h2', 'pf-eyebrow', 'Favourite country');
     h.id = 'pf-fav';
-    const sh = el('div', 'pf-sec-head');
-    sh.append(h);
     const pick = () =>
       openCountryPicker({
         mode: 'one',
@@ -247,6 +235,7 @@ async function signedIn(who: Me) {
         onPick: async (code) => {
           profile = { ...profile, ...(await setProfile({ fav: code })) };
           drawWho();
+          drawCountries();
           drawFav();
         },
       });
@@ -254,7 +243,7 @@ async function signedIn(who: Me) {
       ? row({ lead: flag(profile.fav, 40), title: countryName(profile.fav), sub: 'Tap to change', onClick: pick, chevron: true })
       : row({ lead: uiIcon('plus', 22), title: 'Choose your favourite country', onClick: pick, chevron: true, cls: 'is-quiet' });
     r.querySelector('button')!.setAttribute('aria-label', profile.fav ? `Favourite country: ${countryName(profile.fav)}. Change` : 'Choose your favourite country');
-    favSec.replaceChildren(sh, group([r]));
+    favSec.replaceChildren(h, group([r]));
   };
 
   /* ---------- Edit profile sheet: name, username, fun fact ---------- */

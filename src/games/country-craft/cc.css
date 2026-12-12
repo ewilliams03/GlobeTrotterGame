@@ -185,3 +185,13 @@ button.cc-cat:focus-visible { outline: 3px solid var(--focus, var(--ink)); outli
   .is-game .cc-slot { margin-top: 2px; font-size: 0.86rem; }
   .is-game .cc-rank { margin-top: 2px; font-size: 0.8rem; padding: 1px 8px; }
 }
+
+/* Phones: the eight categories share the card's height (up to 140px a row). */
+@media (max-width: 640px) {
+  .is-game .board > .card > .cc-cats {
+    flex: 1 1 auto;
+    grid-auto-rows: minmax(58px, auto);
+    max-height: calc(4 * 140px + 3 * 8px);
+  }
+  .is-game .cc-cat { height: 100%; align-content: center; }
+}

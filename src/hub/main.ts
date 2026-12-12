@@ -1,7 +1,7 @@
 import '../shared/base';
 import './hub.css';
 import { geoOrthographic, geoPath, geoGraticule10, geoInterpolate } from 'd3-geo';
-import type { LineString } from 'geojson';
+import type { Feature, FeatureCollection, LineString } from 'geojson';
 import { getLand, reducedMotion } from '../shared/geo';
 import { COUNTRIES } from '../data/countries';
 import { haptic } from '../shared/haptics';
@@ -17,6 +17,7 @@ import { streakNow, addAccountDays, type Streak } from '../shared/streak';
 import { reminderControl, reminderState } from '../shared/reminders';
 import { traveller, myLook } from '../shared/avatar';
 import { streakFlame } from '../shared/flame';
+import { myPlaces, shapesFor, routeStops, coordOf, angularDistance, type Places } from './places';
 
 /** The streak line in the report card, and a reminder offer while reminders are off. */
 function renderStreak(s: Streak = streakNow()) {
@@ -241,6 +242,20 @@ window.addEventListener('pageshow', (e) => {
 const svg = document.getElementById('globe') as SVGSVGElement | null;
 const globe = svg ? drawGlobe(svg) : null;
 
+/* ---------- Your places on the globe (signed in, from your own profile only) ---------- */
+let placesRun = 0;
+async function showPlaces(fresh = false) {
+  if (!globe) return;
+  const run = ++placesRun;
+  const places = await myPlaces(fresh).catch(() => null);
+  const shapes = places ? await shapesFor([...places.countries, ...(places.fav ? [places.fav] : [])]).catch(() => new Map()) : new Map();
+  if (run === placesRun) globe.setPlaces(places, shapes);
+}
+void showPlaces();
+window.addEventListener('gg:account', (e) => void ((e as CustomEvent<boolean>).detail ? showPlaces(true) : globe?.setPlaces(null, new Map())));
+// Back from Profile with the back button: the countries may have changed there.
+window.addEventListener('pageshow', (e) => e.persisted && void showPlaces(true));
+
 /* ---------- Travel into a game: the globe zooms in, the game page zooms back out ---------- */
 // Delegated, so the report-card links (re-rendered when the page comes back from the cache) travel too.
 document.addEventListener('click', (e) => {
@@ -275,10 +290,12 @@ function drawGlobe(svg: SVGSVGElement) {
   const grat = el('path', 'globe-grat');
   const landPath = el('path', 'globe-land');
 
-  // Decorative "flight routes" between capitals, in the route-line colours.
-  // Spain isn't in the country table, so add it locally for the decoration.
-  const extra: Record<string, [number, number]> = { es: [-3.7, 40.42] };
-  const coord = (c: string): [number, number] => extra[c] ?? [COUNTRIES[c].lon, COUNTRIES[c].lat];
+  // Your visited countries (shaded) and favourite (warmer), under the route lines. Empty until you have some.
+  const mineFill = el('path', 'globe-mine');
+  const favFill = el('path', 'globe-mine-fav');
+
+  // Decorative "flight routes" between capitals, in the route-line colours. Your own routes replace them.
+  const coord = (c: string): [number, number] => [COUNTRIES[c].lon, COUNTRIES[c].lat];
   const routes = [
     ['gb', 'jp', '--signal'],
     ['br', 'za', '--route-1'],
@@ -300,6 +317,17 @@ function drawGlobe(svg: SVGSVGElement) {
     });
     return { line, arc, stops, ends: [coord(a), coord(b)] as [number, number][] };
   });
+  const decor = [...routes.flatMap((r) => [r.arc, ...r.stops])];
+
+  // Your own lines and marks: route lines between your places, a station dot on each, a pin on your favourite.
+  const mineLayer = el('g', 'globe-me');
+  let mine: {
+    fills: FeatureCollection;
+    fav: Feature | null;
+    arcs: { line: LineString; arc: SVGElement }[];
+    stations: { p: [number, number]; dot: SVGElement }[];
+    pin: { p: [number, number]; g: SVGElement } | null;
+  } | null = null;
 
   const rim = el('path', 'globe-rim');
 
@@ -310,6 +338,19 @@ function drawGlobe(svg: SVGSVGElement) {
     landPath.setAttribute('d', path(land) ?? '');
     const [lambda, phi] = projection.rotate();
     const center: [number, number] = [-lambda, -phi];
+    const place = (p: [number, number], node: SVGElement, edge = 90) => {
+      const xy = angularDistance(p, center) < edge ? projection(p) : null;
+      if (xy) node.setAttribute('transform', `translate(${xy[0].toFixed(1)} ${xy[1].toFixed(1)})`);
+      node.setAttribute('opacity', xy ? '1' : '0');
+    };
+    if (mine) {
+      mineFill.setAttribute('d', path(mine.fills) ?? '');
+      favFill.setAttribute('d', mine.fav ? path(mine.fav) ?? '' : '');
+      for (const a of mine.arcs) a.arc.setAttribute('d', path(a.line) ?? '');
+      for (const s of mine.stations) place(s.p, s.dot);
+      if (mine.pin) place(mine.pin.p, mine.pin.g, 88);
+      if (mine.arcs.length) return; // your routes stand in for the decorative ones
+    }
     for (const r of routes) {
       r.arc.setAttribute('d', path(r.line) ?? '');
       r.ends.forEach((p, i) => {
@@ -336,6 +377,11 @@ function drawGlobe(svg: SVGSVGElement) {
   let lastT = 0;
   let pointerId: number | null = null;
   let buzzed = false;
+  let touched = false;
+  let steered = false;
+  // A gentle turn toward your places when they arrive (cancelled the moment you grab the globe).
+  let steer: { from: [number, number]; by: [number, number]; t0: number } | null = null;
+  const STEER_MS = 1600;
 
   svg.addEventListener('pointerdown', (e) => {
     if (pointerId !== null) return; // ignore extra fingers
@@ -347,6 +393,8 @@ function drawGlobe(svg: SVGSVGElement) {
     lastT = performance.now();
     velocity = 0;
     buzzed = false;
+    touched = true;
+    steer = null;
     svg.closest('.hero-globe')?.setAttribute('data-touched', '');
   });
   svg.addEventListener('pointermove', (e) => {
@@ -381,7 +429,15 @@ function drawGlobe(svg: SVGSVGElement) {
   const frame = (now: number) => {
     const dt = Math.min(48, now - prev);
     prev = now;
-    if (!dragging) {
+    if (steer && !dragging) {
+      const t = Math.min(1, (now - steer.t0) / STEER_MS);
+      const k = easeInOut(t);
+      // The idle spin carries on underneath, so the turn blends into it with no stop.
+      const drift = idleSpeed * (now - steer.t0) * 0.4;
+      projection.rotate([steer.from[0] + steer.by[0] * k + drift, steer.from[1] + steer.by[1] * k, 0]);
+      if (t >= 1) steer = null;
+      render();
+    } else if (!dragging) {
       // Momentum decays smoothly back toward the gentle idle spin.
       velocity += (idleSpeed - velocity) * Math.min(1, dt * 0.0025);
       if (Math.abs(velocity) > 0.0005) {
@@ -391,7 +447,7 @@ function drawGlobe(svg: SVGSVGElement) {
       }
     }
     // Nothing left to animate (paused and settled): stop the loop entirely until something wakes it.
-    const settled = !dragging && idleSpeed === 0 && Math.abs(velocity) <= 0.0005;
+    const settled = !dragging && !steer && idleSpeed === 0 && Math.abs(velocity) <= 0.0005;
     if (!document.hidden && onScreen && !settled) requestAnimationFrame(frame);
     else running = false;
   };
@@ -413,14 +469,79 @@ function drawGlobe(svg: SVGSVGElement) {
   document.addEventListener('visibilitychange', () => {
     wake();
   });
-  return { rotation: () => projection.rotate() as Rotation };
+  /** Draw (or clear) your places, then turn the globe gently to face them. */
+  function setPlaces(p: Places | null, shapes: Map<string, Feature>) {
+    mineLayer.replaceChildren();
+    mineFill.removeAttribute('d');
+    favFill.removeAttribute('d');
+    delete svg.dataset.mineVisited;
+    delete svg.dataset.mineFav;
+    delete svg.dataset.mineRoutes;
+    mine = null;
+    if (!p) {
+      decor.forEach((n) => n.removeAttribute('display'));
+      render();
+      return;
+    }
+    const make = (tag: string, cls: string, parent: Element = mineLayer) => {
+      const n = document.createElementNS(NS, tag) as SVGElement;
+      n.setAttribute('class', cls);
+      parent.append(n);
+      return n;
+    };
+    // Route lines: a short trip through a handful of your places.
+    const stops = routeStops(p);
+    const colors = ['--signal', '--route-2', '--route-1', '--route-4', '--route-3'];
+    const arcs = stops.slice(1).map((c, i) => {
+      const interp = geoInterpolate(coordOf(stops[i]), coordOf(c));
+      const line: LineString = { type: 'LineString', coordinates: Array.from({ length: 40 }, (_, k) => interp(k / 39)) };
+      const arc = make('path', 'globe-arc globe-me-arc');
+      arc.setAttribute('stroke', `var(${colors[i % colors.length]})`);
+      return { line, arc };
+    });
+    // Station dots: every place on the route, plus small countries too tiny to shade (capped, to stay tidy).
+    const dotted = [...new Set([...stops, ...p.countries.filter((c) => !shapes.has(c))])].filter((c) => c !== p.fav).slice(0, 24);
+    const stations = dotted.map((c) => {
+      const dot = make('circle', 'globe-station');
+      dot.setAttribute('r', '4.6');
+      return { p: coordOf(c), dot };
+    });
+    let pin: { p: [number, number]; g: SVGElement } | null = null;
+    if (p.fav) {
+      const g = make('g', 'globe-pin');
+      make('circle', 'globe-pin-halo', g).setAttribute('r', '11');
+      make('path', 'globe-pin-head', g).setAttribute('d', 'M0 0C-2.6-7.6-11-12.4-11-21.5a11 11 0 1 1 22 0C11-12.4 2.6-7.6 0 0Z');
+      const eye = make('circle', 'globe-pin-eye', g);
+      eye.setAttribute('cy', '-21.5');
+      eye.setAttribute('r', '4.2');
+      pin = { p: coordOf(p.fav), g };
+    }
+    const visited = p.countries.filter((c) => c !== p.fav && shapes.has(c)).map((c) => shapes.get(c)!);
+    mine = { fills: { type: 'FeatureCollection', features: visited }, fav: (p.fav && shapes.get(p.fav)) || null, arcs, stations, pin };
+    decor.forEach((n) => (arcs.length ? n.setAttribute('display', 'none') : n.removeAttribute('display')));
+    svg.dataset.mineVisited = String(p.countries.length);
+    if (p.fav) svg.dataset.mineFav = p.fav;
+    svg.dataset.mineRoutes = String(arcs.length);
+    // Bring your favourite (or a place you've been) round to the front, unless you're already turning the globe.
+    const face = p.fav ?? stops[0] ?? p.countries[0];
+    if (face && !touched && !steered) {
+      steered = true;
+      const [lon, lat] = coordOf(face);
+      const to: [number, number] = [-(lon + 24), -Math.max(-30, Math.min(40, lat * 0.75))];
+      const [l, ph] = projection.rotate();
+      if (idleSpeed === 0) projection.rotate([to[0], to[1], 0]);
+      else steer = { from: [l, ph], by: [wrap180(to[0] - l), to[1] - ph], t0: performance.now() };
+    }
+    render();
+    wake();
+  }
+
+  return { rotation: () => projection.rotate() as Rotation, setPlaces };
 }
 
-function angularDistance([l1, p1]: [number, number], [l2, p2]: [number, number]): number {
-  const r = Math.PI / 180;
-  const c = Math.sin(p1 * r) * Math.sin(p2 * r) + Math.cos(p1 * r) * Math.cos(p2 * r) * Math.cos((l1 - l2) * r);
-  return Math.acos(Math.max(-1, Math.min(1, c))) / r;
-}
+const wrap180 = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
 
 /* ---------- Warm a game up the moment someone shows interest, so the dive never waits ---------- */
 const warmFrom = (e: Event) => {

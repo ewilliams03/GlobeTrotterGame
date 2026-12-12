@@ -420,21 +420,106 @@ textarea.field-input { resize: none; min-height: 96px; }
 .pf-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .pf-sec-head h2 { margin: 0; font: 700 1.25rem/1.2 var(--font-display); letter-spacing: -0.02em; }
 .pf-count { margin-left: 8px; font: 500 0.9375rem/1 var(--font-body); color: var(--ink-3); letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 12px 0 6px;
-  border-radius: 999px;
-  background: var(--paper-2);
-  font-size: 0.9375rem;
-  font-weight: 550;
-  max-width: 100%;
+/* Section titles on Profile and a friend's profile: a small centred label. */
+.pf-eyebrow {
+  margin: 0 0 14px;
+  text-align: center;
+  font: 650 0.8125rem/1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
-.chip .flag { width: 26px; height: 19.5px; border-radius: 999px; outline: none; }
-.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Countries trotted: a big centred count, a hairline of how much of the world, then flags with names. */
+.pl { display: grid; justify-items: center; text-align: center; }
+.pl-count { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 0; }
+.pl-num {
+  font: 760 3rem/1 var(--font-display);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: 'wdth' 92;
+}
+.pl-unit { font: 650 1.0625rem/1 var(--font-display); letter-spacing: -0.01em; color: var(--ink-2); }
+.pl-cap { margin-top: 6px; font-size: 0.875rem; color: var(--ink-3); }
+.pl-meter {
+  display: block;
+  width: 132px;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.pl-meter-fill {
+  display: block;
+  width: max(4px, var(--pl-share, 0%));
+  height: 100%;
+  border-radius: inherit;
+  background: var(--signal);
+}
+.pl-grid {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 4px;
+  width: 100%;
+  margin: 24px 0 0;
+  padding: 0;
+}
+.pl-item {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  width: 80px;
+  min-width: 0;
+}
+.pl-flag { position: relative; display: block; }
+.pl-flag .flag {
+  width: 44px;
+  height: 33px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px oklch(23% 0.035 265 / 0.14), 0 4px 10px -6px oklch(23% 0.035 265 / 0.3);
+}
+.pl-name {
+  max-width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 1.25;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+/* The favourite: an orange ring and a small star. */
+.pl-item.is-fav .flag { outline: 2px solid var(--signal); outline-offset: 2px; }
+.pl-item.is-fav .pl-name { color: var(--ink); font-weight: 650; }
+.pl-star {
+  position: absolute;
+  top: -9px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--signal);
+  color: var(--on-signal);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.pl-star .ui-icon { width: 12px; height: 12px; fill: currentColor; stroke-width: 1.5; }
+.pl-more { margin-top: 14px; }
+.pf-places { display: grid; justify-items: center; }
+.pf-places-edit { margin-top: 22px; gap: 8px; }
+.fp-sec .pl-grid { margin-top: 20px; }
+.fp-sec .fp-muted { text-align: center; }
+.fp-sec h3.pf-eyebrow { margin: 0 0 12px; padding: 0; font: 650 0.8125rem/1.2 var(--font-body); letter-spacing: 0.08em; }
+.app-main .pf-places .empty { width: 100%; }
+/* The add button stands out from the empty box it sits in. */
+.app-main .empty .btn:not(.btn-primary) { --btn-bg: var(--paper); }
 .empty {
   display: grid;
   justify-items: center;
@@ -595,6 +680,6 @@ a.fr-open { text-decoration: none; }
 .lg-row.is-quiet .lg-lead { background: var(--paper-3); color: var(--ink-2); }
 
 @media (forced-colors: active) {
-  .lg, .chip, .empty, .search-input, .field-input { border: 1px solid CanvasText; }
+  .lg, .empty, .search-input, .field-input { border: 1px solid CanvasText; }
 }
 .app-root h1, .app-root h2, .lg-title, .pf-user { overflow-wrap: anywhere; }

@@ -6,7 +6,7 @@ import { traveller, lookFor } from '../shared/avatar';
 import { haptic } from '../shared/haptics';
 import { shareNudge, nudgeShareNote } from '../shared/share';
 import { liveStreak } from '../shared/friends';
-import { el, button, errText, flag, countryName, row, group, sheet } from '../account/ui';
+import { el, button, errText, flag, countryName, row, group, sheet, placesBlock } from '../account/ui';
 
 const gameName = (id: string) => GAMES.find((g) => g.id === id)?.name ?? id;
 
@@ -42,7 +42,7 @@ export function openFriend(f: Friend, day: string, onChange: () => void) {
 
   /* Today's games, one row each. */
   const today = el('section', 'fp-sec');
-  const th = el('h3', '', 'Today');
+  const th = el('h3', 'pf-eyebrow', 'Today');
   today.append(th);
   if (played.length) {
     today.append(group(played.map((g) => row({ title: gameName(g), trail: `${f.today[g]}%` }))));
@@ -135,23 +135,12 @@ export function openFriend(f: Friend, day: string, onChange: () => void) {
       }
       countriesDd.textContent = String(p.countries.length);
       const parts: HTMLElement[] = [];
-      const cs = el('section', 'fp-sec');
-      const h = el('h3', '', 'Countries trotted');
-      if (p.countries.length) h.append(el('span', 'pf-count', String(p.countries.length)));
-      cs.append(h);
-      if (p.countries.length) {
-        const chips = el('ul', 'chips');
-        chips.setAttribute('role', 'list');
-        for (const code of [...p.countries].sort((a, b) => countryName(a).localeCompare(countryName(b), 'en'))) {
-          const li = el('li', 'chip');
-          li.append(flag(code, 26), el('span', '', countryName(code)));
-          chips.append(li);
-        }
-        cs.append(chips);
-      } else cs.append(el('p', 'fp-muted', 'None marked yet.'));
+      const cs = el('section', 'fp-sec fp-places');
+      cs.append(el('h3', 'pf-eyebrow', 'Countries trotted'));
+      cs.append(p.countries.length ? placesBlock({ codes: p.countries, fav: p.fav, label: `Countries ${shown} has trotted` }) : el('p', 'fp-muted', 'None marked yet.'));
       parts.push(cs);
       const fs = el('section', 'fp-sec');
-      fs.append(el('h3', '', 'Favourite country'));
+      fs.append(el('h3', 'pf-eyebrow', 'Favourite country'));
       fs.append(p.fav ? group([row({ lead: flag(p.fav, 40), title: countryName(p.fav) })]) : el('p', 'fp-muted', 'Not chosen yet.'));
       parts.push(fs);
       more.replaceChildren(...parts);

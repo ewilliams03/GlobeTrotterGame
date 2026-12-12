@@ -286,3 +286,16 @@
   .is-game .rank { min-height: 46px; padding-block: 1px; }
   .is-game .ranks { --row-gap: 5px; margin-top: 10px; }
 }
+
+/* Phones: the five rows share the card's height (up to 80px each), with Lock in right below. */
+@media (max-width: 640px) {
+  .is-game .board > .card > .ranks:not(:has(.is-revealed)) {
+    flex: 1 1 auto;
+    grid-auto-rows: minmax(50px, 1fr);
+    max-height: calc(5 * 80px + 4 * var(--row-gap));
+  }
+}
+@media (max-width: 640px) and (min-height: 720px) {
+  .is-game .rank-name { font-size: 1.08rem; }
+  .is-game .rank-flag { width: 48px; }
+}

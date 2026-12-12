@@ -33,6 +33,7 @@ const PATHS: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
   pencil: 'M4.5 19.5l1-4.2L15.8 5a1.9 1.9 0 0 1 2.7 0l.5.5a1.9 1.9 0 0 1 0 2.7L8.7 18.5Z',
   person: 'M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5M12 12.3a3.8 3.8 0 1 0 0-7.6 3.8 3.8 0 0 0 0 7.6Z',
+  star: 'm12 4 2.4 5 5.4.7-4 3.7 1 5.4L12 16.2l-4.8 2.6 1-5.4-4-3.7 5.4-.7Z',
 };
 export function uiIcon(name: keyof typeof PATHS, size = 22): SVGSVGElement {
   const svg = document.createElementNS(NS, 'svg') as SVGSVGElement;
@@ -90,6 +91,65 @@ export const ALL_COUNTRIES = Object.entries(COUNTRIES)
   .map(([code, c]) => ({ code, name: c.name, key: fold(`${c.name} ${ALIASES[code] ?? ''} ${code}`) }))
   .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 export const COUNTRY_TOTAL = ALL_COUNTRIES.length;
+
+/* ---------- Countries trotted: a centred count, then flags with their names ---------- */
+/**
+ * The countries someone has visited, as Profile and a friend's profile both show them: a big centred
+ * count with how much of the world that is, then a grid of flags with names (favourite first, starred).
+ * Long lists show the first rows and a "Show all" button.
+ */
+export function placesBlock(o: { codes: string[]; fav: string | null; label: string; limit?: number }): HTMLElement {
+  const box = el('div', 'pl');
+  const n = o.codes.length;
+  const share = Math.max(1, Math.round((n / COUNTRY_TOTAL) * 100));
+  const count = el('p', 'pl-count');
+  count.append(el('span', 'pl-num', String(n)), ' ', el('span', 'pl-unit', n === 1 ? 'country' : 'countries'));
+  const cap = el('p', 'pl-cap', `${share}% of the world`);
+  const meter = el('span', 'pl-meter');
+  meter.setAttribute('aria-hidden', 'true');
+  const fill = el('span', 'pl-meter-fill');
+  fill.style.setProperty('--pl-share', `${Math.min(100, (n / COUNTRY_TOTAL) * 100).toFixed(1)}%`);
+  meter.append(fill);
+  box.append(count, cap, meter);
+
+  const byName = (a: string, b: string) => countryName(a).localeCompare(countryName(b), 'en');
+  const codes = [...o.codes].sort((a, b) => Number(b === o.fav) - Number(a === o.fav) || byName(a, b));
+  const list = el('ul', 'pl-grid');
+  list.setAttribute('role', 'list');
+  list.setAttribute('aria-label', o.label);
+  list.id = `pl-${Math.random().toString(36).slice(2, 8)}`;
+  const limit = o.limit ?? 12;
+  const items = codes.map((code, i) => {
+    const li = el('li', `pl-item${code === o.fav ? ' is-fav' : ''}`);
+    const pic = el('span', 'pl-flag');
+    pic.append(flag(code, 44));
+    if (code === o.fav) {
+      const star = el('span', 'pl-star');
+      star.append(uiIcon('star', 12));
+      pic.append(star);
+    }
+    li.append(pic, el('span', 'pl-name', countryName(code)));
+    if (code === o.fav) li.append(el('span', 'visually-hidden', ', favourite'));
+    if (i >= limit) li.hidden = true;
+    return li;
+  });
+  list.append(...items);
+  box.append(list);
+  if (codes.length > limit) {
+    const more = button(`Show all ${codes.length}`, 'text-btn pl-more');
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', list.id);
+    more.addEventListener('click', () => {
+      const open = more.getAttribute('aria-expanded') !== 'true';
+      items.forEach((li, i) => (li.hidden = !open && i >= limit));
+      more.setAttribute('aria-expanded', String(open));
+      more.textContent = open ? 'Show fewer' : `Show all ${codes.length}`;
+      if (open) items[limit]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    box.append(more);
+  }
+  return box;
+}
 
 /* ---------- Grouped list rows ---------- */
 export interface RowOptions {

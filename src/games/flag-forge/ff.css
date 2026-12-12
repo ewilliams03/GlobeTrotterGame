@@ -249,15 +249,17 @@
    The three tools share one fixed-height panel, so switching tabs never moves anything, and the
    live preview takes the height that is left. */
 @media (max-width: 640px) {
-  .is-game .ff .card { --panel-h: 96px; }
+  .is-game .ff .card { --panel-h: 126px; }
   .is-game .forge { margin-top: 10px; gap: 10px; }
   .is-game .forge figure { gap: 4px; }
   .is-game .flag-art {
-    --flag-h: clamp(96px, calc(var(--board-h) - 392px), 210px);
+    --flag-h: clamp(88px, calc(var(--board-h) - 430px), 250px);
     width: auto;
     max-width: 100%;
-    height: var(--flag-h);
+    height: min(var(--flag-h), calc((100vw - 64px) * 0.75));
   }
+  /* The flag takes any room left over, centred, so the buttons stay at the foot of the card. */
+  .is-game .ff .card > .forge:has(+ .tool-tabs:not([hidden])) { flex: 1 0 auto; align-content: center; }
   /* While building, the caption only repeats what the flag shows; screen readers keep it. */
   .is-game .card:has(> .tools:not([hidden])) .forge-preview figcaption {
     position: absolute;
@@ -309,34 +311,78 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  /* Each row scrolls sideways under the card's edges instead of wrapping onto more lines. */
+  /* Every option fits the card: nothing scrolls sideways or runs off the edge. */
   .is-game .tool .chips,
   .is-game .tool .swatches,
-  .is-game .tool .slots {
-    flex-wrap: nowrap;
-    gap: 6px;
-    margin-inline: -16px;
-    padding: 0 16px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    scroll-padding-inline: 16px;
-  }
-  .is-game .tool .chips::-webkit-scrollbar,
-  .is-game .tool .swatches::-webkit-scrollbar,
-  .is-game .tool .slots::-webkit-scrollbar { display: none; }
-  /* Layouts: two rows that scroll together. */
+  .is-game .tool .slots { flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; overflow: visible; }
+  /* Layouts: a 4 by 2 grid of small tiles, the picture over its name. */
   .is-game #layouts {
     display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, 44px);
-    grid-auto-columns: max-content;
-    gap: 6px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 59px;
   }
-  .is-game .chip-btn { flex: none; white-space: nowrap; }
-  .is-game .slots { margin-bottom: 8px; }
-  .is-game .slot { flex: 1 0 auto; max-width: none; min-width: 92px; }
-  .is-game .swatch, .is-game .swatches.is-small .swatch { flex: none; }
+  .is-game #layouts .chip-btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 0;
+    padding: 5px 3px;
+    font-size: 0.7rem;
+    line-height: 1.1;
+    text-align: center;
+    overflow: hidden;
+  }
+  .is-game #layouts .chip-btn svg { width: 28px; height: 21px; }
+  /* Symbols: three to a row, names wrapping onto a second line if they must. */
+  .is-game #symbols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 36px;
+  }
+  .is-game #symbols .chip-btn {
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 2px 6px;
+    font-size: 0.8rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+  /* Colour slots side by side, each with its colour dot over its name. */
+  .is-game .slots {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-bottom: 8px;
+  }
+  .is-game .slot {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    max-width: none;
+    min-height: 48px;
+    padding: 4px;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    text-align: center;
+    overflow: hidden;
+  }
+  .is-game .slot i { width: 16px; height: 16px; }
+  /* Colours: two rows of five wide swatches. Symbol colours: one row of nine. */
+  .is-game #swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: 32px;
+  }
+  .is-game #swatches .swatch { width: auto; height: auto; border-radius: 10px; }
+  .is-game #symbol-colors {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .is-game #symbol-colors .swatch { width: auto; height: auto; aspect-ratio: 1; max-height: 36px; justify-self: center; width: 100%; max-width: 36px; }
   .is-game .swatches.is-small { margin-top: 8px; }
 
   .is-game .ff .rtw-status { margin-top: 10px; }

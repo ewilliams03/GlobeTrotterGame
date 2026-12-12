@@ -1,6 +1,17 @@
 /* Home: the globe and two buttons, then Today (progress, streak, every game in popularity order).
    On a phone the hero is one screen and the page comes to rest on Today when you swipe up. */
 
+/* ---------- The landing magnet ----------
+   Two snap points only: the top of the page and the start of Today. With `proximity` the browser
+   only snaps when a scroll comes to rest near one of them, so a small nudge settles back on the
+   globe and a deliberate swipe glides on to Today. Further down there's nothing to snap to, so the
+   game list scrolls freely. Pure CSS: no scroll handlers, nothing fighting momentum. */
+/* The sticky header is 64px plus a 1px border. */
+html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.hero) { scroll-snap-type: y proximity; }
+}
+
 /* ---------- Hero ---------- */
 .hero {
   display: grid;
@@ -10,6 +21,7 @@
   gap: clamp(24px, 5vw, 72px);
   padding-block: clamp(32px, 6vw, 72px) clamp(40px, 6vw, 80px);
 }
+.hero { scroll-snap-align: start; }
 .hero-copy { grid-area: copy; }
 .hero-globe { grid-area: globe; }
 .hero-copy > * { animation: rise 620ms var(--ease-out) both; }
@@ -64,6 +76,54 @@
 }
 #globe:active { cursor: grabbing; }
 
+/* Your places on the globe: visited countries shaded, the favourite warmer with a pin,
+   and your route lines with white "station" dots, like a transit map. */
+.globe-mine {
+  --mine-base: var(--paper);
+  fill: color-mix(in srgb, var(--route-3) 50%, var(--mine-base));
+  stroke: color-mix(in srgb, var(--route-3) 55%, var(--land-edge));
+  stroke-width: 0.6;
+}
+.globe-mine-fav {
+  --mine-base: var(--paper);
+  fill: color-mix(in srgb, var(--signal) 55%, var(--mine-base));
+  stroke: color-mix(in srgb, var(--signal) 80%, var(--mine-base));
+  stroke-width: 0.8;
+}
+/* On the dark globe, tint the land rather than the dark paper. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .globe-mine { --mine-base: var(--land); }
+  :root:not([data-theme='light']) .globe-mine-fav { --mine-base: var(--land); }
+}
+.globe-me-arc { stroke-width: 2.4; }
+.globe-station {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.globe-pin { pointer-events: none; }
+.globe-pin-head {
+  fill: var(--signal);
+  stroke: var(--paper);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.globe-pin-eye { fill: var(--paper); }
+.globe-pin-halo {
+  fill: var(--signal);
+  fill-opacity: 0.28;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pin-pulse 2600ms var(--ease-out) infinite;
+}
+@keyframes pin-pulse {
+  0% { transform: scale(0.4); opacity: 1; }
+  70%, 100% { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-pin-halo { animation: none; transform: scale(0.9); }
+}
+
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes globe-in { from { opacity: 0; transform: scale(0.95) rotate(-6deg); } }
 
@@ -80,12 +140,10 @@
 }
 /* Phones: the hero is exactly one screen (under the top bar, above the tab bar). */
 @media (max-width: 640px) {
-  html:has(.hero) { scroll-snap-type: y proximity; }
   .hero {
     min-height: calc(100svh - 64px - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     align-content: center;
     padding-block: 4px 20px;
-    scroll-snap-align: start;
   }
   .hero-globe { width: min(84vw, 46svh); }
   .hero h1 { font-size: clamp(2.2rem, 10.5vw, 2.9rem); }
@@ -105,7 +163,10 @@
   max-width: 760px;
   padding-top: 20px;
   scroll-snap-align: start;
-  scroll-margin-top: calc(64px + env(safe-area-inset-top));
+  /* Today is taller than the screen, so every position inside it counts as "snapped": nothing pulls
+     you back up while you read the list. The bottom margin stretches that past the footer, so the
+     end of the page isn't a snap edge either. */
+  scroll-margin-bottom: 100vh;
 }
 .today-head {
   display: flex;

@@ -545,7 +545,7 @@ function renderResult() {
   const rows: [string, string][] = [
     ['Played', String(stats.played)],
     ['Win rate', stats.played ? `${Math.round((stats.wins / stats.played) * 100)}%` : '0%'],
-    ['Streak', String(streak)],
+    ['Win streak', String(streak)],
     ['Best streak', String(stats.best)],
   ];
   $('stats').replaceChildren(

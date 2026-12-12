@@ -356,3 +356,55 @@
   .is-game .mp .combo-list[data-side='below'] { top: calc(100% + 6px); bottom: auto; transform-origin: top center; }
   .is-game .mp .combo-list[data-side='above'] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; }
 }
+
+/* Phones: the stamps share the height left under the box (up to 150px a row), so the passport
+   fills the screen instead of ending halfway down. */
+@media (max-width: 640px) {
+  .is-game .board > .card > .stamps {
+    flex: 1 1 auto;
+    grid-auto-rows: minmax(56px, auto);
+    max-height: calc(3 * 150px + 2 * 8px);
+  }
+  .is-game .stamp-slot.is-open { align-content: center; }
+}
+@media (max-width: 640px) and (min-height: 720px) {
+  .is-game .stamp-icon svg { width: 24px; height: 24px; }
+  .is-game .stamp-label { font-size: 0.72rem; }
+  .is-game .stamp-text { font-size: 1rem; }
+}
+
+/* Keyboard up: the whole passport above it. A smaller head, the box under it, and the stamps in
+   the strip that's left (each locked stamp one line), scrolling inside if the open clues need more. */
+@media (max-width: 640px) {
+  .is-game.kb-open .mp-head h2 { font-size: 1.12rem; margin-top: 0; }
+  .is-game.kb-open .mp .score span { font-size: 0.62rem; }
+  .is-game.kb-open .mp .guess { position: relative; top: auto; margin-top: 8px; }
+  .is-game.kb-open .mp .rtw-status:empty { display: none; }
+  .is-game.kb-open .mp .misses { margin-top: 6px; }
+  .is-game.kb-open .mp-hint { margin-top: 6px; padding: 6px 10px; font-size: 0.86rem; }
+  .is-game.kb-open .board > .card > .stamps {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    margin: 6px -6px 0;
+    padding: 4px 6px 6px;
+    gap: 6px;
+    grid-auto-rows: minmax(38px, auto);
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .is-game.kb-open .stamp-slot { min-height: 38px; padding: 6px 10px; gap: 2px; }
+  /* An opened clue gets the full width and its own height, so its text is never cut off. */
+  /* Rows that wrap, not a grid: WebKit squeezes grid rows in this short scrolling strip and the
+     clue text spills over the next row. An opened clue takes the full width and its own height. */
+  .is-game.kb-open .board > .card > .stamps { display: flex; flex-wrap: wrap; align-content: flex-start; }
+  .is-game.kb-open .stamps li { flex: 0 0 calc(50% - 3px); min-width: 0; }
+  .is-game.kb-open .stamps li:has(.is-open) { flex-basis: 100%; }
+  .is-game.kb-open .stamp-slot { height: auto; }
+  .is-game.kb-open .stamp-slot.is-locked { grid-template-columns: auto auto auto; padding-block: 4px; gap: 6px; }
+  .is-game.kb-open .stamp-slot.is-locked .stamp-cost { grid-column: auto; }
+  .is-game.kb-open .stamp-icon svg { width: 18px; height: 18px; }
+  .is-game.kb-open .stamp-text { font-size: 0.86rem; line-height: 1.25; }
+  .is-game.kb-open .stamp-src { display: none; }
+}

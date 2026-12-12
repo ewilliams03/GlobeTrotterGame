@@ -317,15 +317,20 @@
   .is-game .board-bar .switch[aria-checked='true'] .switch-thumb { transform: translateX(14px); }
   .is-game .board-bar .hint-btn { padding-left: 10px; }
 
-  .is-game .grid { --tile-gap: 6px; }
-  /* Four rows share the height left after the bar and the buttons. */
-  .is-game .tile {
-    min-height: clamp(70px, calc((100svh - 232px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 4), 124px);
-    gap: 6px;
-    padding: 8px 3px;
+  /* The tile rows share all the height left after the bar, the solved groups and the buttons
+     (up to a comfortable 150px a row), so the board fills the screen and the buttons sit right
+     under the tiles. Solved groups take the room of the rows they empty. */
+  .is-game .grid {
+    --tile-gap: 6px;
+    --rows: 4;
+    flex: 1 1 auto;
+    grid-auto-rows: minmax(68px, 1fr);
+    max-height: calc(var(--rows) * 150px + (var(--rows) - 1) * var(--tile-gap));
   }
-  /* Once two groups are solved they take the room of the rows they emptied; keep the rest compact. */
-  .is-game .board:has(.solved > li:nth-child(2)) .tile { min-height: 72px; }
+  .is-game .board:has(.solved > li:nth-child(1)) .grid { --rows: 3; }
+  .is-game .board:has(.solved > li:nth-child(2)) .grid { --rows: 2; }
+  .is-game .board:has(.solved > li:nth-child(3)) .grid { --rows: 1; }
+  .is-game .tile { min-height: 0; gap: 6px; padding: 8px 3px; }
   .is-game .tile img { width: 42px; }
   .is-game .board.is-hard .tile img { width: 56px; }
 
@@ -339,4 +344,11 @@
   .is-game .board:has(> .actions:not([hidden])) .group-fact { display: none; }
   .is-game .hints { gap: 6px; }
   .is-game .hints li { padding: 7px 12px; font-size: 0.88rem; line-height: 1.3; }
+}
+
+/* Taller phones: bigger flags and names in the taller tiles. */
+@media (max-width: 640px) and (min-height: 720px) {
+  .is-game .tile { gap: 9px; font-size: 0.92rem; }
+  .is-game .tile img { width: 52px; }
+  .is-game .board.is-hard .tile img { width: 68px; }
 }

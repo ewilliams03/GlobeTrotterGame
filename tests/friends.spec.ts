@@ -157,7 +157,8 @@ test.describe('friends', () => {
     await expect(sheet).toContainText('@sam_atlas');
     await expect(sheet).toContainText('Japan has over 6,800 islands.');
     await expect(sheet).toContainText('Flag Dash');
-    await expect(sheet.locator('.chip')).toHaveText(['France', 'Japan']);
+    await expect(sheet.locator('.pl-name')).toHaveText(['Japan', 'France']); // favourite first
+    await expect(sheet.locator('.pl-item.is-fav')).toContainText('Japan, favourite');
     await expect(sheet).toContainText('Favourite country');
     expect(callsTo(fake, 'friendProfile').map((c) => c.body)).toEqual([{ id: 'sam-uid-0001' }]);
     await expectNoSidewaysScroll(page);

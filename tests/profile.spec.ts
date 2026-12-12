@@ -27,7 +27,7 @@ test.describe('profile', () => {
     const stats = page.locator('.pf-stats > div');
     await expect(stats.nth(1).locator('dd')).toHaveText('3');
     await expect(stats.nth(2).locator('dd')).toHaveText('2');
-    await expect(page.locator('.chip')).toHaveText(['France', 'Japan']);
+    await expect(page.locator('.pl-name')).toHaveText(['France', 'Japan']);
     await expect(page.getByRole('button', { name: 'Favourite country: Bhutan. Change' })).toBeVisible();
     // The gear leads to Settings.
     await expect(page.locator('.app-bar').getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
@@ -77,7 +77,7 @@ test.describe('profile', () => {
     await sheet.getByRole('button', { name: 'Done' }).click();
     await expect(sheet).toBeHidden();
     expect(callsTo(fake, 'setProfile').map((c) => c.body)).toEqual([{ countries: ['it', 'jp'] }]);
-    await expect(page.locator('.chip')).toHaveText(['Italy', 'Japan']);
+    await expect(page.locator('.pl-name')).toHaveText(['Italy', 'Japan']);
     await expect(page.locator('.pf-stats > div').nth(2).locator('dd')).toHaveText('2');
     expect(problems).toEqual([]);
   });
