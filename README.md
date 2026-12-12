@@ -52,7 +52,9 @@ No data file: each day shuffles all 194 countries from `src/data/world.ts` with 
 
 ## Country Craft data
 
-`node scripts/fetch-country-stats.mjs` refreshes `src/games/country-craft/stats.json` from the World Bank (size, people, economy, military, renewable power, tourism, life expectancy) and the World Happiness Report table on Wikipedia. Run it by hand about once a year and check the diff. The build picks 8 countries a day from those with all 8 stats and works out the best possible build.
+`src/games/country-craft/stats.json` holds 11 categories: size, people, economy, military, renewable power, tourism, life expectancy, forest cover and air pollution (PM2.5, where lower ranks first) from the World Bank; happiness from the World Happiness Report table on Wikipedia; and coastline from the CIA World Factbook column of Wikipedia's coastline list (landlocked countries rank last). `node scripts/fetch-country-stats.mjs` fetches any category the file is missing; name categories (`node scripts/fetch-country-stats.mjs air`) to refresh them. Check the diff.
+
+Days 0 to 42 were published with the first eight categories and are frozen in `src/games/country-craft/published.json`; never edit that file. From day 43 the build (`buildCraftDays` in `scripts/banks.mjs`) picks each day's 8 categories and 8 countries (any country with figures in at least 8 categories), so that every country on the board has a category worth 70 points or more there (or its own best one, for the few that reach 70 nowhere), no country returns within 14 days, and the mix of categories changes from day to day. It works out the best possible build for each day. Stock is `CRAFT_DAYS`.
 
 ## Add Countrygories topics
 

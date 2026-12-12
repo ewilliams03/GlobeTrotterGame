@@ -20,6 +20,7 @@ interface Cat {
   title: string;
   blurb: string;
   unit: string;
+  lower?: boolean; // the smallest figure ranks first (air pollution)
   years: string;
   sourceUrl: string;
   n: number; // countries ranked in this category
@@ -99,8 +100,14 @@ function figure(cat: Cat, value: number): string {
       return `${big.format(value)} people`;
     case 'US$':
       return `$${big.format(value)}`;
-    case '%':
+    case '%': // clean power
       return `${Math.round(value)}% renewable`;
+    case '% forest':
+      return `${value < 10 ? value.toFixed(1) : Math.round(value)}% forest`;
+    case 'µg/m³':
+      return `${value.toFixed(1)} µg/m³ PM2.5`;
+    case 'km of coast':
+      return value === 0 ? 'landlocked' : `${Math.round(value).toLocaleString('en')} km of coast`;
     case 'visitors':
       return `${big.format(value)} visitors`;
     case 'years':
