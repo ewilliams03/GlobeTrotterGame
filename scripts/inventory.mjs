@@ -30,7 +30,7 @@ const SOURCES = {
   'mystery-passport': 'src/games/mystery-passport/passport.json "days"',
   'outline-sketch': 'src/games/outline-sketch/outline.json',
   'flag-forge': 'src/games/flag-forge/flags.json "days" (+ "flags" specs)',
-  'country-craft': 'generated: CRAFT_DAYS in scripts/banks.mjs from stats.json',
+  'country-craft': 'generated: CRAFT_DAYS in scripts/banks.mjs from stats.json (days 0-42 frozen in published.json)',
   countrygories: 'generated: TOPIC_DAYS in scripts/banks.mjs from topics.json',
 };
 

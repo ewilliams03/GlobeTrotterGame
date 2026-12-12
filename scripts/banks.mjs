@@ -76,61 +76,143 @@ function shuffled(items, rand) {
   return out;
 }
 
-/* ---------- Country Craft: 8 countries a day, every one with a figure in all 8 categories ---------- */
-export const CRAFT_ORDER = ['size', 'people', 'economy', 'military', 'happiness', 'green', 'tourism', 'health'];
-const CRAFT_DAYS = 70;
+/* ---------- Country Craft: 8 countries and 8 categories a day ---------- */
+// Every category in the pool, in the order a board lists them. Each day uses 8 of them.
+export const CRAFT_CATS = ['size', 'people', 'economy', 'military', 'happiness', 'green', 'tourism', 'health', 'nature', 'air', 'coast'];
+// Days 0 to 42 (to 13 Dec 2026) were published with the first eight categories and a smaller pool of
+// countries. They are kept exactly as players saw them in published.json; new rules start on day 43.
+export const CRAFT_PUBLISHED = 43;
+export const CRAFT_DAYS = 120;
+// Every country on a board gets at least one category there worth this many points (or, for the
+// few countries that reach it nowhere, its own best category), so each one has something it's good at.
+export const CRAFT_STRONG = 70;
+// A country doesn't come back for at least this many days.
+const CRAFT_COOLDOWN = 14;
+
+/**
+ * World rank of every country in one category: rank 1 is the best value (the lowest when the
+ * category is marked "lower"), tied countries share a rank, and in a category marked "zeroRanksLast"
+ * (coastline) every country with none at all is last.
+ */
+export function craftRanks(cat) {
+  const vals = Object.values(cat.values);
+  const better = (x, v) => (cat.lower ? x < v : x > v);
+  return Object.fromEntries(
+    Object.entries(cat.values).map(([c, v]) => [c, cat.zeroRanksLast && v === 0 ? vals.length : 1 + vals.filter((x) => better(x, v)).length]),
+  );
+}
+/** 100 points for first place in the world, 0 for last (the same sum the game page does). */
+export const craftPoints = (rank, n) => Math.round((100 * (n - rank)) / (n - 1));
+
+/** The highest total from giving each country one category: tries every assignment (8! = 40,320). */
+export function bestCraft(countries, catIds, pts) {
+  let best = -1;
+  let bestPlan = null;
+  const used = new Array(catIds.length).fill(false);
+  const plan = [];
+  const walk = (i, total) => {
+    if (i === countries.length) {
+      if (total > best) {
+        best = total;
+        bestPlan = plan.slice();
+      }
+      return;
+    }
+    for (let k = 0; k < catIds.length; k++) {
+      if (used[k]) continue;
+      used[k] = true;
+      plan[i] = k;
+      walk(i + 1, total + pts(catIds[k], countries[i]));
+      used[k] = false;
+    }
+  };
+  walk(0, 0);
+  return { best, bestPlan: Object.fromEntries(bestPlan.map((k, i) => [catIds[k], countries[i]])) };
+}
+
+/** Every way to choose k items from a list, in order. */
+function combinations(items, k) {
+  if (k === 0) return [[]];
+  if (items.length < k) return [];
+  const [first, ...rest] = items;
+  return [...combinations(rest, k - 1).map((c) => [first, ...c]), ...combinations(rest, k)];
+}
+
 let craftCache = null;
-function buildCraftDays(root) {
+export function buildCraftDays(root) {
   if (craftCache) return craftCache;
+  const published = json(root, 'src/games/country-craft/published.json');
+  if (published.length !== CRAFT_PUBLISHED) throw new Error(`country-craft: published.json has ${published.length} days, expected ${CRAFT_PUBLISHED}`);
   const { categories } = json(root, 'src/games/country-craft/stats.json');
-  // Rank 1 is the highest value; tied countries share a rank.
-  const ranks = {};
-  for (const id of CRAFT_ORDER) {
-    const vals = categories[id].values;
-    ranks[id] = Object.fromEntries(Object.entries(vals).map(([c, v]) => [c, 1 + Object.values(vals).filter((x) => x > v).length]));
+  const ranks = Object.fromEntries(CRAFT_CATS.map((id) => [id, craftRanks(categories[id])]));
+  const n = Object.fromEntries(CRAFT_CATS.map((id) => [id, Object.keys(categories[id].values).length]));
+  const has = (c, id) => c in categories[id].values;
+  const points = (id, c) => craftPoints(ranks[id][c], n[id]);
+
+  // Any country with figures in at least 8 categories can play.
+  const pool = Object.keys(categories.size.values)
+    .filter((c) => CRAFT_CATS.filter((id) => has(c, id)).length >= 8)
+    .sort();
+  // The categories each country is strong in.
+  const strong = {};
+  for (const c of pool) {
+    const own = CRAFT_CATS.filter((id) => has(c, id));
+    const bar = Math.min(CRAFT_STRONG, Math.max(...own.map((id) => points(id, c))));
+    strong[c] = own.filter((id) => points(id, c) >= bar);
   }
-  const n = (id) => Object.keys(categories[id].values).length;
-  const points = (id, c) => Math.round((100 * (n(id) - ranks[id][c])) / (n(id) - 1));
-  const pool = Object.keys(categories.size.values).filter((c) => CRAFT_ORDER.every((id) => c in categories[id].values)).sort();
-  // Walk through the pool in a fresh order each cycle, so a country doesn't return for a couple of weeks.
-  const rand = prng(20261207);
+  const boards = combinations(CRAFT_CATS, 8);
+  // A country suits a board if it has a figure in all 8 categories and is strong in at least one.
+  const suits = (board, c) => board.every((id) => has(c, id)) && board.some((id) => strong[c].includes(id));
+
+  const days = published.slice();
+  const lastSeen = {};
+  days.forEach((day, d) => day.countries.forEach((c) => (lastSeen[c] = d)));
+  // Countries take turns: the pool in a fresh order each cycle. One still cooling down, or one that
+  // doesn't suit the day's board, keeps its place in the queue for a later day.
+  const rand = prng(20261214);
   const queue = [];
-  while (queue.length < CRAFT_DAYS * 8) queue.push(...shuffled(pool, rand));
-  const days = [];
-  for (let d = 0; d < CRAFT_DAYS; d++) {
-    const countries = queue.slice(d * 8, d * 8 + 8);
-    if (new Set(countries).size < 8) throw new Error(`country-craft day ${d} repeats a country`);
-    // Best possible build: try every way to give the 8 countries one category each (8! = 40,320).
-    let best = -1;
-    let bestPlan = null;
-    const used = new Array(8).fill(false);
-    const plan = [];
-    const walk = (i, total) => {
-      if (i === 8) {
-        if (total > best) {
-          best = total;
-          bestPlan = plan.slice();
-        }
-        return;
+  for (let d = CRAFT_PUBLISHED; d < CRAFT_DAYS; d++) {
+    while (queue.length < pool.length * 2) queue.push(...shuffled(pool, rand));
+    const ready = [];
+    queue.forEach((c, i) => {
+      if (d - (lastSeen[c] ?? -Infinity) > CRAFT_COOLDOWN) ready.push([c, i]);
+    });
+    // How often each category was on the board over the last week (yesterday counts double).
+    const recent = Object.fromEntries(CRAFT_CATS.map((id) => [id, 0]));
+    for (let back = 1; back <= 7; back++) for (const { id } of days[d - back].cats) recent[id] += back === 1 ? 2 : 1;
+    // Each board takes the first 8 ready countries that suit it. The day's board is the one whose
+    // categories were seen least lately (so the mix keeps changing, and never repeats yesterday's)
+    // without reaching far down the queue (so no country waits long). Ties go to a seeded draw.
+    const yesterday = days[d - 1].cats.map((c) => c.id).join();
+    let pick = null;
+    for (const board of boards) {
+      if (board.join() === yesterday) continue;
+      const taken = [];
+      for (const [c, i] of ready) {
+        if (taken.length === 8) break;
+        if (!taken.some((t) => t[0] === c) && suits(board, c)) taken.push([c, i]);
       }
-      for (let k = 0; k < 8; k++) {
-        if (used[k]) continue;
-        used[k] = true;
-        plan[i] = k;
-        walk(i + 1, total + points(CRAFT_ORDER[k], countries[i]));
-        used[k] = false;
-      }
-    };
-    walk(0, 0);
+      if (taken.length < 8) continue;
+      const reach = taken.reduce((sum, [, i]) => sum + i, 0) / 8; // average place in the queue
+      const score = board.reduce((sum, id) => sum + recent[id], 0) + 0.3 * reach + rand();
+      if (!pick || score < pick.score) pick = { board, taken, score };
+    }
+    if (!pick) throw new Error(`country-craft day ${d}: no board suits 8 countries`);
+    const { board } = pick;
+    const countries = pick.taken.map(([c]) => c);
+    for (const [, i] of pick.taken.slice().sort((a, b) => b[1] - a[1])) queue.splice(i, 1);
+    for (const c of countries) lastSeen[c] = d;
+
+    const { best, bestPlan } = bestCraft(countries, board, points);
     days.push({
       countries,
-      cats: CRAFT_ORDER.map((id) => {
+      cats: board.map((id) => {
         const c = categories[id];
-        return { id, title: c.title, blurb: c.blurb, unit: c.unit, years: c.years, sourceUrl: c.sourceUrl, n: n(id) };
+        return { id, title: c.title, blurb: c.blurb, unit: c.unit, ...(c.lower ? { lower: true } : {}), years: c.years, sourceUrl: c.sourceUrl, n: n[id] };
       }),
-      stats: Object.fromEntries(countries.map((c) => [c, Object.fromEntries(CRAFT_ORDER.map((id) => [id, [categories[id].values[c], ranks[id][c]]]))])),
+      stats: Object.fromEntries(countries.map((c) => [c, Object.fromEntries(board.map((id) => [id, [categories[id].values[c], ranks[id][c]]]))])),
       best,
-      bestPlan: Object.fromEntries(bestPlan.map((k, i) => [CRAFT_ORDER[k], countries[i]])),
+      bestPlan,
     });
   }
   craftCache = days;

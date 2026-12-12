@@ -53,6 +53,15 @@ test.describe('phones', () => {
     });
   }
 
+  test('country-craft: a day with the new categories (14 Dec) fits the screen too', async ({ page, problems }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 14, 12));
+    await page.goto('/games/country-craft');
+    await expect(page.locator('#cats .cc-cat').first()).toBeVisible();
+    await expect(page.locator('#cats .cc-cat-title')).toContainText(['Nature', 'Fresh air', 'Coastline']);
+    await expectOnScreen(page, ['.card-head h2', '#cats .cc-cat']);
+    expect(problems).toEqual([]);
+  });
+
   test('fact-or-fib: picking a statement shows the bet without moving the page', async ({ page }) => {
     await page.goto('/games/fact-or-fib');
     await page.locator('.claim').first().click();
