@@ -12,17 +12,29 @@
       return null;
     }
   }
+  function quiet() {}
+  function settle(vt) {
+    // A skipped or interrupted transition rejects these; that's expected, not an error.
+    vt.ready.catch(quiet);
+    vt.updateCallbackDone.catch(quiet);
+    vt.finished.catch(quiet);
+  }
+  // The page being left gets the same treatment.
+  addEventListener('pageswap', function (e) {
+    if (e.viewTransition) settle(e.viewTransition);
+  });
   addEventListener('pagereveal', function (e) {
     var vt = e.viewTransition;
     var dir = take();
     if (!vt) return;
+    settle(vt);
     if (!dir || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       vt.skipTransition();
       return;
     }
     var root = document.documentElement;
     root.setAttribute('data-tab-in', dir);
-    vt.finished.finally(function () {
+    vt.finished.catch(quiet).then(function () {
       root.removeAttribute('data-tab-in');
     });
   });
