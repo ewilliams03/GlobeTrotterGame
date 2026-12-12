@@ -46,9 +46,12 @@ function sameOriginTarget(e: MouseEvent): { a: HTMLAnchorElement; url: URL } | n
  */
 export function gameHistory() {
   const here = clean(location.pathname);
+  const reload = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload';
   if (ss.get(HOP) === here) {
     // Arrived from another game by replace: the page under us is still whatever was under that one.
     ss.set(HOP, null);
+  } else if (reload) {
+    // A reload keeps what was under this page (after a hop the referrer is the previous game).
   } else {
     let behind: string | null = null;
     try {
@@ -57,7 +60,6 @@ export function gameHistory() {
     } catch {
       /* no usable referrer */
     }
-    // A reload keeps the same referrer, so only a game page as the referrer means "no home behind".
     ss.set(BEHIND, behind && !behind.startsWith('/games/') ? behind : null);
   }
 
@@ -65,7 +67,9 @@ export function gameHistory() {
     const hit = sameOriginTarget(e);
     if (!hit) return;
     const path = clean(hit.url.pathname);
-    if (path.startsWith('/games/') && path !== here) {
+    // Game to game replaces this page only when home is underneath, so Back still lands somewhere
+    // on Trotle when the game was opened straight from a shared link.
+    if (path.startsWith('/games/') && path !== here && ss.get(BEHIND) === '/') {
       e.preventDefault();
       ss.set(HOP, path);
       location.replace(hit.url.href);

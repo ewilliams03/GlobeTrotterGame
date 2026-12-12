@@ -13,6 +13,7 @@ async function fakeTrack(page: Page, eu: boolean) {
     } catch {
       /* beacon or empty */
     }
+    if (!ev) return route.fulfill({ status: 204 });
     events.push(ev);
     if (ev.t === 'view') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ eu }) });
     return route.fulfill({ status: 204 });

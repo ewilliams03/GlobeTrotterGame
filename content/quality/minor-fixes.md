@@ -10,6 +10,9 @@ Format: `- [ ] what is wrong, where (file or page), how to tell it's fixed` . Th
 
 - [ ] Profile "fun fact" box counts emoji as two characters, so the limit cuts some facts short (src/account/*, maxLength). Fixed when an emoji-heavy fact can use the full stated limit and the server still accepts it.
 
+- [ ] Countrygories on a small phone (iPhone SE) with the keyboard up: the suggestions open upward over the topic and the clock. In kb-open mode always open them below the box (src/games/countrygories/cg.css, the combo-list data-side rule). Fixed when an iPhone SE screenshot with the keyboard up shows the topic and the suggestions together.
+- [ ] tests/wayfinding.spec.ts sets html.kb-open by hand, so src/shared/fit.ts itself never runs in CI (it skips when navigator.webdriver is set). Add a test that fakes window.visualViewport and a coarse pointer and checks kb-open turns on with the box focused and off when it loses focus.
+
 ## Done
 
 - [x] Flag Forge tool tabs: the Layout / Colours / Symbol tabs need full tab markup (role=tabpanel with aria-labelledby, aria-controls on each tab) so screen readers announce them (src/games/flag-forge/main.ts, games/flag-forge/index.html). Fixed when an axe check on the page shows no tab errors. (commit df0e5bc)
