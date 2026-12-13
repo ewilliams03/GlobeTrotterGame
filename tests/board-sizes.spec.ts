@@ -150,6 +150,8 @@ test.describe('Rank the World', () => {
 test.describe('Flag Forge', () => {
   test('after forging, every check is the same size and the review has no gap above Next flag', async ({ page, problems }, info) => {
     await page.goto('/games/flag-forge');
+    // Count the flag's colour slots only once today's flag has loaded.
+    await expect(page.locator('#slots [data-key^="slot-"]').first()).toBeAttached();
     const tab = page.locator('#tool-tabs [data-tab="colours"]');
     if (await tab.isVisible()) await tab.click();
     const slots = await page.locator('#slots [data-key^="slot-"]').count();
@@ -220,10 +222,14 @@ test.describe('equal boxes in the other games', () => {
   });
 
   test('Countrygories: the countries you name sit in equal boxes', async ({ page, problems }) => {
+    // The round's 30-second clock stands still, so a slow page can't run it out mid-test.
+    await page.clock.install();
     await page.goto('/games/countrygories');
+    await expect(page.locator('#topic')).not.toHaveText('Loading');
     // Any answer the round accepts will do: try names until three are in the list.
     await page.getByRole('button', { name: 'Start' }).click();
     const input = page.locator('#guess-input');
+    await expect(input).toBeEditable();
     for (const n of ['Egypt', 'France', 'Brazil', 'India', 'China', 'United States', 'Germany', 'Nigeria', 'Saudi Arabia', 'Spain', 'Japan', 'Mexico', 'Russia', 'Kenya', 'Peru', 'Chile', 'Italy', 'Canada', 'Australia', 'Argentina']) {
       if ((await page.locator('#found li').count()) >= 3) break;
       await input.fill(n);

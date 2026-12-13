@@ -12,6 +12,9 @@ interface Fake {
 async function fakeServer(page: Page, init: Partial<Fake> = {}): Promise<Fake> {
   const fake: Fake = { signedIn: false, news: false, calls: [], ...init };
   const reply = (status: number, body: unknown) => ({ status, contentType: 'application/json', body: JSON.stringify(body) });
+  // Evening reminders are off on this fake server, as on a local build, so the live site's own
+  // reminder setup never adds the sign-up reminder question to a test that isn't about it.
+  await page.route('**/api/push?a=key', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Reminders are not available yet."}' }));
   await page.route('**/api/account**', async (route) => {
     const req = route.request();
     const action = new URL(req.url()).searchParams.get('a') ?? '';

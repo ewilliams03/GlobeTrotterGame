@@ -20,6 +20,8 @@ test('back from a game reached from another game lands on home, not the last gam
   await page.goto('/');
   await follow(page, '/games/flag-dash');
   await expect.poll(() => path(page)).toBe('/games/flag-dash');
+  // The game-to-game link is handled once the page's code has run; a person can't tap that fast.
+  await page.waitForLoadState('load');
   await follow(page, '/games/countrygories');
   await expect.poll(() => path(page)).toBe('/games/countrygories');
   await page.goBack();
@@ -31,6 +33,7 @@ test('the All games arrow steps back to home instead of stacking another home pa
   await page.goto('/');
   await follow(page, '/games/mystery-passport');
   await expect.poll(() => path(page)).toBe('/games/mystery-passport');
+  await page.waitForLoadState('load');
   const before = await page.evaluate(() => history.length);
   await home(page).click();
   await expect.poll(() => path(page)).toBe('/');
@@ -49,7 +52,10 @@ test('a game opened straight from a link goes home on the arrow', async ({ page,
 async function swipe(page: Page, dx: number) {
   await page.evaluate((dx) => {
     const x0 = window.innerWidth / 2 - dx / 2;
-    const y = Math.round(window.innerHeight * 0.6);
+    // Start on page content, not on a text box (a swipe that starts in a field is left alone on
+    // purpose, and the live Profile page has its email box near the middle once it loads).
+    const field = (el: Element | null) => !!el?.closest('input, textarea, select');
+    const y = [0.6, 0.45, 0.75, 0.3, 0.85].map((f) => Math.round(window.innerHeight * f)).find((y) => !field(document.elementFromPoint(x0, y)))!;
     const target = document.elementFromPoint(x0, y) ?? document.body;
     // WebKit won't build Touch objects from script, so these are plain events shaped like touches.
     const fire = (type: string, x: number) => {
@@ -141,9 +147,12 @@ test.describe('keyboard in the layout', () => {
     test(`${game}: with the keyboard up, the box and its button stay above it`, async ({ page, problems }) => {
       await page.goto(`/games/${game}`);
       const start = page.getByRole('button', { name: /^(Start|Play|Begin)/ });
-      if (await start.count()) await start.first().click();
       const box = page.locator('#guess-input');
-      await expect(box).toBeVisible();
+      // Start does nothing until the day's puzzle has loaded (slower on the live site): tap again until the box shows.
+      await expect(async () => {
+        if (await start.first().isVisible()) await start.first().click();
+        await expect(box).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 15_000 });
       // What fit.ts does when iOS reports a keyboard covering the lower 45% of the screen.
       const visible = await page.evaluate(() => {
         const h = Math.round(window.innerHeight * 0.55);

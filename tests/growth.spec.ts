@@ -110,7 +110,7 @@ test.describe('outreach tracking', () => {
     const events: Record<string, unknown>[] = [];
     let held = true;
     await page.route('**/api/track**', async (route) => {
-      const ev = route.request().postDataJSON() as Record<string, unknown>;
+      const ev = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
       events.push(ev);
       if (ev.t === 'view' && held) {
         held = false;
