@@ -55,9 +55,20 @@ test('How to play still opens and closes where dialog.showModal() is missing', a
   await page.locator('.game-help').click();
   await expect(sheet).toBeVisible();
   const before = await page.locator('#tools').getAttribute('data-tab');
-  const box = await page.locator('#tool-tabs').isVisible() ? await page.locator('#tab-symbol').boundingBox() : null;
-  if (box) await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  else await page.mouse.click(5, 5);
+  // Let the sheet finish sliding up, then tap the game above it: on a laptop the Symbol tab if it
+  // is clear of the sheet, otherwise the middle of the game showing above the sheet's top edge.
+  await sheet.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  const spot = await page.evaluate(() => {
+    const clear = (x: number, y: number) => !document.elementFromPoint(x, y)?.closest('dialog, button, a');
+    const t = document.querySelector('#tab-symbol')?.getBoundingClientRect();
+    if (t && t.width && !document.elementFromPoint(t.x + t.width / 2, t.y + t.height / 2)?.closest('dialog')) return { x: t.x + t.width / 2, y: t.y + t.height / 2 };
+    // Phones: the sheet covers the tabs, so tap the game showing above the sheet.
+    const top = document.querySelector('dialog.howto-sheet')!.getBoundingClientRect().top;
+    const head = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+    for (let y = top - 12; y > head; y -= 12) if (clear(innerWidth / 2, y)) return { x: innerWidth / 2, y };
+    return { x: 5, y: top - 5 };
+  });
+  await page.mouse.click(spot.x, spot.y);
   await expect(sheet).toBeHidden();
   await expect(page.locator('#tools')).toHaveAttribute('data-tab', before ?? 'layout');
   // Opened from the keyboard, Escape closes it and hands focus back to the button.

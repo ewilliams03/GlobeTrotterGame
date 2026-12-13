@@ -47,7 +47,8 @@ test.describe('phones', () => {
     test(`${game}: the whole game fits the screen at the start`, async ({ page, problems }) => {
       await page.goto(`/games/${game}`);
       await open?.(page);
-      await expect(page.locator(on[0]).first()).toBeVisible();
+      // Every piece is up (the heading shows "Loading" before the day's puzzle arrives).
+      for (const s of on) await expect(page.locator(s).first()).toBeVisible();
       await expectOnScreen(page, on);
       expect(problems).toEqual([]);
     });
@@ -71,6 +72,7 @@ test.describe('phones', () => {
 
   test('flag-forge: each tool tab fits in the same place', async ({ page }) => {
     await page.goto('/games/flag-forge');
+    await expect(page.locator('#layouts button').first()).toBeVisible();
     const submit = await page.locator('#submit').boundingBox();
     for (const [tab, chips] of [['colours', '#slots button'], ['symbol', '#symbols button'], ['layout', '#layouts button']] as const) {
       await page.locator(`.tool-tabs [data-tab="${tab}"]`).click();
