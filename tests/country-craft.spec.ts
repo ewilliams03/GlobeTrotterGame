@@ -203,6 +203,11 @@ test('14 Dec: the first day with the new categories plays through to the best bu
     await expect(page.locator('#verdict')).toContainText(WORDING[id]);
     await expect(page.locator('#verdict')).toContainText(`#${day.stats[code][id][1]} of ${day.cats.find((c) => c.id === id)!.n}`);
     if (i === 7) await expect(page.locator('#score')).toHaveText(String(day.best));
+    // Choosing scrolls the card back to the top; tap Next once the page has stopped moving.
+    await page.waitForFunction(() => new Promise<boolean>((r) => {
+      const y = scrollY;
+      requestAnimationFrame(() => requestAnimationFrame(() => r(scrollY === y)));
+    }));
     await page.locator('#next').click();
   }
   await expect(page.locator('#result')).toBeVisible();

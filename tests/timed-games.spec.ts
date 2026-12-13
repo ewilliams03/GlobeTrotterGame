@@ -86,3 +86,21 @@ test('Countrygories: right, wrong and repeated answers, then results', async ({ 
   await expectNoSidewaysScroll(page);
   expect(problems).toEqual([]);
 });
+
+test('Countrygories: text half-typed when the clock runs out does not carry into the next topic', async ({ page, problems }) => {
+  await page.clock.install();
+  await page.goto('/games/countrygories');
+  await page.getByRole('button', { name: 'Start' }).click();
+  const input = page.locator('#guess-input');
+  await input.pressSequentially('Qz');
+  await expect(input).toHaveValue('Qz');
+  // The 30-second clock runs out mid-word.
+  await page.clock.runFor(31_000);
+  await expect(page.locator('#next')).toBeVisible();
+  await expect(input).toHaveValue('');
+  await page.locator('#next').click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(input).toHaveValue('');
+  await expect(input).toBeEditable();
+  expect(problems).toEqual([]);
+});

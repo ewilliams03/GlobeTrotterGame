@@ -237,7 +237,8 @@ function roundOver() {
   state.over[r] = true;
   persist();
   input.blur();
-  box.close();
+  // Half-typed text belongs to this round: the next round starts with an empty box.
+  box.clear();
   statusEl.textContent = '';
   haptic.tap();
   renderCard();
@@ -251,6 +252,7 @@ function next() {
   state.round += 1;
   state.startedAt = null;
   persist();
+  box.clear();
   renderCard();
   focusQuietly($('topic'));
   showFromTop(card);
