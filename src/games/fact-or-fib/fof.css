@@ -15,7 +15,7 @@
   color: var(--ink-2);
 }
 
-/* Statements */
+/* Statements: all three the same height while you choose (the tallest sets it). */
 .claims {
   list-style: none;
   margin: 0;
@@ -23,6 +23,10 @@
   display: grid;
   gap: 10px;
 }
+.claims:not(:has(.is-revealed)) { grid-auto-rows: 1fr; }
+.claims > li { display: flex; }
+.claims > li > .claim { flex: 1; }
+.claims:not(:has(.is-revealed)) .claim { align-items: center; }
 .claim {
   appearance: none;
   position: relative;
@@ -303,7 +307,7 @@
 @media (max-width: 640px) {
   .is-game .board > .card > .claims:not(:has(.is-revealed)) {
     flex: 1 1 auto;
-    grid-auto-rows: auto;
+    grid-auto-rows: 1fr;
     max-height: calc(3 * 150px + 2 * 8px);
   }
   .is-game .claims > li { display: flex; }

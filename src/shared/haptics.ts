@@ -26,6 +26,11 @@ export const haptic = {
     sound.select();
     buzz(4);
   },
+  /** Something picked up by pressing and holding it (a row to drag). */
+  lift: () => {
+    sound.select();
+    buzz(12);
+  },
   success: () => {
     sound.right();
     buzz([10, 40, 18]);

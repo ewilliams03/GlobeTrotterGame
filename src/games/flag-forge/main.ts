@@ -10,7 +10,7 @@ import { reducedMotion } from '../../shared/geo';
 import { arrive, miniGlobe } from '../../shared/travel';
 import { showGrade } from '../../shared/grades';
 import { addTestReset } from '../../shared/testing';
-import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop } from '../../shared/session';
+import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop, showWhole } from '../../shared/session';
 import { loadToday, showLoadError } from '../../shared/bank';
 import { COLOURS, COLOUR_NAME, HEX, SYMBOLS, LAYOUTS, layoutOf, symbolOf, drawFlag, layoutTray, symbolTray, evaluate, type Check, type Colour, type Layout, type Spec } from './shapes';
 
@@ -391,7 +391,7 @@ function forge() {
   void el.offsetWidth;
   el.classList.add('is-bump');
   $('next').focus({ preventScroll: true });
-  showFromTop(card);
+  showWhole(card);
 }
 
 function reset() {

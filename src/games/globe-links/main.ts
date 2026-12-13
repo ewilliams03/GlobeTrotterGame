@@ -227,6 +227,23 @@ function renderSolved() {
       .forEach((g) => shown.push(g.category));
   }
   solvedList.replaceChildren(...shown.map((c) => groupEl(groupOf(c), revealed && !state.solved.includes(c))));
+  fitGroups();
+}
+
+/**
+ * A solved bar is exactly one row of tiles tall. If its label and four names need more room than
+ * that (long names, a narrow phone, hints taking height), its text steps down a size at a time
+ * until they fit, so nothing is cut off. Once the game is over the bars grow to fit instead.
+ */
+function fitGroups() {
+  for (const li of solvedList.querySelectorAll<HTMLElement>('.group')) {
+    li.style.removeProperty('--fit');
+    if (state.done) continue;
+    for (const fit of [0.92, 0.84, 0.76, 0.7]) {
+      if (li.scrollHeight <= li.clientHeight + 1) break;
+      li.style.setProperty('--fit', String(fit));
+    }
+  }
 }
 
 function renderTickets() {
@@ -444,6 +461,7 @@ async function solve(g: Group) {
     if (g.countries.includes(t.dataset.code!)) t.remove();
   });
   solvedList.append(groupEl(g));
+  fitGroups();
   renderAtlas(true);
   renderHints();
   syncMini(g);
@@ -484,6 +502,7 @@ function finish(won: boolean) {
     grid.replaceChildren();
     renderSolved();
   }
+  fitGroups();
   if (!state.counted) {
     state.counted = true;
     const stats = glStats();
@@ -641,6 +660,10 @@ board.addEventListener('keydown', (e) => {
     void check();
   }
 });
+
+// The rows change height with the screen (and on phones when hints take room): refit the bars.
+new ResizeObserver(() => fitGroups()).observe($('links'));
+void document.fonts?.ready.then(fitGroups);
 
 /* ---------- Boot ---------- */
 applyHard();
