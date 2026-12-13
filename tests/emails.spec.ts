@@ -94,7 +94,8 @@ test.describe('emails', () => {
     const fake = await fakeServer(page);
     const token = 'A'.repeat(32);
     await page.goto(`/account?emails=confirm&u=user-0001&t=${token}`);
-    expect(new URL(page.url()).search).toBe('');
+    // The page takes the token out of the address bar as soon as it has read it.
+    await expect.poll(() => new URL(page.url()).search).toBe('');
     // Opening the page alone changes nothing (mail scanners open links too).
     expect(calls(fake, 'unsub')).toEqual([]);
     await page.getByRole('button', { name: 'Stop Trotle emails' }).click();

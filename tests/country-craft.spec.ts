@@ -203,12 +203,14 @@ test('14 Dec: the first day with the new categories plays through to the best bu
     await expect(page.locator('#verdict')).toContainText(WORDING[id]);
     await expect(page.locator('#verdict')).toContainText(`#${day.stats[code][id][1]} of ${day.cats.find((c) => c.id === id)!.n}`);
     if (i === 7) await expect(page.locator('#score')).toHaveText(String(day.best));
-    // Choosing scrolls the card back to the top; tap Next once the page has stopped moving.
-    await page.waitForFunction(() => new Promise<boolean>((r) => {
-      const y = scrollY;
-      requestAnimationFrame(() => requestAnimationFrame(() => r(scrollY === y)));
-    }));
-    await page.locator('#next').click();
+    // Choosing scrolls the card back to the top, and a tap that lands mid-scroll can miss Next:
+    // tap again until the next country is up (Next ignores a tap while the card is changing).
+    if (i < 7) {
+      await expect(async () => {
+        await page.locator('#next').click();
+        await expect(page.locator('#card-step')).toContainText(`${i + 2} of 8`, { timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
+    } else await page.locator('#next').click();
   }
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator('.cc-recap > li')).toHaveCount(8);
