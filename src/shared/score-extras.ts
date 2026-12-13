@@ -1,7 +1,7 @@
 // Extras on a finished game: how the score compares with today's players, a few numbers from the
 // player's own history when signed in, and a one-line offer to save scores when not.
 import './account.css';
-import { topShare, type GameId } from './grades';
+import { topShare, playedElsewhere, type GameId } from './grades';
 import { betterThan, accountsEnabled, signedInHint, saveScores, history, passkeysAvailable, biometricName, addPasskey, isCancel, me, ApiError, type Score } from './account';
 import { load, save } from './storage';
 import { icon } from './icons';
@@ -21,6 +21,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 const slot = (box: HTMLElement) => box.closest('.result')?.querySelector<HTMLElement>('.result-actions') ?? box.parentElement!;
 
 export async function enhance(box: HTMLElement, game: GameId, pct: number, day: string) {
+  // Already played today on another device: that score stands. A replay here (one finished behind
+  // the "already played" card, say) is never shown as today's result or saved over it.
+  if (playedElsewhere(game, day)) return;
   // 1. Everyone: today's standing.
   const rank = box.querySelector<HTMLElement>('.grade-rank');
   if (rank) void betterThan(game, pct).then((n) => rank.replaceChildren('Top ', Object.assign(el('strong'), { textContent: `${topShare(n)}%` }), ' of players today'));

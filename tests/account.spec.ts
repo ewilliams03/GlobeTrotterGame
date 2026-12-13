@@ -362,6 +362,29 @@ test.describe('stay signed in across devices (2026-12-10)', () => {
     expect(problems).toEqual([]);
   });
 
+  test('a game started just before the account score arrives is locked, and its hidden replay is never saved', async ({ page, problems }) => {
+    const fake = await fakeServer(page, { signedIn: true });
+    await page.goto('/about');
+    fake.scores.push({ day: await localDay(page), game: 'flag-dash', pct: 90 });
+    await setHint(page, true);
+    // The account's history is slow to arrive on this device.
+    await page.route('**/api/account?a=history*', async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.fallback();
+    });
+    await page.goto('/games/flag-dash');
+    await page.getByRole('button', { name: 'Start' }).click();
+    await expect(page.locator('#played-card')).toBeVisible({ timeout: 5000 });
+    // The timer runs out on the hidden board.
+    await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
+    await expect(page.locator('#played-card .grade-pct')).toHaveText('90% of a perfect game', { timeout: 5000 });
+    await page.waitForTimeout(1500);
+    expect(calls(fake, 'save')).toHaveLength(0);
+    await page.goto('/');
+    await expect(page.locator('.routes a[href="/games/flag-dash"] .route-status-text')).toHaveText(/^Grade A/);
+    expect(problems).toEqual([]);
+  });
+
   test('on a shared device, signing out removes the copied scores and they never reach the next account', async ({ page }) => {
     const fake = await fakeServer(page, { signedIn: true });
     await page.goto('/about');

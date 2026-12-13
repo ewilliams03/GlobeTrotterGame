@@ -108,12 +108,15 @@ export function installCard(onGone?: () => void): HTMLElement | null {
   btn.addEventListener('click', async () => {
     haptic.tap();
     track({ t: 'install', step: kind });
-    if (kind === 'prompt' && deferred) {
+    if (kind === 'prompt') {
+      // Chrome offers its prompt once per page load: if it was already used, put the card away.
       const ev = deferred;
       deferred = null;
+      if (!ev) return gone();
       await ev.prompt();
       const { outcome } = await ev.userChoice.catch(() => ({ outcome: 'dismissed' as const }));
-      if (outcome === 'accepted') gone();
+      gone();
+      if (outcome !== 'accepted') save(SNOOZE, Date.now());
       return;
     }
     // iPhone: three taps in Safari.

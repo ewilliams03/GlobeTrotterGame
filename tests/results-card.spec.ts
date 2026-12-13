@@ -21,9 +21,12 @@ test('the results card: grade, its name, the score and Top X% of players', async
   await expect(card.locator('.grade-name')).toHaveText(NAMES);
   await expect(card.locator('.grade-pct')).toHaveText(/^\d+% of a perfect game$/);
   await expect(card.locator('.grade-rank')).toHaveText(/^Top \d+% of players today$/);
-  // The long explanations are gone from view.
-  await expect(card.locator('#result-sub')).toBeHidden();
-  await expect(card.locator('#stats')).toBeHidden();
+  // The long explanations are gone from view, but screen readers still get them.
+  for (const id of ['#result-sub', '#stats']) {
+    const r = await card.locator(id).boundingBox();
+    expect(r, `${id} is still in the page`).not.toBeNull();
+    expect(r!.width * r!.height, `${id} takes no visible room`).toBeLessThanOrEqual(1);
+  }
   await expect(card.locator('.grade-streak, .grade-replay, .remind')).toHaveCount(0);
   // Home is the big, clear way out, the same size as Share beside it.
   const home = card.getByRole('link', { name: 'Home' });

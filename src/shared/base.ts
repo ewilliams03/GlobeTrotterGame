@@ -125,10 +125,23 @@ import { dayKey, msUntilTomorrow } from './daily';
     document.documentElement.classList.add('played-lock');
     void import('./up-next').then((u) => u.upNext(card, game)).catch(() => {});
   };
+  let lastPull = 0;
+  const sync = () => {
+    lastPull = Date.now();
+    void pullToday(dayKey()).then(lock, () => {});
+  };
   lock();
-  void pullToday(dayKey()).then(lock, () => {});
+  sync();
   window.addEventListener('gg:account', (e) => {
-    if ((e as CustomEvent<boolean>).detail) void pullToday(dayKey()).then(lock, () => {});
+    if ((e as CustomEvent<boolean>).detail) sync();
+  });
+  // A tab left open from before can't be used for a second play: check again on coming back to
+  // it (at most once a minute), and when the page is restored from the back/forward cache.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastPull > 60_000) sync();
+  });
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) sync();
   });
 })();
 
