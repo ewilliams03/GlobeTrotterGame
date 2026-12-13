@@ -169,12 +169,15 @@
 .swatch[data-color='maroon'] { background: #8a1538; }
 
 /* ---------- Checklist after forging ---------- */
+/* Every check is the same size: wide enough for its label and answer on one line, and all as tall
+   as the tallest. */
 .checklist {
   list-style: none;
   margin: 16px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-auto-rows: 1fr;
   gap: 8px;
 }
 .checklist[hidden] { display: none; }
@@ -205,7 +208,7 @@
   color: var(--on-route);
   font-size: 0.8rem;
 }
-.checklist small { color: var(--ink-3); font-weight: 500; margin-left: auto; }
+.checklist small { color: var(--ink-3); font-weight: 500; margin-left: auto; text-align: right; }
 
 .ff .os-actions {
   display: flex;
@@ -393,6 +396,20 @@
   .is-game .card:has(> .tools[hidden]) .forge { grid-template-columns: 1fr 1fr; }
   .is-game .card:has(> .tools[hidden]) .flag-art { width: 100%; height: auto; }
   .is-game .flag-real { width: 100%; }
-  .is-game .checklist { grid-template-columns: 1fr; gap: 6px; margin-top: 12px; }
-  .is-game .checklist li { padding: 8px 10px; font-size: 0.9rem; }
+  .is-game .checklist { grid-template-columns: 1fr; gap: 6px; margin-top: 8px; }
+  .is-game .checklist li { padding: 4px 10px; font-size: 0.9rem; line-height: 1.25; }
+  .is-game .card:has(> .tools[hidden]) .rtw-status { margin-top: 8px; }
+  /* The checks share the height left under the two flags (up to 56px each), so the review fills
+     the card the way the forge does, with no gap above Next flag, and still fits a short screen. */
+  .is-game .board > .card > .checklist:not([hidden]) {
+    flex: 1 1 0;
+    grid-auto-rows: minmax(30px, 1fr);
+    max-height: calc(7 * 56px + 6 * 6px);
+    margin-bottom: 10px;
+  }
+  /* A review still too tall for a short screen rests with Next flag at the foot of the screen. */
+  .is-game .board > .card:has(> .after:not([hidden])) { scroll-snap-align: end; }
+  .is-game .board > .card > .checklist:not([hidden]):not(:has(> :nth-child(7))) { max-height: calc(6 * 56px + 5 * 6px); }
+  .is-game .board > .card > .checklist:not([hidden]):not(:has(> :nth-child(6))) { max-height: calc(5 * 56px + 4 * 6px); }
+  .is-game .board > .card > .checklist:not([hidden]):not(:has(> :nth-child(5))) { max-height: calc(4 * 56px + 3 * 6px); }
 }

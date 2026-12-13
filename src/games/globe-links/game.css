@@ -57,6 +57,33 @@
 .hints li.is-solved { opacity: 0.5; }
 .hints li.is-solved strong { text-decoration: line-through; text-decoration-thickness: 2px; }
 
+/* ---------- The playing field: four rows of the same height ----------
+   Solved groups and the rows of tiles share one grid (the two lists are subgrids of it), so a
+   solved bar is exactly as tall as a row of four tiles and takes the place of the row it emptied.
+   The board keeps its height from the first guess to the last. */
+.links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--tile-gap);
+}
+.links > .solved,
+.links > .grid {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+}
+.links > .solved { grid-row: 1 / span 1; }
+.links:has(> .solved > :nth-child(2)) > .solved { grid-row: 1 / span 2; }
+.links:has(> .solved > :nth-child(3)) > .solved { grid-row: 1 / span 3; }
+.links:has(> .solved > :nth-child(4)) > .solved { grid-row: 1 / span 4; }
+.links > .grid { grid-row: 1 / -1; }
+.links:has(> .solved > :nth-child(1)) > .grid { grid-row: 2 / -1; }
+.links:has(> .solved > :nth-child(2)) > .grid { grid-row: 3 / -1; }
+.links:has(> .solved > :nth-child(3)) > .grid { grid-row: 4 / -1; }
+.links > .solved:empty,
+.links > .grid:empty { display: none; }
+
 /* Solved rows */
 .solved {
   list-style: none;
@@ -65,19 +92,26 @@
   display: grid;
   gap: var(--tile-gap);
 }
-.solved:not(:empty) { margin-bottom: var(--tile-gap); }
 
 .group {
+  --fit: 1;
   position: relative;
+  grid-column: 1 / -1;
   display: grid;
+  align-content: center;
   gap: 6px;
-  padding: 16px 18px 16px;
+  padding: 12px 18px;
   border-radius: var(--r-md);
   background: var(--level);
   color: var(--on-route);
   animation: land 420ms var(--ease-out) both;
   overflow: hidden;
 }
+/* While playing, a bar's own text never makes its row taller: the tiles set the row height and
+   main.ts steps the bar's text down a size if its four names need more room. */
+.board:has(> .actions:not([hidden])) .group { contain: size; }
+/* The facts wait for the end of the game, when every bar has room for one. */
+.board:has(> .actions:not([hidden])) .group-fact { display: none; }
 .group-top {
   display: flex;
   align-items: baseline;
@@ -87,7 +121,7 @@
 .group-label {
   font-family: var(--font-display);
   font-weight: 720;
-  font-size: clamp(1.08rem, 2.6vw, 1.32rem);
+  font-size: calc(clamp(1.08rem, 2.6vw, 1.32rem) * var(--fit));
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -99,18 +133,24 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* The four countries in four equal columns (two by two on phones), each flag beside its name. */
 .group-countries {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px 14px;
+  font-size: calc(1rem * var(--fit));
   font-weight: 600;
+  line-height: 1.2;
 }
 .group-countries span {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .group-countries img {
+  flex: none;
   width: 20px;
   height: 15px;
   border-radius: 3px;
@@ -317,31 +357,27 @@
   .is-game .board-bar .switch[aria-checked='true'] .switch-thumb { transform: translateX(14px); }
   .is-game .board-bar .hint-btn { padding-left: 10px; }
 
-  /* The tile rows share all the height left after the bar, the solved groups and the buttons
-     (up to a comfortable 150px a row), so the board fills the screen and the buttons sit right
-     under the tiles. Solved groups take the room of the rows they empty. */
-  .is-game .grid {
+  /* The four rows (tiles and solved bars alike) share all the height left after the bar and the
+     buttons (up to a comfortable 150px a row), so the board fills the screen and the buttons sit
+     right under the tiles. */
+  .is-game .links {
     --tile-gap: 6px;
-    --rows: 4;
     flex: 1 1 auto;
-    grid-auto-rows: minmax(68px, 1fr);
-    max-height: calc(var(--rows) * 150px + (var(--rows) - 1) * var(--tile-gap));
+    grid-template-rows: repeat(4, minmax(68px, 1fr));
+    max-height: calc(4 * 150px + 3 * var(--tile-gap));
   }
-  .is-game .board:has(.solved > li:nth-child(1)) .grid { --rows: 3; }
-  .is-game .board:has(.solved > li:nth-child(2)) .grid { --rows: 2; }
-  .is-game .board:has(.solved > li:nth-child(3)) .grid { --rows: 1; }
+  .is-game .board:has(> .actions[hidden]) .links { max-height: none; }
   .is-game .tile { min-height: 0; gap: 6px; padding: 8px 3px; }
   .is-game .tile img { width: 42px; }
   .is-game .board.is-hard .tile img { width: 56px; }
 
-  /* Solved groups and hints: one compact block each. The facts wait for the end of the game. */
-  .is-game .solved, .is-game .hints { --tile-gap: 6px; }
-  .is-game .group { gap: 3px; padding: 8px 12px; }
-  .is-game .group-label { font-size: 1rem; }
+  /* Solved groups and hints: one compact block each, the names two by two. */
+  .is-game .hints { --tile-gap: 6px; }
+  .is-game .group { gap: 4px; padding: 8px 12px; }
+  .is-game .group-label { font-size: calc(1rem * var(--fit)); }
   .is-game .group-level { font-size: 0.62rem; }
-  .is-game .group-countries { gap: 2px 10px; font-size: 0.86rem; }
+  .is-game .group-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 10px; font-size: calc(0.86rem * var(--fit)); line-height: 1.15; }
   .is-game .group-countries img { width: 18px; height: 13px; }
-  .is-game .board:has(> .actions:not([hidden])) .group-fact { display: none; }
   .is-game .hints { gap: 6px; }
   .is-game .hints li { padding: 7px 12px; font-size: 0.88rem; line-height: 1.3; }
 }

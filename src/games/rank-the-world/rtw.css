@@ -38,12 +38,14 @@
   background: var(--paper);
   box-shadow: inset 0 0 0 1px var(--line), var(--shadow-1);
   cursor: grab;
+  /* A press and hold picks the row up: no text selection or iOS callout on the way. */
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: pan-y;
   transition: box-shadow 180ms ease, background-color 180ms ease;
 }
-/* The number badge is the touch drag handle. */
+/* The number badge picks a row up at once on touch; the rest of the row after a short hold. */
 .rank-pos { touch-action: none; cursor: grab; }
 .rank:active { cursor: grabbing; }
 .rank-pos {
@@ -110,7 +112,8 @@
   z-index: 3;
   background: var(--paper);
   box-shadow: inset 0 0 0 2px var(--signal), 0 18px 36px -14px oklch(23% 0.035 265 / 0.45);
-  transition: none;
+  /* The shadow eases in as the row lifts; the row itself follows the pointer with no lag. */
+  transition: box-shadow 160ms ease;
 }
 .rank.is-dragging .rank-pos { background: var(--signal); color: var(--on-signal); }
 
@@ -287,13 +290,19 @@
   .is-game .ranks { --row-gap: 5px; margin-top: 10px; }
 }
 
-/* Phones: the five rows share the card's height (up to 80px each), with Lock in right below. */
+/* Phones: the five rows share the card's height (up to 80px each), with Lock in right below.
+   Once revealed they keep exactly that height (main.ts reads it into --row-h before the reveal),
+   so the card looks the same from Lock in to Next round. */
 @media (max-width: 640px) {
   .is-game .board > .card > .ranks:not(:has(.is-revealed)) {
     flex: 1 1 auto;
     grid-auto-rows: minmax(50px, 1fr);
     max-height: calc(5 * 80px + 4 * var(--row-gap));
   }
+  .is-game .board > .card > .ranks:has(.is-revealed) { grid-auto-rows: var(--row-h, minmax(50px, auto)); }
+  /* The fact makes a reveal a little taller than the screen: it can rest with its Next row at the
+     foot of the screen (the board bar slides under the header), and the reveal scrolls there. */
+  .is-game .board > .card:has(> .after:not([hidden])) { scroll-snap-align: end; }
 }
 @media (max-width: 640px) and (min-height: 720px) {
   .is-game .rank-name { font-size: 1.08rem; }

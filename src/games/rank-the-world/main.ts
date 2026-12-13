@@ -10,7 +10,7 @@ import { reducedMotion } from '../../shared/geo';
 import { arrive, miniGlobe } from '../../shared/travel';
 import { showGrade } from '../../shared/grades';
 import { addTestReset } from '../../shared/testing';
-import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop } from '../../shared/session';
+import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop, showFromTop, showWhole } from '../../shared/session';
 import { icon } from '../../shared/icons';
 import { loadToday, showLoadError } from '../../shared/bank';
 
@@ -342,14 +342,29 @@ function renderCard() {
   $('score').textContent = String(score());
   const order = answer ? correctOrder(i) : state.orders[i];
   list.replaceChildren(...order.map((c) => rowEl(c)));
+  statusEl.textContent = window.matchMedia('(pointer: coarse)').matches ? 'Press and hold a country to drag it, or use the arrows.' : 'Drag the countries into order, or use the arrows.';
+  if (answer) {
+    // Lay the round out as it was played for a moment, to keep its row height for the reveal.
+    (lockBtn.parentElement as HTMLElement).hidden = false;
+    $('after').hidden = true;
+    keepRowHeight();
+  }
   syncRows();
   (lockBtn.parentElement as HTMLElement).hidden = !!answer;
   $('after').hidden = !answer;
   if (answer) renderAfter();
-  else statusEl.textContent = window.matchMedia('(pointer: coarse)').matches ? 'Drag a country by its number, or use the arrows.' : 'Drag the countries into order, or use the arrows.';
   renderHint();
   renderTrip();
   syncMini();
+}
+
+/**
+ * Phones: a revealed round keeps the row height it had while playing (the rows share the card's
+ * height then), so the list doesn't shrink and leave a gap above Next. Read from the play layout.
+ */
+function keepRowHeight() {
+  const row = list.querySelector<HTMLElement>('.rank:not(.is-revealed)');
+  if (row) list.style.setProperty('--row-h', `${row.getBoundingClientRect().height}px`);
 }
 
 function renderAfter() {
@@ -415,29 +430,85 @@ function applyOrder(order: string[], skip?: Element) {
 }
 
 /* ---------- Drag to reorder (pointer events: mouse, touch and pen) ---------- */
+// A mouse or pen picks a row up at once, as does a finger on the number badge. Anywhere else on a
+// row, a finger presses and holds for a moment first: a swipe that moves before then is a normal
+// page scroll, so the list never traps the page.
+const HOLD_MS = 250;
+const HOLD_SLOP = 8;
 let drag: { li: HTMLLIElement; code: string; id: number; grab: number } | null = null;
+let hold: { li: HTMLLIElement; id: number; x: number; y: number; lastY: number; timer: number } | null = null;
 
-list.addEventListener('pointerdown', (e) => {
-  const li = (e.target as HTMLElement).closest<HTMLLIElement>('.rank');
-  if (!li || drag || busy || state.done || state.answers[state.cursor]) return;
-  if ((e.target as HTMLElement).closest('button')) return;
-  // On touch screens only the number badge drags, so swiping the list still scrolls the page.
-  if (e.pointerType === 'touch' && !(e.target as HTMLElement).closest('.rank-pos')) return;
-  if ((state.pins[state.cursor] ?? []).includes(li.dataset.code!)) return;
-  if (e.button !== 0) return;
-  e.preventDefault();
-  drag = { li, code: li.dataset.code!, id: e.pointerId, grab: e.clientY - li.getBoundingClientRect().top };
+/** Can this row be picked up right now? */
+function draggable(li: HTMLLIElement | null): li is HTMLLIElement {
+  if (!li || !li.isConnected || drag || busy || state.done || state.answers[state.cursor]) return false;
+  return !(state.pins[state.cursor] ?? []).includes(li.dataset.code!);
+}
+
+function startDrag(li: HTMLLIElement, id: number, clientY: number) {
+  drag = { li, code: li.dataset.code!, id, grab: clientY - li.getBoundingClientRect().top };
   try {
-    li.setPointerCapture(e.pointerId);
+    li.setPointerCapture(id);
   } catch {
     /* the pointer is already gone; the window listeners still end the drag */
   }
   li.classList.add('is-dragging');
   li.style.transform = 'translateY(0px) scale(1.02)';
+}
+
+function cancelHold() {
+  if (!hold) return;
+  window.clearTimeout(hold.timer);
+  hold = null;
+}
+
+list.addEventListener('pointerdown', (e) => {
+  const li = (e.target as HTMLElement).closest<HTMLLIElement>('.rank');
+  if (hold || !draggable(li) || e.button !== 0) return;
+  if ((e.target as HTMLElement).closest('button')) return;
+  if (e.pointerType === 'touch' && !(e.target as HTMLElement).closest('.rank-pos')) {
+    const { pointerId: id, clientX: x, clientY: y } = e;
+    hold = {
+      li,
+      id,
+      x,
+      y,
+      lastY: y,
+      timer: window.setTimeout(() => {
+        const h = hold;
+        hold = null;
+        if (!h || !draggable(h.li)) return;
+        startDrag(h.li, h.id, h.lastY);
+        haptic.lift();
+      }, HOLD_MS),
+    };
+    return;
+  }
+  e.preventDefault();
+  startDrag(li, e.pointerId, e.clientY);
   haptic.select();
 });
 
+// While a row is held the page must stay still under the finger. iOS scrolls from touch events
+// whatever touch-action says, so stop those, and only during a drag: otherwise the list scrolls.
+list.addEventListener(
+  'touchmove',
+  (e) => {
+    if (drag && e.cancelable) e.preventDefault();
+  },
+  { passive: false },
+);
+// A long press must never open a menu (Android) while a row is being picked up or moved.
+list.addEventListener('contextmenu', (e) => {
+  if (hold || drag) e.preventDefault();
+});
+
 window.addEventListener('pointermove', (e) => {
+  if (hold && e.pointerId === hold.id) {
+    // Moved before the hold was up: that's a scroll, not a pick-up.
+    if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > HOLD_SLOP) cancelHold();
+    else hold.lastY = e.clientY;
+    return;
+  }
   if (!drag || e.pointerId !== drag.id) return;
   if (busy || state.done || state.answers[state.cursor]) return cancelDrag();
   dragY = e.clientY;
@@ -495,6 +566,7 @@ function autoScroll() {
 
 /** Stop any drag in progress without animating (used when the round locks or moves on). */
 function cancelDrag() {
+  cancelHold();
   if (!drag) return;
   drag.li.style.transform = '';
   drag.li.classList.remove('is-dragging');
@@ -502,6 +574,7 @@ function cancelDrag() {
 }
 
 function endDrag(e: PointerEvent) {
+  if (hold && e.pointerId === hold.id) cancelHold();
   if (!drag || e.pointerId !== drag.id) return;
   const { li } = drag;
   drag = null;
@@ -555,6 +628,7 @@ function lockIn() {
   const total = points.reduce((x, y) => x + y, 0);
   if (total >= 7) haptic.success();
   else haptic.error();
+  keepRowHeight();
   // Slide every country into its true position, then reveal values.
   const byCode = new Map([...list.querySelectorAll<HTMLLIElement>('.rank')].map((li) => [li.dataset.code!, li]));
   flip(() => list.replaceChildren(...truth.map((c) => byCode.get(c)!)));
@@ -571,7 +645,7 @@ function lockIn() {
   renderTrip();
   syncMini();
   nextBtn.focus({ preventScroll: true });
-  showFromTop(card);
+  showWhole(card);
 }
 
 async function next() {

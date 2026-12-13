@@ -35,6 +35,8 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Every stamp the same size: an opened clue's row doesn't grow past the others. */
+  grid-auto-rows: 1fr;
   gap: 10px;
 }
 .stamp-slot {
@@ -362,7 +364,7 @@
 @media (max-width: 640px) {
   .is-game .board > .card > .stamps {
     flex: 1 1 auto;
-    grid-auto-rows: minmax(56px, auto);
+    grid-auto-rows: minmax(56px, 1fr);
     max-height: calc(3 * 150px + 2 * 8px);
   }
   .is-game .stamp-slot.is-open { align-content: center; }

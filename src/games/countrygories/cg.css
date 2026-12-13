@@ -16,29 +16,38 @@
 .cg-card .ready { padding-block: 18px 6px; }
 .cg-card .guess { position: relative; }
 
-/* Answers: a flag, the name and its points */
+/* Answers: a flag, the name and its points. Every answer is the same size, in equal columns,
+   with room for a name on two lines (Bosnia and / Herzegovina) so the rows never change height. */
 .cg-found,
 .cg-chips {
   list-style: none;
   margin: 14px 0 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr));
+  grid-auto-rows: minmax(44px, 1fr);
   gap: 8px;
 }
 .cg-found[hidden] { display: none; }
 .cg-found li,
 .cg-chips li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   padding: 5px 6px 5px 8px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--paper);
   box-shadow: inset 0 0 0 1.5px var(--line);
   font-weight: 600;
   font-size: 0.92rem;
+  line-height: 1.15;
 }
+.cg-found li > span:not(.cg-pts),
+.cg-chips li > span:not(.cg-pts) { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.cg-found img,
+.cg-chips img { flex: none; }
+.cg-pts { flex: none; }
 .cg-found li { animation: cg-in 260ms var(--ease-out) both; }
 @keyframes cg-in {
   from { opacity: 0; transform: translateY(6px) scale(0.96); }
@@ -110,7 +119,8 @@
     overscroll-behavior: contain;
     align-content: flex-start;
   }
-  .is-game .cg-found li, .is-game .cg-chips li { font-size: 0.88rem; }
+  .is-game .cg-found, .is-game .cg-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(42px, 1fr); gap: 6px; }
+  .is-game .cg-found li, .is-game .cg-chips li { font-size: 0.84rem; }
   .is-game .cg-missed { margin-top: 12px; padding-top: 12px; }
 }
 

@@ -71,3 +71,18 @@ export function scrollToTop() {
 export function showFromTop(el: Element | null) {
   el?.scrollIntoView({ block: 'start', behavior: smooth() });
 }
+
+/**
+ * When a round is revealed, show the whole card if it fits below the board bar (as showFromTop).
+ * If the reveal runs past the bottom of the screen, scroll on until its foot (the Next button) is
+ * on screen too, but never so far that its top slides under the sticky header.
+ */
+export function showWhole(el: Element | null) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+  const fromTop = r.top - margin;
+  const toFoot = Math.min(r.bottom - window.innerHeight, r.top - header - 4);
+  window.scrollBy({ top: Math.max(fromTop, toFoot), behavior: smooth() });
+}
