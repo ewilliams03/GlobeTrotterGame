@@ -80,3 +80,113 @@ test('How to play still opens and closes where dialog.showModal() is missing', a
   await expect(page.locator('.game-help')).toBeFocused();
   expect(problems).toEqual([]);
 });
+
+/**
+ * A stand-in for iOS's window.visualViewport: window.__kb(h) shrinks it to h pixels as the keyboard
+ * would (and fires resize), window.__kb(null) puts it back. With touch set, the page also reports a
+ * coarse pointer and no webdriver, so src/shared/fit.ts takes the path real phones take.
+ */
+async function fakeKeyboard(page: import('@playwright/test').Page, touch = false) {
+  await page.addInitScript((touch) => {
+    const vv = new EventTarget() as EventTarget & Record<string, number>;
+    let h: number | null = null;
+    Object.defineProperties(vv, {
+      height: { get: () => h ?? window.innerHeight },
+      width: { get: () => window.innerWidth },
+      offsetTop: { value: 0 },
+      offsetLeft: { value: 0 },
+      pageTop: { get: () => window.scrollY },
+      pageLeft: { value: 0 },
+      scale: { value: 1 },
+    });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => vv });
+    (window as unknown as { __kb: (px: number | null) => void }).__kb = (px) => {
+      h = px;
+      vv.dispatchEvent(new Event('resize'));
+    };
+    if (touch) {
+      Object.defineProperty(Navigator.prototype, 'webdriver', { configurable: true, get: () => false });
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (q: string) => {
+        if (q.replace(/\s/g, '') !== '(pointer:coarse)') return real(q);
+        const mql = real('all');
+        Object.defineProperty(mql, 'matches', { value: true });
+        Object.defineProperty(mql, 'media', { value: q });
+        return mql;
+      };
+    }
+  }, touch);
+}
+
+async function startCountrygories(page: import('@playwright/test').Page) {
+  await page.goto('/games/countrygories?nohowto');
+  const start = page.getByRole('button', { name: /^(Start|Play|Begin)/ });
+  const box = page.locator('#guess-input');
+  await expect(async () => {
+    if (await start.first().isVisible()) await start.first().click();
+    await expect(box).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  return box;
+}
+
+test.describe('phones with the keyboard up', () => {
+  test.skip(({ isMobile }) => !isMobile, 'phones only');
+
+  test('Countrygories on an iPhone SE: suggestions open below the box, under the topic and clock', async ({ page, problems }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await fakeKeyboard(page);
+    const box = await startCountrygories(page);
+    await box.focus();
+    // A 300px strip above the keyboard, as on an iPhone SE: too little room below for three rows.
+    const strip = await page.evaluate(() => {
+      const h = Math.round(window.innerHeight * 0.45);
+      (window as unknown as { __kb: (px: number) => void }).__kb(h);
+      return h;
+    });
+    await expect(page.locator('html')).toHaveClass(/\bkb-open\b/);
+    await box.pressSequentially('a');
+    const list = page.locator('#guess-list');
+    await expect(list).toBeVisible();
+    await expect(list).toHaveAttribute('data-side', 'below');
+    const b = (await box.boundingBox())!;
+    const l = (await list.boundingBox())!;
+    expect(l.y).toBeGreaterThanOrEqual(b.y + b.height);
+    expect(l.y + l.height).toBeLessThanOrEqual(strip + 1);
+    for (const sel of ['#topic', '#clock']) {
+      const r = (await page.locator(sel).boundingBox())!;
+      expect(r.y + r.height, `${sel} clear of the suggestions`).toBeLessThanOrEqual(l.y);
+      expect(r.y, `${sel} on screen`).toBeGreaterThanOrEqual(0);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('fit.ts turns kb-open on when the guess box has focus and off when it loses it', async ({ page, problems }) => {
+    await fakeKeyboard(page, true);
+    const box = await startCountrygories(page);
+    const html = page.locator('html');
+    // Start focuses the box itself; with no keyboard reported, fit.ts undoes the compact layout.
+    await box.blur();
+    await expect(html).not.toHaveClass(/\bkb-open\b/);
+    // A touch phone: compact at once on focus, before the keyboard has reported its height. Then the
+    // keyboard arrives (within fit.ts's 900ms wait) and --vvh follows the visible strip.
+    const seen = await page.evaluate(() => {
+      const root = document.documentElement;
+      (document.getElementById('guess-input') as HTMLInputElement).focus();
+      const onFocus = { open: root.classList.contains('kb-open'), vvh: root.style.getPropertyValue('--vvh') };
+      const h = Math.round(window.innerHeight * 0.55);
+      (window as unknown as { __kb: (px: number) => void }).__kb(h);
+      return { ...onFocus, h };
+    });
+    expect(seen.open, 'kb-open on focus').toBe(true);
+    expect(seen.vvh).toMatch(/^\d+px$/);
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--vvh'))).toBe(`${seen.h}px`);
+    // Still open after the 900ms check, because the keyboard is up.
+    await page.waitForTimeout(1100);
+    await expect(html).toHaveClass(/\bkb-open\b/);
+    // Focus leaves the box: the layout goes back.
+    await box.blur();
+    await expect(html).not.toHaveClass(/\bkb-open\b/);
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--vvh'))).toBe('');
+    expect(problems).toEqual([]);
+  });
+});

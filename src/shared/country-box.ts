@@ -57,7 +57,10 @@ export function placeList(input: HTMLElement, list: HTMLElement) {
   const above = box.top - screenTop - 14;
   const wanted = Math.min(list.scrollHeight, 3 * ROW + PAD);
   // data-prefer="below": never cover what sits above the box (Flag Dash's flag), even if only one row fits.
-  const side = list.dataset.prefer === 'below' || below >= wanted || below >= above ? 'below' : 'above';
+  // data-prefer="below-kb": the same, but only while the keyboard is up (Countrygories' topic and clock).
+  const prefer = list.dataset.prefer;
+  const forceBelow = prefer === 'below' || (prefer === 'below-kb' && document.documentElement.classList.contains('kb-open'));
+  const side = forceBelow || below >= wanted || below >= above ? 'below' : 'above';
   list.dataset.side = side;
   list.style.maxHeight = `${Math.max(ROW + PAD, Math.floor(side === 'below' ? below : above))}px`;
 }
