@@ -43,7 +43,13 @@ test('Country Craft: place all eight countries, results', async ({ page, problem
     await expect(page.locator('#card-step')).toContainText(`${i + 1} of 8`);
     await page.locator('#cats button:not([disabled]):not([aria-disabled="true"])').first().click();
     await expect(page.locator('#verdict')).toBeVisible();
-    await page.locator('#next').click();
+    // A tap that lands while the card is still scrolling can miss Next: tap again until the next country is up.
+    if (i < 7) {
+      await expect(async () => {
+        await page.locator('#next').click();
+        await expect(page.locator('#card-step')).toContainText(`${i + 2} of 8`, { timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
+    } else await page.locator('#next').click();
   }
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator('.grade-letter')).toBeVisible();
@@ -102,5 +108,26 @@ test('Countrygories: text half-typed when the clock runs out does not carry into
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(input).toHaveValue('');
   await expect(input).toBeEditable();
+  expect(problems).toEqual([]);
+});
+
+test('Countrygories: Start waits for the day\'s topic, so an early tap is never lost', async ({ page, problems }) => {
+  // Hold the day's topics back, as on a slow connection.
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(/\/data\/countrygories\/\d+\.json/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/games/countrygories');
+  const startBtn = page.getByRole('button', { name: 'Start' });
+  await expect(startBtn).toBeVisible();
+  await expect(startBtn).toBeDisabled();
+  await expect(page.locator('#topic')).toHaveText('Loading');
+  release();
+  await expect(startBtn).toBeEnabled();
+  await expect(page.locator('#topic')).not.toHaveText('Loading');
+  await startBtn.click();
+  await expect(page.locator('#guess-input')).toBeVisible();
   expect(problems).toEqual([]);
 });

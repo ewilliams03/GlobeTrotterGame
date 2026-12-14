@@ -375,6 +375,8 @@ function render() {
 
 /* ---------- Events ---------- */
 $('start').addEventListener('click', start);
+// Start stays disabled in the page until the day's topic is in, so an early tap is never lost.
+$<HTMLButtonElement>('start').disabled = false;
 nextBtn.addEventListener('click', next);
 let shareMsgTimer = 0;
 $('share').addEventListener('click', async () => {
