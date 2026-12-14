@@ -32,9 +32,60 @@ You may change anything that serves puzzle quality: the content files, the conte
 - A game that is already REPEATING changes "today's puzzle" the moment new stock goes live (a one-off jump). Prefer to push those restocks late evening US Eastern time, and mention it in your report.
 - If a game's rules make 60 days impossible (Flag Forge only has so many flags the builder can draw, and no country may repeat), that's your call to solve: e.g. let a country return after a cooldown of 45+ days, write new flag specs, or propose a builder upgrade. Decide, record the reasoning, and update the validator to match the new rule.
 
+## The point of every puzzle: teach something new
+
+The owner's words (14 Dec 2026): the goal of Trotle is that a player **walks away every day having learned something they didn't know**. His example: he learned from Trotle that Timor-Leste speaks Portuguese, never knew it, and now does. That is the bar for every day of every game.
+
+- **Think outside the box. Hunt for the delightful and obscure, not the textbook.** Research unusual facts before you write: wildlife ranges, food habits, folklore, odd records, surprising cities, strange borders, languages in unexpected places. His examples of the kind of Countrygories topic he wants:
+  - countries with native wild hippos;
+  - countries with saltwater crocodiles;
+  - countries with wild baboons;
+  - countries with a werewolf legend;
+  - countries whose most popular dish is a noodle dish;
+  - countries where ketchup (or mayonnaise) on fries is the norm;
+  - countries with three or more cities of over a million people.
+- **Every topic still needs a list you can source.** A fuzzy custom ("ketchup on fries") only goes in if a reliable source names the countries. Otherwise reshape it into something checkable, or drop it. Fun never beats accuracy.
+- **Dry topics are the bread, not the meal.** Alliance memberships, borders, official languages and the Olympics are fine now and then. They must not make up most of a game's week.
+- **No duplicates, no same-idea days.** The same fact, stat, topic or link should not come back within a few weeks, and the same *idea* should not keep returning in a new form. Hosting the Olympics, hosting the World Cup and "most medals" are all the sport idea.
+
+## Themes: spacing out ideas
+
+Every puzzle unit carries a **theme**, so variety can be checked by script instead of by feel. A unit is the thing a player meets as one idea:
+- a Countrygories topic;
+- a Globe Links link;
+- a Rank the World stat;
+- a Country Craft category;
+- a Fact or Fib statement;
+- a Mystery Passport clue.
+
+You own the theme list and the exact numbers. Start from about 15 themes:
+- nature and animals
+- landscape and water
+- climate, sky and time
+- food and drink
+- languages and names
+- people and cities
+- history
+- alliances and government
+- borders and shape
+- sport
+- culture, festivals and folklore
+- money and trade
+- transport and inventions
+- flags and symbols
+- records and oddities
+
+Keep the list in one file and make a checker part of `npm run validate`, for future days only. It must enforce:
+- **Within one day of one game:** no theme twice. For example, a Countrygories day has three different themes.
+- **Across a game's week:** no theme dominates, and a theme is not repeated on back-to-back days where it can be avoided.
+- **The same exact unit** (topic, stat, link) is not repeated within about 3 weeks in that game. Grow the pools until this is possible.
+- **Across games on the same day:** the same theme does not lead in three or more games.
+
+Generated banks (Countrygories, Country Craft) need played days frozen (as Country Craft's `published.json` does) before future days are regenerated with the spacing rules.
+
 ## Quality bar
 
-- **Fun first.** Favour the surprising and the memorable over the obscure. A good clue makes people say "no way!", not "who could know that?"
+- **Fun first.** Favour the surprising and the memorable. A good clue makes people say "no way!", not "who could know that?" Obscure is welcome when it delights: a fact most people don't know but are glad to learn.
 - **Difficulty.** Aim for an average score of roughly 55-75%: everyone gets some, few get all. Within a day, mix easy, medium and hard. Pick a weekly rhythm (for example gentler on Mondays, tougher at weekends) and keep to it. If the owner provides player data (see below), calibrate from it.
 - **Variety.**
   - The same country should not star in the same game twice within 30 days, unless a validator rule says never.
