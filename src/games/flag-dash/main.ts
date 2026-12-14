@@ -120,7 +120,7 @@ function start() {
   persist();
   renderBoard();
   // First-timers often sit on a flag they don't know: say once that Skip is there.
-  statusEl.textContent = "Type the country's name, or tap Skip.";
+  statusEl.textContent = "Type the country's name, or Skip it.";
   // Focus inside the tap itself, so a phone opens its keyboard straight away.
   input.focus({ preventScroll: true });
   beginClock();

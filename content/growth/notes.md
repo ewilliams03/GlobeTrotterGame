@@ -46,7 +46,7 @@ the sweet spot and follow it. Flag Dash moved to 6th: timed, typing, and obscure
 | Week | Change | How we measure | Result |
 |---|---|---|---|
 | 14 Dec | Game order fixed with Outline Drop first (was Flag Dash); Play now and Up next follow. Commit fd6eac3. | Finishes per player per day (games / players), Outline Drop finishes, day-1 return of new visitors, vs the week of 7 Dec. | Baseline 14 Dec (public spread, to 5pm ET): Flag Dash 10 finishes, every other game 4. |
-| 16 Dec | Flag Dash opens with 5 well-known flags (from 30); "Skip it. Skips cost nothing." on the start screen and a Skip hint on the first flag (the copy is live from the push). Commit fd6eac3. | Share of Flag Dash finishes naming 0 flags (bucket 0 of the public spread, and grades in /api/stats) and its average score. | Baseline 14 Dec: 6 of 10 finishes named 0 flags; average about 20% (about 46% without the zeros). |
+| 16 Dec | Flag Dash opens with 5 well-known flags (30 on 16 Dec; 28 from 17 Dec, without Australia and Italy, which get mixed up with New Zealand, Mexico and Ireland); "Skip it. Skips cost nothing." on the start screen and "Type the country's name, or Skip it." on the first flag. Commit fd6eac3, live 14 Dec 17:40 ET; follow-up fixes the laptop message line (Flag Dash and Countrygories messages never showed on laptops before). | Share of Flag Dash finishes naming 0 flags (bucket 0 of the public spread, and grades in /api/stats) and its average score. | Baseline 14 Dec: 6 of 10 finishes named 0 flags; average about 20% (about 46% without the zeros). |
 
 ## Subreddits
 
