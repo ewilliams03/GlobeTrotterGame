@@ -2,6 +2,8 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { buildBanks } from './banks.mjs';
+import { checkThemes } from './themes.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -259,6 +261,20 @@ for (const topic of cg.topics) {
   for (const c of topic.answers) if (!worldCodes.has(c)) errors.push(`${at}: "${c}" not in src/data/world.ts`);
 }
 if (cg.topics.length < 12) errors.push('countrygories: keep at least 12 topics so days can vary');
+for (const topic of cg.topics) {
+  const at = `countrygories ${topic.id}`;
+  if (![1, 2, 3].includes(topic.level)) errors.push(`${at}: "level" should be 1 (easy), 2 (medium) or 3 (hard)`);
+  if (topic.dry !== undefined && topic.dry !== true) errors.push(`${at}: "dry" is true or left out`);
+  if (topic.retired !== undefined && topic.retired !== true) errors.push(`${at}: "retired" is true or left out`);
+}
+// Days 0 to 44 are frozen: published.json must keep every topic id it names.
+const cgPublished = JSON.parse(read('src/games/countrygories/published.json'));
+for (const [d, day] of cgPublished.entries()) for (const t of day.topics) if (!cgIds.has(t.id)) errors.push(`countrygories published day ${d}: topic "${t.id}" is missing from topics.json (retire it instead)`);
+
+/* ---------- Themes: spacing on future days (content/themes.json) ---------- */
+const themeCheck = checkThemes(root, buildBanks(root));
+errors.push(...themeCheck.errors);
+for (const w of themeCheck.warnings) console.warn(`! ${w}`);
 
 if (process.argv.includes('--check-urls')) {
   const urls = [...new Set([
@@ -284,4 +300,4 @@ if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  ` + errors.join('\n  '));
   process.exit(1);
 }
-console.log(`✓ Valid: ${puzzles.length} Globe Links puzzles, ${fofDays.length} Fact or Fib days, ${rank.days.length} Rank the World days, ${passport.days.length} Mystery Passport days, ${outline.days.length} Outline Drop days, ${ff.days.length} Flag Forge days, ${cg.topics.length} Countrygories topics`);
+console.log(`✓ Valid: ${puzzles.length} Globe Links puzzles, ${fofDays.length} Fact or Fib days, ${rank.days.length} Rank the World days, ${passport.days.length} Mystery Passport days, ${outline.days.length} Outline Drop days, ${ff.days.length} Flag Forge days, ${cg.topics.length} Countrygories topics; theme spacing checked for ${themeCheck.on.join(', ')}`);

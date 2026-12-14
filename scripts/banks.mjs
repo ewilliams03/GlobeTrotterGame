@@ -219,29 +219,101 @@ export function buildCraftDays(root) {
   return days;
 }
 
-/* ---------- Countrygories: three topics a day, none repeated within four days ---------- */
-// A topic with "from": N joins the draw only from day N on, so adding topics never changes
-// days already generated (players may be mid-way through them).
-const TOPIC_DAYS = 102;
+/* ---------- Countrygories: three topics a day, spaced by theme ---------- */
+// Days 0 to 44 (to 15 Dec 2026) were drawn at random from the first 31 topics. They are kept exactly
+// as players saw them in published.json. From day 45 on, days are generated in order with the spacing
+// rules in content/themes.json (scripts/themes.mjs checks the same rules in npm run validate):
+// three different themes, no theme shared with yesterday, at most 3 of a theme in 7 days, no topic
+// back within 21 days (dry ones 42), at most one dry topic, sport once a fortnight, idea families 5 days apart,
+// no two topics with mostly the same answers, and a weekday difficulty rhythm.
+// The most rested topics go first, so every topic comes round about once a month.
+export const TOPIC_PUBLISHED = 45;
+const TOPIC_DAYS = 112;
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']; // day 0, 1 Nov 2026, was a Sunday
+let topicCache = null;
 function buildTopicDays(root) {
+  if (topicCache) return topicCache;
   const { tiers, topics } = json(root, 'src/games/countrygories/topics.json');
+  const themes = json(root, 'content/themes.json');
+  const r = { ...themes.rules, ...themes.games.countrygories };
+  const published = json(root, 'src/games/countrygories/published.json');
+  if (published.length !== TOPIC_PUBLISHED) throw new Error(`countrygories: published.json has ${published.length} days, expected ${TOPIC_PUBLISHED}`);
   const tierOf = {};
   for (const [t, codes] of Object.entries(tiers)) for (const c of codes) tierOf[c] = Number(t);
-  const rand = prng(7121226);
-  // Topics that mostly share answers (NATO and the EU, English and the Commonwealth) don't share a day.
+  const byId = Object.fromEntries(topics.map((t) => [t.id, t]));
   const overlap = (a, b) => a.answers.filter((c) => b.answers.includes(c)).length / Math.min(a.answers.length, b.answers.length);
-  const recent = [];
-  const days = [];
-  for (let d = 0; d < TOPIC_DAYS; d++) {
-    const picks = [];
-    for (let r = 0; r < 3; r++) {
-      const fresh = topics.filter((t) => (t.from ?? 0) <= d && !recent.slice(-12).includes(t.id) && !picks.includes(t));
-      const apart = fresh.filter((t) => picks.every((p) => overlap(p, t) < 0.5));
-      const from = apart.length ? apart : fresh;
-      const pick = from[Math.floor(rand() * from.length)];
-      picks.push(pick);
-      recent.push(pick.id);
+  const rand = prng(1612026);
+
+  const history = published.map((day) => day.topics.map((t) => byId[t.id]));
+  const active = topics.filter((t) => !t.retired);
+  // A small fixed shake per topic and day, so the rotation does not repeat the same trios each month.
+  const seed = Math.floor(rand() * 1e9);
+  const jitter = (id, d) => prng(seed ^ (d * 7919) ^ [...id].reduce((h, c) => Math.imul(h, 31) + c.charCodeAt(0), 7))() * 6;
+
+  // Every trio allowed on day d after the days already in history, best first. level 0 keeps every
+  // rule; higher levels drop the softer ones (weekday rhythm, then idea gap, then back-to-back).
+  const trios = (d, level, limit) => {
+    const recent = (n) => history.slice(Math.max(0, d - n + 1), d).flat();
+    const lastUsed = {};
+    history.forEach((day, i) => day.forEach((t) => { lastUsed[t.id] = i; }));
+    const week = recent(7);
+    const yesterday = new Set(history[d - 1].map((t) => t.theme));
+    const sportRecently = recent(r.sportWindowDays).some((t) => t.theme === 'sport');
+    const ideasRecently = new Set(recent(r.ideaGapDays).map((t) => t.idea).filter(Boolean));
+    const rule = r.difficulty[WEEKDAYS[d % 7]] ?? {};
+    // Dry topics rest longer once they are in the new schedule (a use on a frozen day counts as 21).
+    // A topic's score is how overdue it is; a new topic counts as a little overdue.
+    const cooldown = (t) => (t.dry && lastUsed[t.id] >= TOPIC_PUBLISHED ? r.dryCooldownDays : r.unitCooldownDays);
+    const rest = (t) => (lastUsed[t.id] === undefined ? cooldown(t) + 8 : d - lastUsed[t.id]) - cooldown(t) + jitter(t.id, d);
+    const pool = active
+      .filter((t) => (t.from ?? 0) <= d)
+      .filter((t) => lastUsed[t.id] === undefined || d - lastUsed[t.id] >= cooldown(t))
+      .filter((t) => week.filter((u) => u.theme === t.theme).length + 1 <= r.maxPerWeek)
+      .filter((t) => t.theme !== 'sport' || !sportRecently)
+      .filter((t) => level >= 3 || !yesterday.has(t.theme))
+      .filter((t) => level >= 2 || !t.idea || !ideasRecently.has(t.idea))
+      .sort((a, b) => rest(b) - rest(a));
+    const ok = (trio) => {
+      if (new Set(trio.map((t) => t.theme)).size < 3) return false;
+      if (trio.filter((t) => t.dry).length > r.maxDryPerDay) return false;
+      if (trio.filter((t) => t.theme === 'sport').length > 1) return false;
+      const ideas = trio.map((t) => t.idea).filter(Boolean);
+      if (new Set(ideas).size < ideas.length) return false;
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (overlap(trio[i], trio[j]) >= r.maxOverlap) return false;
+      if (level >= 1) return true;
+      const hard = trio.filter((t) => t.level === 3).length;
+      const easy = trio.filter((t) => t.level === 1).length;
+      return !(rule.maxHard !== undefined && hard > rule.maxHard) && !(rule.minHard !== undefined && hard < rule.minHard) && !(rule.minEasy !== undefined && easy < rule.minEasy);
+    };
+    const out = [];
+    for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) for (let k = j + 1; k < pool.length; k++) {
+      const trio = [pool[i], pool[j], pool[k]];
+      if (ok(trio)) { out.push(trio); if (out.length >= limit) return out; }
     }
+    return out;
+  };
+
+  // Fill the days in order with every rule kept, stepping back a day when one cannot be filled.
+  const tries = [];
+  let budget = 200000;
+  let d = TOPIC_PUBLISHED;
+  while (d < TOPIC_DAYS && budget-- > 0) {
+    history.length = d;
+    tries[d] ??= { options: trios(d, 0, 30), next: 0 };
+    const t = tries[d];
+    if (t.next < t.options.length) { history.push(t.options[t.next++]); d++; continue; }
+    tries[d] = undefined;
+    d--;
+    if (d < TOPIC_PUBLISHED) break;
+  }
+  // If the rules cannot all be kept, fill the rest one softer rule at a time (validate reports it).
+  for (d = history.length; d < TOPIC_DAYS; d++) {
+    const pick = [0, 1, 2, 3].map((level) => trios(d, level, 1)[0]).find(Boolean);
+    if (!pick) throw new Error(`countrygories: cannot fill day ${d} with the spacing rules; add topics`);
+    history.push(pick);
+  }
+  const days = published.slice();
+  for (const picks of history.slice(TOPIC_PUBLISHED)) {
     days.push({
       topics: picks.map((t) => ({
         id: t.id,
@@ -252,6 +324,7 @@ function buildTopicDays(root) {
       })),
     });
   }
+  topicCache = days;
   return days;
 }
 

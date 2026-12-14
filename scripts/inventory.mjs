@@ -31,7 +31,7 @@ const SOURCES = {
   'outline-sketch': 'src/games/outline-sketch/outline.json',
   'flag-forge': 'src/games/flag-forge/flags.json "days" (+ "flags" specs)',
   'country-craft': 'generated: CRAFT_DAYS in scripts/banks.mjs from stats.json (days 0-42 frozen in published.json)',
-  countrygories: 'generated: TOPIC_DAYS in scripts/banks.mjs from topics.json',
+  countrygories: 'generated: TOPIC_DAYS in scripts/banks.mjs from topics.json with the spacing rules in content/themes.json (days 0-44 frozen in published.json)',
 };
 
 export function inventory(now = new Date()) {
@@ -44,7 +44,7 @@ export function inventory(now = new Date()) {
     return { game, size, left, runsOutOn: left > 0 ? dateOf(size) : null, status, restockTo: status === 'OK' ? 0 : TARGET + today - size, source: SOURCES[game] ?? '' };
   });
   // Countrygories reuses topics; the real variety is how many topics exist.
-  const topics = JSON.parse(readFileSync(join(root, 'src/games/countrygories/topics.json'), 'utf8')).topics.length;
+  const topics = JSON.parse(readFileSync(join(root, 'src/games/countrygories/topics.json'), 'utf8')).topics.filter((t) => !t.retired).length;
   rows.push({ game: 'flag-dash', size: Infinity, left: Infinity, runsOutOn: null, status: 'OK', restockTo: 0, source: 'no bank: all 194 flags, shuffled daily' });
   return { today, date: dateOf(today), target: TARGET, reorderPoint: REORDER, countrygoriesTopics: topics, games: rows };
 }

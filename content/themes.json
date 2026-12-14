@@ -1,0 +1,54 @@
+{
+  "_note": "The question master's theme list and spacing rules. Every puzzle unit (a Countrygories topic, a Globe Links link, a Rank the World stat, a Country Craft category, a Fact or Fib statement, a Mystery Passport clue) carries one theme id from this list. scripts/themes.mjs checks future days (from checkFrom on) inside npm run validate, looking back at earlier days for cooldowns and windows. A game is checked once its units carry themes and it is switched on below. scripts/banks.mjs reads the countrygories numbers to generate days.",
+  "checkFrom": 45,
+  "themes": {
+    "nature": "Nature and animals",
+    "land": "Landscape and water",
+    "sky": "Climate, sky and time",
+    "food": "Food and drink",
+    "language": "Languages and names",
+    "people": "People and cities",
+    "history": "History",
+    "government": "Alliances and government",
+    "borders": "Borders and shape",
+    "sport": "Sport",
+    "culture": "Culture, festivals and folklore",
+    "money": "Money and trade",
+    "transport": "Transport and inventions",
+    "flags": "Flags and symbols",
+    "records": "Records and oddities"
+  },
+  "rules": {
+    "_note": "Defaults for every switched-on game; a game can override any number in its own block. maxPerDay: copies of one theme in one day. maxPerWeek: copies of one theme in any 7 days in a row. maxSharedWithYesterday: themes a day may share with the day before. unitCooldownDays: days before the same exact unit may return. crossGameLeadMax: games one theme may lead on the same day (a theme leads a game's day when no other theme has more units that day; ties all lead).",
+    "maxPerDay": 1,
+    "maxPerWeek": 3,
+    "maxSharedWithYesterday": 0,
+    "unitCooldownDays": 21,
+    "crossGameLeadMax": 2
+  },
+  "games": {
+    "countrygories": {
+      "on": true,
+      "_note": "Three topics a day. maxDryPerDay: alliances, borders, official languages, population and area stats and sport hosting ('dry' in topics.json). dryCooldownDays: a dry topic rests this long before it returns. sportWindowDays: at most one sport topic in this many days. ideaGapDays: days before the same idea family (animals, rivers, currency names...) returns. maxOverlap: two topics sharing this share of answers never meet on one day. difficulty: by weekday (day 0, 1 Nov 2026, was a Sunday); level 1 easy, 2 medium, 3 hard.",
+      "maxDryPerDay": 1,
+      "dryCooldownDays": 28,
+      "sportWindowDays": 14,
+      "ideaGapDays": 5,
+      "maxOverlap": 0.5,
+      "difficulty": {
+        "sun": { "minHard": 1, "maxHard": 2 },
+        "mon": { "minEasy": 1, "maxHard": 1 },
+        "tue": { "maxHard": 1 },
+        "wed": { "maxHard": 1 },
+        "thu": { "maxHard": 1 },
+        "fri": { "maxHard": 1 },
+        "sat": { "minHard": 1, "maxHard": 2 }
+      }
+    },
+    "globe-links": { "on": false, "_note": "Unit: a link (group). Theme goes on the category in categories.json." },
+    "rank-the-world": { "on": false, "_note": "Unit: a round's stat. Theme goes on the stat in rank.json stats." },
+    "country-craft": { "on": false, "_note": "Unit: a category. Theme goes on the category in scripts/banks.mjs." },
+    "fact-or-fib": { "on": false, "maxPerDay": 3, "maxPerWeek": 15, "maxSharedWithYesterday": 15, "_note": "Unit: a statement (15 a day). Theme goes on each statement in facts.json. Numbers are placeholders until it is switched on." },
+    "mystery-passport": { "on": false, "maxPerDay": 3, "maxPerWeek": 12, "maxSharedWithYesterday": 18, "_note": "Unit: a clue (18 a day). Theme goes on each clue in passport.json. Numbers are placeholders until it is switched on." }
+  }
+}
