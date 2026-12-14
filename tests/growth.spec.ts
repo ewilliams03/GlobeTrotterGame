@@ -192,7 +192,8 @@ test.describe('streaks', () => {
     await page.reload();
     const streak = page.locator('#report-streak');
     await expect(streak).toContainText('3-day streak');
-    await expect(streak).toContainText('Play any game today to keep it going.');
+    await expect(page.locator('#report-note')).toHaveText('Play any game today to keep it going.');
+    await expect(page.locator('#report-note')).toBeVisible();
     if (info.project.name === 'iphone') {
       // A phone in a Safari tab: the app comes first (reminders only work from there on iPhone).
       const card = page.locator('#report-remind .install');
@@ -218,7 +219,9 @@ test.describe('streaks', () => {
     await page.goto('/');
     await playedOn(page, [-3, -4, -5, -6]);
     await page.reload();
-    await expect(page.locator('#report-streak')).toHaveText('Best streak: 4 days. Play any game to start a new one.');
+    await expect(page.locator('#report-streak')).toBeEmpty();
+    await expect(page.locator('#report-note')).toHaveText('Best streak: 4 days. Play any game to start a new one.');
+    await expect(page.locator('#report-note')).toBeVisible();
     await expect(page.locator('#report-remind .remind')).toHaveCount(0);
     expect(problems).toEqual([]);
   });

@@ -79,18 +79,6 @@
 .remind-status { font-size: 0.85rem; color: var(--ink-2); }
 .remind-status:empty { display: none; }
 
-.report-streak {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-.report-streak:empty { display: none; }
-.report-streak small {
-  display: block;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--ink-2);
-}
 .report-card .remind { margin: 12px 0 0; }
 
 /* ---------- Friends ---------- */

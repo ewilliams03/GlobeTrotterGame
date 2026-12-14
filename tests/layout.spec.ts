@@ -103,6 +103,77 @@ test('an old invite link lands on the Friends tab', async ({ page }) => {
   await expect(page).toHaveURL(/\/friends$/);
 });
 
+test('report card: a big grade name, the score beside the letter, and a big flame with just the number', async ({ page, problems }) => {
+  await page.addInitScript(() => {
+    const key = (n: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return `gg:summary:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    for (const n of [1, 2, 3]) localStorage.setItem(key(n), JSON.stringify({ 'flag-dash': { pct: 60, grade: 'C+' } }));
+    // Every game done today, Globetrotter (the longest one-word grade name).
+    const ids = ['flag-dash', 'globe-links', 'mystery-passport', 'rank-the-world', 'outline-sketch', 'country-craft', 'fact-or-fib', 'countrygories', 'flag-forge'];
+    localStorage.setItem(key(0), JSON.stringify(Object.fromEntries(ids.map((id) => [id, { pct: 100, grade: 'A+' }]))));
+  });
+  await page.goto('/');
+  const card = page.locator('#report-overall');
+  await expect(card.locator('.report-name')).toHaveText('Globetrotter');
+  // No "new games at midnight" and no "4-day streak" in sight: the words are for screen readers only.
+  await expect(card).not.toContainText('midnight');
+  await expect(page.locator('#report-streak .report-streak-n')).toHaveText('4');
+  await expect(page.locator('#report-streak .visually-hidden')).toHaveText('4-day streak');
+  await expect(page.locator('.report-streak-n')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#report-pct')).toContainText('100%');
+
+  const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const [name, pct, letter, flame, num] = await Promise.all(['.report-name', '#report-pct', '#report-letter', '#report-streak .streak-flame', '.report-streak-n'].map(box));
+  // The name is big and stays on one line.
+  expect(await page.locator('.report-name').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16);
+  expect(name.height).toBeLessThan(36);
+  // The percent sits right beside the letter, on the same line.
+  expect(letter.x - (pct.x + pct.width)).toBeLessThan(14);
+  expect(Math.abs(pct.y + pct.height / 2 - (letter.y + letter.height / 2))).toBeLessThan(4);
+  // A big flame (twice the old one) with the number next to it.
+  expect(flame.height).toBeGreaterThanOrEqual(50);
+  expect(num.x).toBeGreaterThan(flame.x + flame.width - 4);
+  expect(Math.abs(num.y + num.height / 2 - (flame.y + flame.height / 2))).toBeLessThan(10);
+  // The ranking under it shows (it arrives later, after a network call).
+  await expect(page.locator('#report-compare')).toBeVisible();
+  await expect(page.locator('#report-compare')).toContainText(/Top \d+% of players/);
+  expect(problems).toEqual([]);
+});
+
+test('report card on the narrowest phone: a long grade name and a long streak never run into the score', async ({ page, problems }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    const key = (n: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return `gg:summary:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    for (let n = 1; n <= 120; n++) localStorage.setItem(key(n), JSON.stringify({ 'flag-dash': { pct: 60, grade: 'C+' } }));
+    localStorage.setItem(key(0), JSON.stringify({ 'flag-dash': { pct: 100, grade: 'A+' } }));
+  });
+  await page.goto('/');
+  await expect(page.locator('.report-name')).toHaveText('Globetrotter');
+  await expect(page.locator('.report-streak-n')).toHaveText('121');
+  const name = (await page.locator('.report-name').boundingBox())!;
+  const pct = (await page.locator('#report-pct').boundingBox())!;
+  const card = (await page.locator('#report-overall').boundingBox())!;
+  const letter = (await page.locator('#report-letter').boundingBox())!;
+  // The name ends before the score starts, stays on one line, and nothing spills out of the card.
+  const nameWidth = await page.locator('.report-name').evaluate((e) => {
+    const r = document.createRange();
+    r.selectNodeContents(e);
+    return r.getBoundingClientRect().right;
+  });
+  expect(nameWidth).toBeLessThanOrEqual(pct.x);
+  expect(name.height).toBeLessThan(30);
+  expect(letter.x + letter.width).toBeLessThanOrEqual(card.x + card.width);
+  await expect(page.locator('#report-compare')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test('the streak flame grows at each milestone', async ({ page }) => {
   expect([0, 1, 2, 3, 7, 14, 30, 100, 500].map(flameLevel)).toEqual([0, 1, 1, 2, 3, 4, 5, 6, 6]);
   await page.addInitScript(() => {

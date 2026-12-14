@@ -59,12 +59,13 @@ test('home names the overall grade: Globetrotter for a perfect day, Tourist for 
   await page.reload();
   await expect(page.locator('#report-letter')).toHaveText('A+');
   await expect(page.locator('#report-sub .report-name')).toHaveText('Globetrotter');
-  await expect(page.locator('#report-sub')).toContainText('100% overall');
+  await expect(page.locator('#report-pct')).toContainText('100%');
   await set(30, 'F');
   await page.reload();
   await expect(page.locator('#report-sub .report-name')).toHaveText('Tourist');
   // Standing reads as "Top X%", never "Better than".
   await expect(page.locator('#report-compare')).toContainText(/Top \d+% of players/);
+  await expect(page.locator('#report-compare')).toBeVisible();
   await expect(page.locator('#report-compare')).not.toContainText('Better than');
   expect(problems).toEqual([]);
 });

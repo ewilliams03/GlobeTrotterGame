@@ -24,15 +24,20 @@ import { myPlaces, shapesFor, routeStops, coordOf, angularDistance, type Places 
 function renderStreak(s: Streak = streakNow()) {
   const line = document.getElementById('report-streak');
   if (line) {
+    // A big flame and the number beside it; screen readers get the words instead.
     if (s.current >= 1) {
-      const head = `${s.current}-day streak`;
-      // Only say more when the streak needs something from you today.
-      const note = s.playedToday ? [] : [Object.assign(document.createElement('small'), { textContent: 'Play any game today to keep it going.' })];
-      line.replaceChildren(streakFlame(s.current, 28), head, ...note);
-    } else line.replaceChildren(s.best >= 2 ? `Best streak: ${s.best} days. Play any game to start a new one.` : '');
+      const n = span('report-streak-n', String(s.current));
+      n.setAttribute('aria-hidden', 'true');
+      line.replaceChildren(streakFlame(s.current, 54), n, span('visually-hidden', `${s.current}-day streak`));
+    }
+    else line.replaceChildren();
   }
+  // Only say more when the streak needs something from you today.
+  const note = document.getElementById('report-note');
+  if (note) note.textContent = s.current >= 1 ? (s.playedToday ? '' : 'Play any game today to keep it going.') : s.best >= 2 ? `Best streak: ${s.best} days. Play any game to start a new one.` : '';
   renderNudgeCard();
 }
+const span = (className: string, textContent: string) => Object.assign(document.createElement('span'), { className, textContent });
 
 /* ---------- One card under the report: get the app (phones), else streak reminders ---------- */
 // On a phone that isn't using the Home Screen app yet, the app comes first: on iPhone, reminders
@@ -125,22 +130,28 @@ function renderReport() {
   const played = Object.keys(results).length;
   const box = document.getElementById('report-overall')!;
   const letter = document.getElementById('report-letter')!;
+  const pct = document.getElementById('report-pct')!;
   const sub = document.getElementById('report-sub')!;
   if (total) {
     box.dataset.band = bandOf(total.grade);
     letter.textContent = total.grade;
-    // The grade's name leads: "Explorer · 72% overall so far."
-    const name = Object.assign(document.createElement('strong'), { className: 'report-name', textContent: gradeName(total.grade) });
-    sub.replaceChildren(name, played === GAMES.length ? ` · ${total.pct}% overall. New games at midnight.` : ` · ${total.pct}% overall so far.`);
+    // The grade's name, big; the score sits beside the letter.
+    sub.replaceChildren(Object.assign(document.createElement('strong'), { className: 'report-name', textContent: gradeName(total.grade) }));
+    pct.replaceChildren(`${total.pct}%`, span('visually-hidden', played === GAMES.length ? ' overall' : ' overall so far'));
   } else {
     delete box.dataset.band;
     letter.textContent = '';
-    sub.textContent = 'Play any game and your grades show up here.';
+    pct.textContent = '';
+    emptySub();
   }
-  // With a streak running, the line under it already says to play today.
-  sub.hidden = !total && streakNow().current >= 1;
   renderStreak();
   void compare(results, total);
+}
+
+/** Nothing played today: with a streak running, the line beside the flame says what to do. */
+function emptySub() {
+  const sub = document.getElementById('report-sub');
+  if (sub) sub.textContent = streakNow().current >= 1 ? 'Today’s games are ready.' : 'Play any game and your grades show up here.';
 }
 
 /** "Top X% of players" over today's games, plus your usual scores when signed in. */
@@ -159,8 +170,7 @@ async function compare(results: Partial<Record<GameId, DayResult>>, total: DayRe
   if (past.length) {
     addAccountDays(past.map((s) => s.day));
     renderStreak();
-    const sub = document.getElementById('report-sub');
-    if (sub && !total) sub.hidden = streakNow().current >= 1;
+    if (!total) emptySub();
   }
   const line = document.getElementById('report-compare');
   if (!line) return;

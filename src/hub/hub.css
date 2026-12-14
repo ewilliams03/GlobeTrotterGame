@@ -183,54 +183,87 @@ html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px))
 .today-strip li[data-band='C'] { background: var(--route-3); }
 .today-strip li[data-band='D'], .today-strip li[data-band='F'] { background: var(--route-4); }
 
-/* The streak row: your traveller, the streak, and today's overall grade. */
+/* The report card. Top row: your traveller, today's grade name (big), and the score beside the
+   letter. Under it, a big streak flame with its number, then what to do today or how you compare. */
 .report { margin-bottom: 20px; }
 .report-overall {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'me   text score'
+    'foot foot foot';
   align-items: center;
-  gap: 14px;
+  column-gap: 12px;
   padding: 14px 16px;
   border-radius: var(--r-md);
   background: var(--paper-2);
 }
-.report-me { flex: none; border-radius: 50%; transition: transform 160ms var(--ease-out); }
+.report-me { grid-area: me; flex: none; border-radius: 50%; transition: transform 160ms var(--ease-out); }
 .report-me:active { transform: scale(0.95); }
 .report-me .traveller { width: 52px; height: 52px; }
-.report-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.report-text { grid-area: text; min-width: 0; container-type: inline-size; }
+.report-sub { font-size: 0.92rem; color: var(--ink-2); }
+/* As big as the column allows: the longest single word, "Globetrotter", needs about 6.2 times
+   the font size, so 15.5% of the column always keeps it on one line. */
+.report-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  font-size: clamp(1rem, 15.5cqi, 1.6rem);
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+.report-score { grid-area: score; display: flex; align-items: center; gap: 8px; }
+.report-pct {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.report-pct:empty { display: none; }
+/* The streak sits under the traveller; the note or ranking beside it. The flame and number
+   live in their own row, so a long streak never squeezes the grade name. */
+.report-foot { grid-area: foot; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .report-streak {
+  flex: none;
+  min-width: 52px;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0 6px;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 10px;
 }
 .report-streak:empty { display: none; }
-.report-streak .streak-flame { flex: none; width: auto; height: 1.35em; }
-.report-streak small {
-  flex-basis: 100%;
-  font-family: var(--font-body);
-  font-size: 0.88rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--ink-2);
+.report-streak .streak-flame { flex: none; width: auto; height: 54px; }
+.report-streak-n {
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
-.report-sub { font-size: 0.92rem; color: var(--ink-2); }
-.report-name { color: var(--ink); font-weight: 720; }
+.report-more { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.report-streak:empty + .report-more { padding-left: 64px; }
+.report-note { font-size: 0.92rem; font-weight: 600; color: var(--ink); }
 .report-compare { font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
-.report-compare:empty, .report-sub[hidden] { display: none; }
+.report-note:empty, .report-compare:empty { display: none; }
+.report-note:not(:empty), .report-compare:not(:empty) { margin-top: 10px; }
+.report-note:not(:empty) + .report-compare { margin-top: 0; }
 .report-letter {
   flex: none;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 760;
   letter-spacing: -0.03em;
   color: var(--on-route);
@@ -241,6 +274,12 @@ html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px))
 .report-overall[data-band='B'] { --band: var(--route-2); }
 .report-overall[data-band='C'] { --band: var(--route-3); }
 .report-overall[data-band='D'], .report-overall[data-band='F'] { --band: var(--route-4); }
+@media (max-width: 359px) {
+  .report-overall { column-gap: 8px; }
+  .report-score { gap: 6px; }
+  .report-pct { font-size: 1rem; }
+  .report-letter { width: 40px; height: 40px; font-size: 1.1rem; }
+}
 #report-remind { margin-top: 8px; }
 #report-remind:empty { display: none; }
 
