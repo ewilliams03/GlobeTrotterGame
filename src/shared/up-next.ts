@@ -1,4 +1,4 @@
-// After a game: one tap into the next one. The games still to play today, most popular first,
+// After a game: one tap into the next one. The games still to play today, in list order (games.ts),
 // under Home and Share, so players go game to game without a trip back home.
 import { readToday, type GameId } from './grades';
 import { unplayed, thumbOf, POPULAR } from './games';

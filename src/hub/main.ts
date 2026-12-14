@@ -100,7 +100,7 @@ function renderDepartures(results: ReturnType<typeof readToday>) {
   const played = Object.keys(results).length;
   const count = document.getElementById('today-count');
   if (count) count.textContent = played ? `${played} of ${GAMES.length} played` : `${GAMES.length} games`;
-  // Play now goes straight into the most popular game still to play today.
+  // Play now goes straight into the first game in the list still to play today.
   const next = unplayed(results)[0];
   const play = document.getElementById('play-now') as HTMLAnchorElement | null;
   if (play) {
