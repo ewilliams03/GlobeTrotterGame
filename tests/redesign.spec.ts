@@ -7,22 +7,22 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-test('home: Play now goes straight into the most popular game not yet played', async ({ page, problems }) => {
+test('home: Play now goes straight into the first game in the list not yet played', async ({ page, problems }) => {
   await page.goto('/');
-  await expect(page.locator('#play-now')).toHaveAttribute('href', '/games/flag-dash');
+  await expect(page.locator('#play-now')).toHaveAttribute('href', '/games/outline-sketch');
   await expect(page.locator('#play-now')).toHaveText('Play now');
   await expect(page.locator('#hero-signup')).toBeVisible();
-  // Every game is listed, most popular first.
+  // Every game is listed, the best first game (Outline Drop) on top.
   await expect(page.locator('#departures .route')).toHaveCount(9);
-  await expect(page.locator('#departures .route-link').first()).toHaveAttribute('href', '/games/flag-dash');
+  await expect(page.locator('#departures .route-link').first()).toHaveAttribute('href', '/games/outline-sketch');
 
-  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ 'flag-dash': { pct: 80, grade: 'B' } })), `gg:summary:${today()}`);
+  await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ 'outline-sketch': { pct: 80, grade: 'B' } })), `gg:summary:${today()}`);
   await page.reload();
-  await expect(page.locator('#play-now')).toHaveAttribute('href', '/games/globe-links');
+  await expect(page.locator('#play-now')).toHaveAttribute('href', '/games/rank-the-world');
   await expect(page.locator('#play-now')).toHaveText('Play next');
   await expect(page.locator('#today-count')).toHaveText('1 of 9 played');
   await expect(page.locator('#today-strip li').first()).toHaveAttribute('data-band', 'B');
-  await expect(page.locator('.routes a[href="/games/flag-dash"] .route-grade')).toHaveText('B+');
+  await expect(page.locator('.routes a[href="/games/outline-sketch"] .route-grade')).toHaveText('B+');
   expect(problems).toEqual([]);
 });
 
@@ -34,8 +34,8 @@ test('result: Up next links to games still to play; once all are done, today\'s 
   await editState(page, 'flag-dash', (s) => (s.startedAt = Date.now() - 46_000));
   const next = page.locator('#result .up-next');
   await expect(next).toBeVisible();
-  // Flag Dash and Globe Links are done, so Fact or Fib is first.
-  await expect(next.locator('.up-next-row').first()).toHaveAttribute('href', '/games/fact-or-fib');
+  // Flag Dash and Globe Links are done, so Outline Drop (top of the list) is first.
+  await expect(next.locator('.up-next-row').first()).toHaveAttribute('href', '/games/outline-sketch');
   await expect(next.locator('.up-next-row')).toHaveCount(3);
   await expect(next.locator('.up-next-head')).toContainText('7 left today');
   // Games still to play: no extra share button, just the next games.
@@ -48,7 +48,7 @@ test('result: Up next links to games still to play; once all are done, today\'s 
     expect(one).toMatch(/\n🟥|\n🟩|\n🟦|\n🟨/);
   }
   await next.locator('.up-next-row').first().click();
-  await expect(page).toHaveURL(/\/games\/fact-or-fib$/);
+  await expect(page).toHaveURL(/\/games\/outline-sketch$/);
 
   // Every other game played: the last result offers the whole day as one message.
   const others = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'country-craft', 'countrygories'];

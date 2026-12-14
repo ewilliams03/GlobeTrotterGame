@@ -3,8 +3,7 @@ import '../../shared/game.css';
 import '../../shared/timed.css';
 import './fd.css';
 import { COUNTRIES } from '../../data/countries';
-import { WORLD } from '../../data/world';
-import { dayIndex, dayKey, msUntilTomorrow, seededRandom, shuffle } from '../../shared/daily';
+import { dayIndex, dayKey, msUntilTomorrow } from '../../shared/daily';
 import { load, save } from '../../shared/storage';
 import { shareText } from '../../shared/share';
 import { haptic } from '../../shared/haptics';
@@ -15,6 +14,7 @@ import { watchDayChange, recordDay, readStats, focusQuietly, scrollToTop } from 
 import { countryBox, countryName } from '../../shared/country-box';
 import { didYouMeanText } from '../../shared/spelling';
 import { runClock, idleClock } from '../../shared/clock';
+import { dailyOrder } from './order';
 
 /* ---------- Rules & data ---------- */
 const SECONDS = 45;
@@ -39,8 +39,8 @@ const flag = (code: string) => flagUrls[`/node_modules/flag-icons/flags/4x3/${co
 const today = dayIndex();
 const todayKey = dayKey();
 const puzzleNo = today + 1;
-// Every country once, in an order that's the same for everyone today.
-const ORDER = shuffle(Object.keys(WORLD).sort(), seededRandom(today * 7919 + 17));
+// Every country once, in an order that's the same for everyone today (well-known flags first).
+const ORDER = dailyOrder(today);
 const FP = ORDER.slice(0, 8).join();
 const STATE_KEY = `flag-dash:day:${todayKey}`;
 const STATS_KEY = 'flag-dash:stats';
@@ -119,6 +119,8 @@ function start() {
   state.startedAt = Date.now();
   persist();
   renderBoard();
+  // First-timers often sit on a flag they don't know: say once that Skip is there.
+  statusEl.textContent = "Type the country's name, or tap Skip.";
   // Focus inside the tap itself, so a phone opens its keyboard straight away.
   input.focus({ preventScroll: true });
   beginClock();
