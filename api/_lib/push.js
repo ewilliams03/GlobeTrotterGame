@@ -1,6 +1,7 @@
 // Web push: sending notifications to devices that turned on reminders. Files under api/_lib are
 // not exposed as endpoints. Keys are the owner's VAPID pair in Vercel env vars.
 import webpush from 'web-push';
+import { createECDH } from 'node:crypto';
 import { pipeline, dayKey, TTL } from './redis.js';
 
 // A key pasted into Vercel with a stray space, newline, quotes or "=" padding would make every
@@ -9,12 +10,44 @@ import { pipeline, dayKey, TTL } from './redis.js';
 // + and / become the URL-safe - and _ the library wants.
 const tidyKey = (v) => String(v ?? '').replace(/["'\s]/g, '').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
 export const vapidPublicKey = () => tidyKey(process.env.VAPID_PUBLIC_KEY);
-export const pushReady = () => Boolean(vapidPublicKey() && tidyKey(process.env.VAPID_PRIVATE_KEY));
-let configured = false;
+const vapidPrivateKey = () => tidyKey(process.env.VAPID_PRIVATE_KEY);
+export const pushReady = () => Boolean(vapidPublicKey() && vapidPrivateKey());
+
+/**
+ * What is wrong with the owner's VAPID keys, in words for the dashboard, or null when they are a
+ * working pair. Never includes the keys themselves. A pair that doesn't belong together would be
+ * refused by every push service, so that is checked too, not just the lengths.
+ */
+export function vapidProblem() {
+  const pub = vapidPublicKey();
+  const priv = vapidPrivateKey();
+  if (!pub || !priv) return `${pub ? 'VAPID_PRIVATE_KEY' : 'VAPID_PUBLIC_KEY'} is not set in Vercel.`;
+  const bad = [pub, priv].findIndex((k) => !/^[A-Za-z0-9_-]+$/.test(k));
+  if (bad >= 0) return `${bad ? 'VAPID_PRIVATE_KEY' : 'VAPID_PUBLIC_KEY'} has characters a key can't have (extra words or labels pasted with it?).`;
+  const pb = Buffer.from(pub, 'base64url');
+  const pr = Buffer.from(priv, 'base64url');
+  if (pb.length !== 65) return `VAPID_PUBLIC_KEY is ${pb.length} bytes long; a public key is 65.${pb.length === 32 ? ' It looks like the private key.' : ''}`;
+  if (pr.length !== 32) return `VAPID_PRIVATE_KEY is ${pr.length} bytes long; a private key is 32.${pr.equals(pb) ? ' It holds the public key.' : pr.length === 65 ? ' It looks like a public key.' : ''}`;
+  try {
+    const ecdh = createECDH('prime256v1');
+    ecdh.setPrivateKey(pr);
+    if (!ecdh.getPublicKey().equals(pb)) return 'The two VAPID keys are not a pair: the private key belongs to a different public key.';
+  } catch {
+    return 'VAPID_PRIVATE_KEY is not a valid key.';
+  }
+  return null;
+}
+
+// The library is set up again whenever the keys change (a new pair in Vercel reaches a warm function).
+let configuredFor = '';
 function setup() {
-  if (configured) return;
-  webpush.setVapidDetails('https://playtrotle.com', vapidPublicKey(), tidyKey(process.env.VAPID_PRIVATE_KEY));
-  configured = true;
+  const pub = vapidPublicKey();
+  const priv = vapidPrivateKey();
+  if (configuredFor === `${pub}.${priv}`) return;
+  const problem = vapidProblem();
+  if (problem) throw new Error(problem);
+  webpush.setVapidDetails('https://playtrotle.com', pub, priv);
+  configuredFor = `${pub}.${priv}`;
 }
 
 // Only the browsers' own push services: the server never posts anywhere else.

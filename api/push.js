@@ -11,7 +11,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { pipeline, redisReady, dayKey, TTL } from './_lib/redis.js';
 import { currentUser, sameOrigin, json, readJson, allow, ipKey } from './_lib/auth.js';
-import { pushReady, vapidPublicKey, cleanSubscription, sendResult, forget } from './_lib/push.js';
+import { pushReady, vapidPublicKey, vapidProblem, cleanSubscription, sendResult, forget } from './_lib/push.js';
 import { streakEmails, retryNewsSync } from './_lib/mail.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,12 +37,13 @@ const streakOf = (v) => Math.max(0, Math.min(5000, Math.round(Number(v) || 0)));
 
 const actions = {
   async key() {
-    if (!pushReady()) return json(503, { error: 'Reminders are not available yet.' });
+    // A key that can't send is never handed out: phones would sign up to it for nothing.
+    if (!pushReady() || vapidProblem()) return json(503, { error: 'Reminders are not available yet.' });
     return json(200, { key: vapidPublicKey() }, { 'cache-control': 'public, max-age=3600' });
   },
 
   async subscribe(request, body) {
-    if (!pushReady()) return json(503, { error: 'Reminders are not available yet.' });
+    if (!pushReady() || vapidProblem()) return json(503, { error: 'Reminders are not available yet.' });
     if (!(await allow('push-sub', ipKey(request), 30, 3600))) return json(429, { error: 'Slow down a little.' });
     const sub = cleanSubscription(body.sub);
     if (!sub) return json(400, { error: "This browser's reminder address didn't look right." });

@@ -2,7 +2,7 @@
 // a stand-in push service, so nothing real is touched:
 //   - VAPID keys the push library refuses are reported per send, never a crash that takes a nudge
 //     or the whole daily reminder run down with it;
-//   - keys pasted with spaces, quotes or "=" padding still work;
+//   - keys pasted with spaces, quotes or "=" padding still work, and broken keys are named exactly;
 //   - turning reminders on can send a test notification, and says when the phone refuses it;
 //   - the daily run records what it did, and a cron call with a bad secret says why it was refused;
 //   - a nudge that doesn't arrive says why.
@@ -226,6 +226,42 @@ test('a nudge that arrives says so; one with nobody to reach says why', async ()
 function dayKeyNY() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 }
+test('broken keys are named exactly (never shown), and no phone is handed a key that cannot send', async () => {
+  const { vapidProblem, sendResult } = await import('../api/_lib/push.js');
+  const { GET } = await import('../api/push.js');
+  const other = webpush.generateVAPIDKeys();
+  const cases: [string, string, RegExp][] = [
+    // The public key pasted in both boxes, the private key in both, a label pasted along, one missing.
+    [keys.publicKey, keys.publicKey, /VAPID_PRIVATE_KEY is 65 bytes long; a private key is 32\. It holds the public key\./],
+    [keys.privateKey, keys.privateKey, /VAPID_PUBLIC_KEY is 32 bytes long; a public key is 65\. It looks like the private key\./],
+    [`Public Key: ${keys.publicKey}`, keys.privateKey, /VAPID_PUBLIC_KEY has characters a key can't have/],
+    [keys.publicKey, '', /VAPID_PRIVATE_KEY is not set/],
+    // Right lengths, but from two different pairs: every push service would refuse them.
+    [keys.publicKey, other.privateKey, /not a pair/],
+  ];
+  for (const [pub, priv, want] of cases) {
+    process.env.VAPID_PUBLIC_KEY = pub;
+    process.env.VAPID_PRIVATE_KEY = priv;
+    const problem = vapidProblem();
+    expect(problem).toMatch(want);
+    expect(problem).not.toContain(keys.privateKey);
+    expect(problem).not.toContain(other.privateKey);
+    expect((await GET(request('GET', 'key'))).status).toBe(503);
+  }
+  // A send while the keys are broken says so, and counts it for the dashboard.
+  device('f'.repeat(32));
+  expect(await sendResult('f'.repeat(32), { title: 'x' })).toMatchObject({ ok: false, keys: true });
+  expect(pushes).toHaveLength(0);
+  // A new pair pasted in: a warm function picks it up without a restart, and sends again.
+  process.env.VAPID_PUBLIC_KEY = other.publicKey;
+  process.env.VAPID_PRIVATE_KEY = other.privateKey;
+  expect(vapidProblem()).toBeNull();
+  expect(await (await GET(request('GET', 'key'))).json()).toEqual({ key: other.publicKey });
+  expect(await sendResult('f'.repeat(32), { title: 'Hello' })).toEqual({ ok: true, status: 201 });
+  process.env.VAPID_PUBLIC_KEY = keys.publicKey;
+  process.env.VAPID_PRIVATE_KEY = keys.privateKey;
+});
+
 /** A fixed-offset zone where it is now the given hour (Etc/GMT signs are reversed). */
 function zoneAtHour(hour: number) {
   const off = ((((hour - new Date().getUTCHours()) % 24) + 24 + 11) % 24) - 11;

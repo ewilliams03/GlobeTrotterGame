@@ -11,6 +11,8 @@ import './growth.css';
 
 interface PushState {
   id: string;
+  /** The server key this device signed up with. A new key in Vercel means signing up again. */
+  key?: string;
 }
 const KEY = 'push';
 export type ReminderState = 'on' | 'off' | 'install-first' | 'blocked' | 'unsupported';
@@ -64,6 +66,47 @@ export function pushKey(): Promise<string | null> {
   return keyPromise;
 }
 
+/** Whether a subscription was made with this server key (unknown counts as no). */
+function madeWith(sub: PushSubscription, key: string): boolean {
+  const had = sub.options?.applicationServerKey;
+  if (!had) return false;
+  const a = new Uint8Array(had);
+  const b = b64ToBytes(key);
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+const subscribeBody = (sub: PushSubscription) => ({ sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, last: lastPlayed(), streak: streakNow().current });
+
+/**
+ * This device's reminder id, signed up again first if the server's keys changed since it signed
+ * up (a subscription made with the old key can never receive anything). Best effort: if signing up
+ * again fails, the old id comes back and a test says whether it still reaches.
+ */
+async function currentId(): Promise<string | null> {
+  const st = load<PushState | null>(KEY, null);
+  if (!st) return null;
+  const key = await pushKey();
+  if (!key || st.key === key || Notification.permission !== 'granted') return st.id;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('/');
+    if (!reg) return st.id;
+    const had = await reg.pushManager.getSubscription();
+    if (had && madeWith(had, key)) {
+      save(KEY, { id: st.id, key } satisfies PushState);
+      return st.id;
+    }
+    await had?.unsubscribe().catch(() => false);
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    const { id } = await post('subscribe', subscribeBody(sub));
+    if (!id) return st.id;
+    if (id !== st.id) void post('unsubscribe', { id: st.id }).catch(() => {});
+    save(KEY, { id, key } satisfies PushState);
+    return id;
+  } catch {
+    return st.id;
+  }
+}
+
 /** What the server's test notification did: sent, or the push service's refusal code. */
 export interface TestResult {
   sent: boolean;
@@ -74,9 +117,9 @@ export interface TestResult {
 
 /** Send this device a notification now, so the player can see reminders work. */
 export async function sendTest(): Promise<TestResult> {
-  const st = load<PushState | null>(KEY, null);
-  if (!st) throw new Error('Reminders are off on this device.');
-  return post<TestResult>('test', { id: st.id });
+  const id = await currentId();
+  if (!id) throw new Error('Reminders are off on this device.');
+  return post<TestResult>('test', { id });
 }
 
 /** One line on how the test went. */
@@ -100,9 +143,15 @@ export async function turnOn(): Promise<TestResult | null> {
   if (!key) throw new Error('Reminders are not available yet. Please try again later.');
   const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
   await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }));
-  const { id } = await post('subscribe', { sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, last: lastPlayed(), streak: streakNow().current });
-  if (id) save(KEY, { id } satisfies PushState);
+  // A subscription left from an older server key can't receive anything: replace it.
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && !madeWith(sub, key)) {
+    await sub.unsubscribe().catch(() => false);
+    sub = null;
+  }
+  sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+  const { id } = await post('subscribe', subscribeBody(sub));
+  if (id) save(KEY, { id, key } satisfies PushState);
   return id ? sendTest().catch(() => null) : null;
 }
 
@@ -120,20 +169,24 @@ export async function turnOff(): Promise<void> {
 
 /** After a game is finished: tell the server this device played today, so no reminder is sent. */
 export function reportPlayed() {
-  const st = load<PushState | null>(KEY, null);
-  if (!st) return;
-  void post('played', { id: st.id, last: dayKey(), streak: streakNow().current }).catch((e: Error) => {
-    if (/off on this device/.test(e.message)) remove(KEY);
-  });
+  if (!load<PushState | null>(KEY, null)) return;
+  void currentId()
+    .then((id) => (id ? post('played', { id, last: dayKey(), streak: streakNow().current }) : null))
+    .catch((e: Error) => {
+      if (/off on this device/.test(e.message)) remove(KEY);
+    });
 }
 
 /** After signing in: re-register so this device's reminders (and friends' nudges) reach the account. */
 export async function relinkReminders() {
   if (reminderState() !== 'on') return;
   try {
+    // Signs up again under a new server key if needed; otherwise re-registers the same address.
+    const before = load<PushState | null>(KEY, null)?.id;
+    if ((await currentId()) !== before) return;
     const reg = await navigator.serviceWorker.getRegistration('/');
     const sub = await reg?.pushManager.getSubscription();
-    if (sub) await post('subscribe', { sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, last: lastPlayed(), streak: streakNow().current });
+    if (sub) await post('subscribe', subscribeBody(sub));
   } catch {
     /* best effort */
   }

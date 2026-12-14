@@ -33,6 +33,7 @@ Weekly reports are emailed to the owner at ethanrwilliams@me.com from the connec
 - `npm run inventory`: days of puzzles left per game.
 - `npm run upcoming -- 7 [--game <game>]`: the puzzles for the next days.
 - `npm run agent -- orders|status|done <agent> ...`: check in with Control.
+- `npm run keys` (owner only, Mac): new reminder keys and the agents' `AGENT_KEY`, one at a time on the clipboard for pasting into Vercel; never printed. Redeploy afterwards.
 
 ## Rules
 

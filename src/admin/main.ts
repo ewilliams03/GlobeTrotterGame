@@ -40,6 +40,8 @@ interface Stats {
     pushFailures?: Record<string, number>;
     lastReminderRun?: { at: string; checked: number; due: number; sent: number; failed: number } | null;
     cronRefused?: { at: string; why: string } | null;
+    /** What is wrong with the VAPID keys in Vercel (null when they are a working pair). */
+    keyProblem?: string | null;
   };
   sources?: { source: string; campaign: string; newVisitors: number; playerDays: number; signups: number; day1Return: number | null; week1Return: number | null; cohort1: number; cohort7: number }[];
 }
@@ -161,6 +163,7 @@ function ranked(target: HTMLElement, obj: Record<string, number>, label: (k: str
 /** "OK" or what is wrong with notifications: refused sends, or the daily run not happening. */
 function pushHealth(r: NonNullable<Stats['reach']>): string {
   const failed = Object.values(r.pushFailures ?? {}).reduce((a, b) => a + b, 0);
+  if (r.keyProblem) return 'Keys broken';
   if (r.cronRefused && (!r.lastReminderRun || r.cronRefused.at > r.lastReminderRun.at)) return 'Cron refused';
   if (failed) return `${fmt(failed)} failed`;
   return r.lastReminderRun ? 'OK' : 'No run yet';
@@ -168,6 +171,7 @@ function pushHealth(r: NonNullable<Stats['reach']>): string {
 function pushHealthNote(r: NonNullable<Stats['reach']>): string {
   const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const parts: string[] = [];
+  if (r.keyProblem) parts.push(`${r.keyProblem} Run npm run keys and paste the new pair into Vercel.`);
   if (r.cronRefused && (!r.lastReminderRun || r.cronRefused.at > r.lastReminderRun.at)) parts.push(`${when(r.cronRefused.at)}: ${r.cronRefused.why}`);
   const codes = Object.entries(r.pushFailures ?? {});
   if (codes.length) parts.push(`refused: ${codes.map(([c, n]) => `${c === 'keys' ? 'our keys' : c === '0' ? 'no reply' : `code ${c}`} ×${n}`).join(', ')}`);

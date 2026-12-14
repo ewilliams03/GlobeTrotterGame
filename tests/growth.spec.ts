@@ -284,7 +284,8 @@ test.describe('streaks', () => {
     const sub = calls.find((c) => c.action === 'subscribe');
     expect(sub?.body).toMatchObject({ streak: 2, last: localDay(-1) });
     expect(typeof sub?.body?.tz).toBe('string');
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gg:push') || 'null'))).toEqual({ id: 'a'.repeat(32) });
+    // The key it signed up with is kept, so a new key on the server later means signing up again.
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gg:push') || 'null'))).toEqual({ id: 'a'.repeat(32), key: `B${'A'.repeat(86)}` });
     expect(problems).toEqual([]);
   });
 });
@@ -322,6 +323,47 @@ test.describe('reminder test notifications', () => {
     // Turned off: the test row goes away with them.
     await page.locator('#st-remind').uncheck();
     await expect(row).toBeHidden();
+    expect(problems).toEqual([]);
+  });
+
+  test('Settings: a phone signed up under old server keys signs up again before the test, so it arrives', async ({ page, problems }) => {
+    const calls = await remindersOn(page, { sent: true, status: 201 });
+    // This phone signed up before the server's keys were replaced: its subscription carries the old key.
+    await page.addInitScript(() => {
+      const w = window as unknown as { unsubscribed: number };
+      w.unsubscribed = 0;
+      const sub = (endpoint: string, firstByte: number) => {
+        const json = { endpoint, keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } };
+        const applicationServerKey = new Uint8Array(65).fill(firstByte === 4 ? 0 : 7);
+        applicationServerKey[0] = 4;
+        return { endpoint, options: { applicationServerKey: applicationServerKey.buffer }, toJSON: () => json, unsubscribe: async () => ((w.unsubscribed += 1), true) };
+      };
+      PushManager.prototype.getSubscription = async () => sub('https://web.push.apple.com/old', 7) as unknown as PushSubscription;
+      PushManager.prototype.subscribe = async () => sub('https://web.push.apple.com/new', 4) as unknown as PushSubscription;
+    });
+    await page.route('**/api/push?a=subscribe', (route) => {
+      calls.push({ action: 'subscribe', body: route.request().postDataJSON() });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'c'.repeat(32) }) });
+    });
+    await page.goto('/settings');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+    });
+    const row = page.getByRole('button', { name: /^Send a test notification/ });
+    await row.click();
+    await expect(row).toContainText('Sent. It should arrive in a few seconds.');
+    // The old subscription is dropped, a new one is made with the server's key, and the test goes to it.
+    expect(await page.evaluate(() => (window as unknown as { unsubscribed: number }).unsubscribed)).toBe(1);
+    expect(calls.find((c) => c.action === 'subscribe')?.body).toMatchObject({ sub: { endpoint: 'https://web.push.apple.com/new' } });
+    expect(calls.filter((c) => c.action === 'unsubscribe').map((c) => c.body)).toEqual([{ id: 'b'.repeat(32) }]);
+    expect(calls.filter((c) => c.action === 'test').map((c) => c.body)).toEqual([{ id: 'c'.repeat(32) }]);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gg:push') || 'null'))).toEqual({ id: 'c'.repeat(32), key: `B${'A'.repeat(86)}` });
+    // Next time nothing changes: the stored key matches, so the test goes straight out.
+    await row.click();
+    await expect.poll(() => calls.filter((c) => c.action === 'test').length).toBe(2);
+    expect(calls.filter((c) => c.action === 'subscribe')).toHaveLength(1);
+    expect(calls.filter((c) => c.action === 'test').map((c) => c.body)).toEqual([{ id: 'c'.repeat(32) }, { id: 'c'.repeat(32) }]);
     expect(problems).toEqual([]);
   });
 

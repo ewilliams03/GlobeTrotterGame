@@ -16,6 +16,7 @@
     "inventory": "node scripts/inventory.mjs",
     "link": "node scripts/link.mjs",
     "agent": "node scripts/agent.mjs",
+    "keys": "node scripts/keys.mjs",
     "upcoming": "node scripts/upcoming.mjs",
     "seo-check": "node scripts/seo-check.mjs"
   },

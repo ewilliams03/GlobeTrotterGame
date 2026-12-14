@@ -2,6 +2,7 @@
 // environment variable to be sent in the x-admin-key header. Only counts and averages exist.
 import { timingSafeEqual } from 'node:crypto';
 import { pipeline, redisReady, dayKey } from './_lib/redis.js';
+import { pushReady, vapidProblem } from './_lib/push.js';
 
 const GAMES = ['globe-links', 'fact-or-fib', 'rank-the-world', 'mystery-passport', 'outline-sketch', 'flag-forge', 'flag-dash', 'country-craft', 'countrygories'];
 const json = (status, body) =>
@@ -148,8 +149,9 @@ export async function collectStats(daysWanted) {
 
   // Retention tools: reminder sign-ups and sends, email opt-ins and streak emails (counts only).
   // Also push health: sends the push services refused (by reply code, "keys" when our own VAPID
-  // keys were refused), the last daily reminder run, and a cron call turned away for a bad secret.
-  let reach = { remindersTurnedOn: 0, remindersSent: 0, streakEmailsSent: 0, devicesWithReminders: 0, emailOptIns: 0, pushFailures: {}, lastReminderRun: null, cronRefused: null };
+  // keys were refused), the last daily reminder run, a cron call turned away for a bad secret, and
+  // what is wrong with the VAPID keys themselves (in words, never the keys).
+  let reach = { remindersTurnedOn: 0, remindersSent: 0, streakEmailsSent: 0, devicesWithReminders: 0, emailOptIns: 0, pushFailures: {}, lastReminderRun: null, cronRefused: null, keyProblem: pushReady() ? vapidProblem() : null };
   try {
     const r = await pipeline([
       ...uniqDays.flatMap((d) => [['GET', `d:${d}:pushon`], ['GET', `d:${d}:pushsent`], ['GET', `d:${d}:mailsent`], ['HGETALL', `d:${d}:pushfail`]]),
