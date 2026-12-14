@@ -256,8 +256,21 @@ test('broken keys are named exactly (never shown), and no phone is handed a key 
   process.env.VAPID_PUBLIC_KEY = other.publicKey;
   process.env.VAPID_PRIVATE_KEY = other.privateKey;
   expect(vapidProblem()).toBeNull();
-  expect(await (await GET(request('GET', 'key'))).json()).toEqual({ key: other.publicKey });
+  const keyRes = await GET(request('GET', 'key'));
+  expect(await keyRes.json()).toEqual({ key: other.publicKey });
+  // Cached briefly, so phones learn a new key within minutes.
+  expect(keyRes.headers.get('cache-control')).toBe('public, max-age=300');
   expect(await sendResult('f'.repeat(32), { title: 'Hello' })).toEqual({ ok: true, status: 201 });
+  // A phone signing up again under the new key is not counted as a new "reminders on".
+  const { POST } = await import('../api/push.js');
+  const hadSecret = process.env.AUTH_SECRET;
+  process.env.AUTH_SECRET ??= 'test-only-secret-for-rate-limit-keys-0123456789';
+  const sub = (n: string) => ({ endpoint: `https://web.push.apple.com/${n}`, keys: { p256dh: other.publicKey, auth: Buffer.alloc(16, 3).toString('base64url') } });
+  expect((await POST(request('POST', 'subscribe', { sub: sub('renewed'), tz: 'Europe/London', renew: true }))).status).toBe(200);
+  expect(db.kv.get(`d:${dayKeyNY()}:pushon`)).toBeUndefined();
+  expect((await POST(request('POST', 'subscribe', { sub: sub('brand-new'), tz: 'Europe/London' }))).status).toBe(200);
+  expect(db.kv.get(`d:${dayKeyNY()}:pushon`)).toBe('1');
+  if (hadSecret === undefined) delete process.env.AUTH_SECRET;
   process.env.VAPID_PUBLIC_KEY = keys.publicKey;
   process.env.VAPID_PRIVATE_KEY = keys.privateKey;
 });

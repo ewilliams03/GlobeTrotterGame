@@ -86,18 +86,19 @@ async function currentId(): Promise<string | null> {
   const st = load<PushState | null>(KEY, null);
   if (!st) return null;
   const key = await pushKey();
-  if (!key || st.key === key || Notification.permission !== 'granted') return st.id;
+  if (!key || st.key === key || typeof Notification === 'undefined' || Notification.permission !== 'granted') return st.id;
   try {
     const reg = await navigator.serviceWorker.getRegistration('/');
     if (!reg) return st.id;
-    const had = await reg.pushManager.getSubscription();
-    if (had && madeWith(had, key)) {
-      save(KEY, { id: st.id, key } satisfies PushState);
-      return st.id;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && !madeWith(sub, key)) {
+      await sub.unsubscribe().catch(() => false);
+      sub = null;
     }
-    await had?.unsubscribe().catch(() => false);
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
-    const { id } = await post('subscribe', subscribeBody(sub));
+    sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    // Always tell the server, even when the subscription already has the new key: an earlier try
+    // (or another tab) may have subscribed and never reached it. An unchanged address gets the same id.
+    const { id } = await post('subscribe', { ...subscribeBody(sub), renew: true });
     if (!id) return st.id;
     if (id !== st.id) void post('unsubscribe', { id: st.id }).catch(() => {});
     save(KEY, { id, key } satisfies PushState);

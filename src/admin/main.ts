@@ -171,7 +171,7 @@ function pushHealth(r: NonNullable<Stats['reach']>): string {
 function pushHealthNote(r: NonNullable<Stats['reach']>): string {
   const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const parts: string[] = [];
-  if (r.keyProblem) parts.push(`${r.keyProblem} Run npm run keys and paste the new pair into Vercel.`);
+  if (r.keyProblem) parts.push(`${r.keyProblem} Run npm run keys -- push, paste the new pair into Vercel, then redeploy`);
   if (r.cronRefused && (!r.lastReminderRun || r.cronRefused.at > r.lastReminderRun.at)) parts.push(`${when(r.cronRefused.at)}: ${r.cronRefused.why}`);
   const codes = Object.entries(r.pushFailures ?? {});
   if (codes.length) parts.push(`refused: ${codes.map(([c, n]) => `${c === 'keys' ? 'our keys' : c === '0' ? 'no reply' : `code ${c}`} ×${n}`).join(', ')}`);

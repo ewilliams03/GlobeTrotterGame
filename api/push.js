@@ -39,7 +39,8 @@ const actions = {
   async key() {
     // A key that can't send is never handed out: phones would sign up to it for nothing.
     if (!pushReady() || vapidProblem()) return json(503, { error: 'Reminders are not available yet.' });
-    return json(200, { key: vapidPublicKey() }, { 'cache-control': 'public, max-age=3600' });
+    // Short cache: after a key change, phones should see the new key within minutes.
+    return json(200, { key: vapidPublicKey() }, { 'cache-control': 'public, max-age=300' });
   },
 
   async subscribe(request, body) {
@@ -57,8 +58,9 @@ const actions = {
     const [row] = await pipeline([['HMGET', `push:dev:${id}`, 'uid', 'created']]);
     const [prev, known] = Array.isArray(row) ? row : [];
     const cmds = [['HSET', `push:dev:${id}`, ...fields], ['SADD', 'push:devs', id]];
-    // Count a device turning reminders on once, not every sign-in or sign-out that re-links it.
-    if (!known) cmds.push(['INCR', `d:${dayKey()}:pushon`], ['EXPIRE', `d:${dayKey()}:pushon`, TTL]);
+    // Count a device turning reminders on once, not every sign-in or sign-out that re-links it,
+    // nor a phone signing up again after the server's keys changed.
+    if (!known && body.renew !== true) cmds.push(['INCR', `d:${dayKey()}:pushon`], ['EXPIRE', `d:${dayKey()}:pushon`, TTL]);
     if (prev && prev !== user?.uid) cmds.push(['SREM', `acct:push:${prev}`, id]);
     if (user) cmds.push(['HSET', `push:dev:${id}`, 'uid', user.uid], ['SADD', `acct:push:${user.uid}`, id]);
     else if (prev) cmds.push(['HDEL', `push:dev:${id}`, 'uid']);

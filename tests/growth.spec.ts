@@ -367,6 +367,47 @@ test.describe('reminder test notifications', () => {
     expect(problems).toEqual([]);
   });
 
+  test('Settings: a sign-up that never reached the server is finished on the next tap, not stuck on the old record', async ({ page }) => {
+    const calls = await remindersOn(page, { sent: true, status: 201 });
+    // The browser keeps whatever subscription was made last, as a real one does.
+    await page.addInitScript(() => {
+      const w = window as unknown as { current: unknown };
+      const sub = (endpoint: string, fill: number) => {
+        const json = { endpoint, keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } };
+        const applicationServerKey = new Uint8Array(65).fill(fill);
+        applicationServerKey[0] = 4;
+        return { endpoint, options: { applicationServerKey: applicationServerKey.buffer }, toJSON: () => json, unsubscribe: async () => ((w.current = null), true) };
+      };
+      w.current = sub('https://web.push.apple.com/old', 7);
+      PushManager.prototype.getSubscription = async () => w.current as PushSubscription;
+      PushManager.prototype.subscribe = async () => ((w.current = sub('https://web.push.apple.com/new', 0)), w.current as PushSubscription);
+    });
+    // The first sign-up is lost on the way (phone asleep, network gone, a server hiccup).
+    let tries = 0;
+    await page.route('**/api/push?a=subscribe', (route) => {
+      tries += 1;
+      calls.push({ action: 'subscribe', body: route.request().postDataJSON() });
+      return tries === 1
+        ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Something went wrong. Please try again.' }) })
+        : route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'c'.repeat(32) }) });
+    });
+    await page.goto('/settings');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+      await navigator.serviceWorker.ready;
+    });
+    const row = page.getByRole('button', { name: /^Send a test notification/ });
+    for (let i = 1; i <= 2; i++) {
+      await row.click();
+      await expect.poll(() => calls.filter((c) => c.action === 'test').length).toBe(i);
+    }
+    // The second tap registers the new address (already on the new key) and the test goes to it.
+    expect(calls.filter((c) => c.action === 'subscribe').map((c) => (c.body as { sub: { endpoint: string }; renew?: boolean }).sub.endpoint)).toEqual(['https://web.push.apple.com/new', 'https://web.push.apple.com/new']);
+    expect(calls.filter((c) => c.action === 'subscribe').every((c) => (c.body as { renew?: boolean }).renew === true)).toBe(true);
+    expect(calls.filter((c) => c.action === 'test').map((c) => c.body)).toEqual([{ id: 'b'.repeat(32) }, { id: 'c'.repeat(32) }]);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gg:push') || 'null'))).toEqual({ id: 'c'.repeat(32), key: `B${'A'.repeat(86)}` });
+  });
+
   test('Settings: a device that refuses the test says so, with the code', async ({ page, problems }) => {
     await remindersOn(page, { sent: false, status: 403 });
     await page.goto('/settings');

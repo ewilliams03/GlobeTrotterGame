@@ -31,8 +31,7 @@ async function open(page: import('@playwright/test').Page, reach: Record<string,
 test('Push health names a broken key and the fix', async ({ page, problems }) => {
   const tile = await open(page, { keyProblem: 'VAPID_PRIVATE_KEY is 65 bytes long; a private key is 32. It holds the public key.', pushFailures: { keys: 3 } });
   await expect(tile.locator('.ad-kpi-value')).toHaveText('Keys broken');
-  await expect(tile.locator('.ad-kpi-note')).toContainText('It holds the public key. Run npm run keys and paste the new pair into Vercel.');
-  await expect(tile.locator('.ad-kpi-note')).toContainText('our keys ×3');
+  await expect(tile.locator('.ad-kpi-note')).toContainText('It holds the public key. Run npm run keys -- push, paste the new pair into Vercel, then redeploy; refused: our keys ×3');
   expect(problems).toEqual([]);
 });
 

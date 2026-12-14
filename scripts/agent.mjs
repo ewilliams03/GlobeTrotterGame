@@ -11,8 +11,10 @@
 // is not set up yet.
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(new URL('..', import.meta.url).pathname);
+// fileURLToPath, not .pathname: the folder name has spaces, which .pathname leaves as %20.
+const root = fileURLToPath(new URL('..', import.meta.url));
 function envKey() {
   if (process.env.AGENT_KEY) return process.env.AGENT_KEY.trim();
   const file = resolve(root, '.env.local');

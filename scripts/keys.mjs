@@ -11,9 +11,11 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
 import webpush from 'web-push';
 
-const root = resolve(new URL('..', import.meta.url).pathname);
+// fileURLToPath, not .pathname: the folder name has spaces, which .pathname leaves as %20.
+const root = fileURLToPath(new URL('..', import.meta.url));
 const only = process.argv[2];
 if (only && !['push', 'agent'].includes(only)) {
   console.error('Usage: npm run keys [-- push | -- agent]');
@@ -54,6 +56,21 @@ function saveAgentKey(value) {
 }
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
+// Stopped early (Ctrl-C) or crashed: never leave a key on the clipboard.
+const bail = (code) => {
+  spawnSync('pbcopy', { input: '' });
+  process.exit(code);
+};
+rl.on('SIGINT', () => {
+  console.log('\nStopped. The clipboard is cleared.');
+  bail(130);
+});
+const crashed = (e) => {
+  console.error(`\nSomething went wrong (${e?.code || e?.name || 'error'}). The clipboard is cleared; nothing was printed.`);
+  bail(1);
+};
+process.on('uncaughtException', crashed);
+process.on('unhandledRejection', crashed);
 const step = async (text) => {
   console.log(`\n${text}`);
   await rl.question('Press Enter here when it is saved. ');
