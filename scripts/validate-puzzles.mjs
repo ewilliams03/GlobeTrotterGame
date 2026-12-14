@@ -253,6 +253,8 @@ for (const topic of cg.topics) {
   if (!topic.title || !/^https:\/\//.test(topic.sourceUrl ?? '')) errors.push(`${at}: needs a title and an https sourceUrl`);
   if (`${topic.title} ${topic.note ?? ''}`.includes('—')) errors.push(`${at}: avoid em dashes in copy`);
   if ((topic.answers?.length ?? 0) < 6) errors.push(`${at}: needs at least 6 answers`);
+  // "from": N keeps a new topic out of days before N, so adding it never changes generated days.
+  if (topic.from !== undefined && !(Number.isInteger(topic.from) && topic.from >= 0)) errors.push(`${at}: "from" should be a day number`);
   if (new Set(topic.answers).size !== topic.answers.length) errors.push(`${at}: an answer appears twice`);
   for (const c of topic.answers) if (!worldCodes.has(c)) errors.push(`${at}: "${c}" not in src/data/world.ts`);
 }

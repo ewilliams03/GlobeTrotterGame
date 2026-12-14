@@ -220,7 +220,9 @@ export function buildCraftDays(root) {
 }
 
 /* ---------- Countrygories: three topics a day, none repeated within four days ---------- */
-const TOPIC_DAYS = 66;
+// A topic with "from": N joins the draw only from day N on, so adding topics never changes
+// days already generated (players may be mid-way through them).
+const TOPIC_DAYS = 102;
 function buildTopicDays(root) {
   const { tiers, topics } = json(root, 'src/games/countrygories/topics.json');
   const tierOf = {};
@@ -233,7 +235,7 @@ function buildTopicDays(root) {
   for (let d = 0; d < TOPIC_DAYS; d++) {
     const picks = [];
     for (let r = 0; r < 3; r++) {
-      const fresh = topics.filter((t) => !recent.slice(-12).includes(t.id) && !picks.includes(t));
+      const fresh = topics.filter((t) => (t.from ?? 0) <= d && !recent.slice(-12).includes(t.id) && !picks.includes(t));
       const apart = fresh.filter((t) => picks.every((p) => overlap(p, t) < 0.5));
       const from = apart.length ? apart : fresh;
       const pick = from[Math.floor(rand() * from.length)];

@@ -4757,7 +4757,7 @@
         "country": "ki",
         "statements": [
           {
-            "text": "Kiribati uses the euro.",
+            "text": "Kiribati has its own currency, the Kiribati pound.",
             "fib": true,
             "truth": "Kiribati uses the Australian dollar.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Kiribati"
@@ -4784,9 +4784,9 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Geographical_midpoint_of_Europe"
           },
           {
-            "text": "Lithuanian is a Slavic language closely related to Russian.",
+            "text": "Lithuanian is written in the Cyrillic alphabet.",
             "fib": true,
-            "truth": "Lithuanian is a Baltic language. Its closest living relative is Latvian.",
+            "truth": "Lithuanian is written in the Latin alphabet. It is a Baltic language, and its closest living relative is Latvian.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Lithuanian_language"
           }
         ]
@@ -4864,7 +4864,7 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Seychelles"
           },
           {
-            "text": "Spanish is one of Seychelles' official languages.",
+            "text": "Seychelles has just one official language.",
             "fib": true,
             "truth": "Seychelles' official languages are Seychellois Creole, English and French.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Seychelles"
@@ -5058,7 +5058,7 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/M-Pesa"
           },
           {
-            "text": "Kenya's official languages are English and French.",
+            "text": "Kenya has only one official language.",
             "fib": true,
             "truth": "Kenya's official languages are English and Swahili.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Kenya"
@@ -5111,7 +5111,7 @@
         "country": "az",
         "statements": [
           {
-            "text": "Azerbaijani is closely related to Japanese.",
+            "text": "Azerbaijani has no close relatives among the world's languages.",
             "fib": true,
             "truth": "Azerbaijani is a Turkic language, closely related to Turkish.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Azerbaijani_language"
@@ -5511,7 +5511,7 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Lucia"
           },
           {
-            "text": "Saint Lucia uses the euro.",
+            "text": "Saint Lucia has its own currency, the Saint Lucian pound.",
             "fib": true,
             "truth": "Saint Lucia uses the Eastern Caribbean dollar, shared with several neighbouring islands.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Eastern_Caribbean_dollar"
@@ -5549,7 +5549,7 @@
         "country": "mv",
         "statements": [
           {
-            "text": "The Maldives' official language is Hindi.",
+            "text": "The Maldives has three official languages.",
             "fib": true,
             "truth": "The Maldives' official language is Dhivehi, which is related to Sinhala, spoken in Sri Lanka.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Maldivian_language"
@@ -5694,7 +5694,7 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Liberia"
           },
           {
-            "text": "Liberia uses the euro.",
+            "text": "Liberia's currency is called the Liberian pound.",
             "fib": true,
             "truth": "Liberia uses the Liberian dollar, and US dollars are widely used too.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Liberian_dollar"
@@ -5770,7 +5770,7 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Palau"
           },
           {
-            "text": "Palau's main language is French.",
+            "text": "Palau has only one official language.",
             "fib": true,
             "truth": "Palau's official languages are Palauan and English.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Palau"
@@ -5903,7 +5903,7 @@
         "country": "gd",
         "statements": [
           {
-            "text": "Grenada's main language is French.",
+            "text": "Grenada has three official languages.",
             "fib": true,
             "truth": "English is Grenada's official language.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Grenada"
@@ -6288,9 +6288,9 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Algiers"
           },
           {
-            "text": "Spanish is the main language of Algeria.",
+            "text": "Tamazight is Algeria's only official language.",
             "fib": true,
-            "truth": "Arabic and Tamazight (Berber) are Algeria's official languages, and French is widely used too.",
+            "truth": "Algeria has two official languages, Arabic and Tamazight (Amazigh), and French is widely used too.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Algeria"
           }
         ]
@@ -6417,7 +6417,7 @@
         "country": "km",
         "statements": [
           {
-            "text": "Spanish is the main language of the Comoros.",
+            "text": "The Comoros has a single official language.",
             "fib": true,
             "truth": "The Comoros' official languages are Comorian, Arabic and French.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Comoros"
@@ -6528,6 +6528,3570 @@
             "fib": true,
             "truth": "Turkish delight, or lokum, is a soft, chewy sweet made from starch and sugar.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Turkish_delight"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "cf",
+        "statements": [
+          {
+            "text": "Before independence, the Central African Republic was a French colony called Ubangi-Shari.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Central_African_Republic"
+          },
+          {
+            "text": "The Central African Republic is landlocked, with no coastline at all.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Central_African_Republic"
+          },
+          {
+            "text": "Bangui, the capital of the Central African Republic, lies on the banks of the Nile.",
+            "fib": true,
+            "truth": "Bangui lies on the Ubangi River, which forms part of the country's southern border.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bangui"
+          }
+        ]
+      },
+      {
+        "country": "ht",
+        "statements": [
+          {
+            "text": "Haiti declared independence in 1804, becoming the first sovereign state in the Caribbean.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Haiti"
+          },
+          {
+            "text": "Haiti's flag is red and white, with no other colours.",
+            "fib": true,
+            "truth": "Haiti's flag has a blue band and a red band, with the national coat of arms in the middle.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Haiti"
+          },
+          {
+            "text": "The Citadelle Laferrière in Haiti is one of the largest fortresses in the Americas.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Citadelle_Laferri%C3%A8re"
+          }
+        ]
+      },
+      {
+        "country": "sm",
+        "statements": [
+          {
+            "text": "San Marino claims to be the world's oldest surviving republic, traditionally founded in 301.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/San_Marino"
+          },
+          {
+            "text": "The Three Towers of San Marino stand on the peaks of Monte Titano.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Three_Towers_of_San_Marino"
+          },
+          {
+            "text": "San Marino's head of state is a single president elected for life.",
+            "fib": true,
+            "truth": "San Marino has two heads of state at once, the Captains Regent, who serve for six months.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Captains_Regent"
+          }
+        ]
+      },
+      {
+        "country": "ir",
+        "statements": [
+          {
+            "text": "Iran's new year, Nowruz, begins on the spring equinox.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nowruz"
+          },
+          {
+            "text": "Iran grows only a tiny share of the world's saffron.",
+            "fib": true,
+            "truth": "Iran grows around 90% of the world's saffron.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Saffron"
+          },
+          {
+            "text": "The Caspian Sea, on Iran's northern coast, is the largest lake in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Caspian_Sea"
+          }
+        ]
+      },
+      {
+        "country": "nr",
+        "statements": [
+          {
+            "text": "Nauru has no official capital, though its parliament sits in Yaren.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nauru"
+          },
+          {
+            "text": "Nauru was once known as Pleasant Island.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nauru"
+          },
+          {
+            "text": "Nauru's interior is untouched rainforest.",
+            "fib": true,
+            "truth": "Most of Nauru's interior was strip-mined for phosphate during the 1900s.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nauru"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "ls",
+        "statements": [
+          {
+            "text": "Lesotho is completely surrounded by South Africa.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lesotho"
+          },
+          {
+            "text": "Lesotho is the only independent country that lies entirely above 1,000 m (3,300 ft).",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lesotho"
+          },
+          {
+            "text": "The traditional Basotho hat, the mokorotlo, is shaped like a crescent moon.",
+            "fib": true,
+            "truth": "The mokorotlo is a cone-shaped straw hat, said to be modelled on the shape of a mountain.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mokorotlo"
+          }
+        ]
+      },
+      {
+        "country": "ag",
+        "statements": [
+          {
+            "text": "Antigua is named after a local chief.",
+            "fib": true,
+            "truth": "Christopher Columbus named the island Santa María de la Antigua in 1493.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Antigua"
+          },
+          {
+            "text": "Betty's Hope was one of the first big sugar plantations on Antigua.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Betty's_Hope"
+          },
+          {
+            "text": "Barbuda's Codrington Lagoon is home to the largest colony of magnificent frigatebirds in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Codrington_Lagoon"
+          }
+        ]
+      },
+      {
+        "country": "tl",
+        "statements": [
+          {
+            "text": "Dili, the capital of Timor-Leste, lies high in the mountains far from the sea.",
+            "fib": true,
+            "truth": "Dili is a port city on the north coast of the island of Timor.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Dili"
+          },
+          {
+            "text": "In 2002, Timor-Leste became the first new sovereign state of the 21st century.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Timor-Leste"
+          },
+          {
+            "text": "Timor-Leste uses the US dollar as its currency.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Timor-Leste"
+          }
+        ]
+      },
+      {
+        "country": "mk",
+        "statements": [
+          {
+            "text": "Lake Ohrid is one of Europe's oldest and deepest lakes, with more than 200 species found nowhere else.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Ohrid"
+          },
+          {
+            "text": "Mother Teresa was born in Skopje, now the capital of North Macedonia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mother_Teresa"
+          },
+          {
+            "text": "Skopje, North Macedonia's capital, has never been hit by a big earthquake.",
+            "fib": true,
+            "truth": "A huge earthquake destroyed much of Skopje in 1963.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/1963_Skopje_earthquake"
+          }
+        ]
+      },
+      {
+        "country": "mh",
+        "statements": [
+          {
+            "text": "Kwajalein, in the Marshall Islands, has one of the largest lagoons in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kwajalein_Atoll"
+          },
+          {
+            "text": "Marshallese navigators used stick charts to map ocean swells.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Marshall_Islands_stick_chart"
+          },
+          {
+            "text": "The Marshall Islands are named after a Marshallese chief.",
+            "fib": true,
+            "truth": "The islands are named after a British captain, John Marshall, who sailed through in 1788.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Marshall_Islands"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "bf",
+        "statements": [
+          {
+            "text": "In the name Burkina Faso, 'Burkina' means 'upright' and 'Faso' means 'fatherland'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Burkina_Faso"
+          },
+          {
+            "text": "Burkina Faso has always had the same name.",
+            "fib": true,
+            "truth": "Burkina Faso was called Upper Volta until 1984.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Burkina_Faso"
+          },
+          {
+            "text": "Ouagadougou hosts FESPACO, a festival of African cinema held every two years.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Panafrican_Film_and_Television_Festival_of_Ouagadougou"
+          }
+        ]
+      },
+      {
+        "country": "vc",
+        "statements": [
+          {
+            "text": "Parts of the Pirates of the Caribbean films were shot on Saint Vincent.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
+          },
+          {
+            "text": "Saint Vincent and the Grenadines is a single island.",
+            "fib": true,
+            "truth": "It is a chain of islands: the main island of Saint Vincent plus the smaller Grenadines.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
+          },
+          {
+            "text": "Kingstown is the capital of Saint Vincent and the Grenadines.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kingstown"
+          }
+        ]
+      },
+      {
+        "country": "ad",
+        "statements": [
+          {
+            "text": "Andorra has two heads of state at once, called co-princes: the Bishop of Urgell and the President of France.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Co-princes_of_Andorra"
+          },
+          {
+            "text": "Andorra is a member of the European Union.",
+            "fib": true,
+            "truth": "Andorra is not in the European Union, though it uses the euro.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Andorra"
+          },
+          {
+            "text": "Andorra la Vella is the highest capital city in Europe, at about 1,023 m (3,356 ft).",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Andorra_la_Vella"
+          }
+        ]
+      },
+      {
+        "country": "lb",
+        "statements": [
+          {
+            "text": "Lebanon's mountains never get snow.",
+            "fib": true,
+            "truth": "Lebanon's mountains are snowy in winter, and the name Lebanon is thought to come from a word meaning 'white'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lebanon"
+          },
+          {
+            "text": "Lebanon's Jeita Grotto is a pair of huge limestone caves, and the lower one is explored by boat.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jeita_Grotto"
+          },
+          {
+            "text": "The Roman temples of Baalbek in Lebanon are among the largest Roman temples ever built.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Baalbek"
+          }
+        ]
+      },
+      {
+        "country": "fm",
+        "statements": [
+          {
+            "text": "Nan Madol, an ancient ruined city off Pohnpei in Micronesia, was built on dozens of artificial islets.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nan_Madol"
+          },
+          {
+            "text": "The four states of Micronesia are Yap, Chuuk, Pohnpei and Kosrae.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia"
+          },
+          {
+            "text": "The Federated States of Micronesia is a single large island.",
+            "fib": true,
+            "truth": "Micronesia is spread over 607 islands, grouped into four states.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "sz",
+        "statements": [
+          {
+            "text": "Eswatini's Umhlanga, or Reed Dance, is a yearly ceremony in which thousands of young women bring reeds to the Queen Mother.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Umhlanga_(ceremony)"
+          },
+          {
+            "text": "Eswatini was known as Swaziland until 2018.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Eswatini"
+          },
+          {
+            "text": "Mbabane is Eswatini's only capital.",
+            "fib": true,
+            "truth": "Eswatini has two capitals: Mbabane is the administrative capital and Lobamba is the legislative capital.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lobamba"
+          }
+        ]
+      },
+      {
+        "country": "md",
+        "statements": [
+          {
+            "text": "The Mileștii Mici wine cellars in Moldova hold the largest wine collection in the world, according to Guinness World Records.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mile%C8%99tii_Mici_(winery)"
+          },
+          {
+            "text": "Moldova's Orheiul Vechi is a historic site among limestone cliffs on a tight bend of the Răut River.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Old_Orhei"
+          },
+          {
+            "text": "Moldova's flag is plain red.",
+            "fib": true,
+            "truth": "Moldova's flag has blue, yellow and red bands, with the coat of arms in the middle.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Moldova"
+          }
+        ]
+      },
+      {
+        "country": "kn",
+        "statements": [
+          {
+            "text": "Saint Kitts and Nevis is the smallest sovereign state in the Western Hemisphere.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis"
+          },
+          {
+            "text": "Brimstone Hill Fortress on Saint Kitts was built in the 1950s as a film set.",
+            "fib": true,
+            "truth": "Cannons were first placed on Brimstone Hill in 1689, and the fortress is now a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Brimstone_Hill_Fortress_National_Park"
+          },
+          {
+            "text": "Alexander Hamilton, one of the founding fathers of the United States, was born on Nevis.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Alexander_Hamilton"
+          }
+        ]
+      },
+      {
+        "country": "sa",
+        "statements": [
+          {
+            "text": "Saudi Arabia's green flag carries the Shahada, the Islamic declaration of faith, above a sword.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Saudi_Arabia"
+          },
+          {
+            "text": "Riyadh, Saudi Arabia's capital, lies on the Red Sea coast.",
+            "fib": true,
+            "truth": "Riyadh lies inland, about 600 m (2,000 ft) above sea level.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Riyadh"
+          },
+          {
+            "text": "Saudi Arabia has coastlines on both the Red Sea and the Persian Gulf.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Saudi_Arabia"
+          }
+        ]
+      },
+      {
+        "country": "au",
+        "statements": [
+          {
+            "text": "Uluru, in the middle of Australia, rises about 348 m (1,142 ft) above the surrounding plain.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Uluru"
+          },
+          {
+            "text": "Koalas are a kind of bear.",
+            "fib": true,
+            "truth": "Koalas are marsupials, not bears, even though they are often called 'koala bears'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Koala"
+          },
+          {
+            "text": "The Sydney Opera House was designed by the architect Jørn Utzon.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sydney_Opera_House"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "cd",
+        "statements": [
+          {
+            "text": "The DR Congo is landlocked, with no access to the ocean.",
+            "fib": true,
+            "truth": "The DR Congo has a short Atlantic coastline, about 37 km (23 mi) long, at the mouth of the Congo River.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo"
+          },
+          {
+            "text": "The Congo River is the deepest river in the world, more than 220 m (720 ft) deep in places.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Congo_River"
+          },
+          {
+            "text": "The okapi, a forest animal related to the giraffe, lives in the wild only in the DR Congo.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Okapi"
+          }
+        ]
+      },
+      {
+        "country": "bg",
+        "statements": [
+          {
+            "text": "Bulgaria's Rose Valley is famous for producing rose oil for perfumes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Valley,_Bulgaria"
+          },
+          {
+            "text": "Bulgarian is written in the Latin alphabet.",
+            "fib": true,
+            "truth": "Bulgarian is written in Cyrillic, an alphabet developed in the First Bulgarian Empire.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cyrillic_script"
+          },
+          {
+            "text": "Lactobacillus bulgaricus, a bacterium used to make yogurt, was first identified in 1905 by a Bulgarian doctor.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lactobacillus_delbrueckii_subsp._bulgaricus"
+          }
+        ]
+      },
+      {
+        "country": "ni",
+        "statements": [
+          {
+            "text": "Nicaragua's currency, the córdoba, is named after the explorer Francisco Hernández de Córdoba.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nicaraguan_c%C3%B3rdoba"
+          },
+          {
+            "text": "Ometepe, an island in Lake Nicaragua, is formed by two volcanoes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ometepe"
+          },
+          {
+            "text": "Nicaragua's capital, Managua, is far from any lake.",
+            "fib": true,
+            "truth": "Managua lies on the southern shore of Lake Managua.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Managua"
+          }
+        ]
+      },
+      {
+        "country": "kh",
+        "statements": [
+          {
+            "text": "Cambodia's currency is the riel, but US dollars are widely used.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cambodian_riel"
+          },
+          {
+            "text": "Fish amok, a steamed fish curry, is thought of as one of Cambodia's national dishes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Fish_amok"
+          },
+          {
+            "text": "Cambodia's capital, Phnom Penh, lies on the coast.",
+            "fib": true,
+            "truth": "Phnom Penh lies inland, where the Mekong and Tonlé Sap rivers meet.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Phnom_Penh"
+          }
+        ]
+      },
+      {
+        "country": "cl",
+        "statements": [
+          {
+            "text": "Easter Island, which belongs to Chile, is famous for its giant stone statues called moai.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Moai"
+          },
+          {
+            "text": "Chile's national dance, the cueca, is danced without any props.",
+            "fib": true,
+            "truth": "Cueca dancers each wave a handkerchief as they dance.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cueca"
+          },
+          {
+            "text": "Chile's Torres del Paine National Park in Patagonia is famous for its granite towers.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Torres_del_Paine_National_Park"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "cg",
+        "statements": [
+          {
+            "text": "Brazzaville and Kinshasa, the capitals of two different countries, face each other across the Congo River.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Brazzaville"
+          },
+          {
+            "text": "The Republic of the Congo has no coastline.",
+            "fib": true,
+            "truth": "The Republic of the Congo has an Atlantic coast, where its port city Pointe-Noire stands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pointe-Noire"
+          },
+          {
+            "text": "Odzala-Kokoua National Park in the Republic of the Congo is home to many western lowland gorillas.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Odzala-Kokoua_National_Park"
+          }
+        ]
+      },
+      {
+        "country": "rs",
+        "statements": [
+          {
+            "text": "Belgrade's international airport is named after the inventor Nikola Tesla.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Belgrade_Nikola_Tesla_Airport"
+          },
+          {
+            "text": "Belgrade stands where the Sava River flows into the Danube.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Belgrade"
+          },
+          {
+            "text": "Serbia's flag is green, white and red.",
+            "fib": true,
+            "truth": "Serbia's flag has red, blue and white stripes, with the coat of arms near the hoist.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Serbia"
+          }
+        ]
+      },
+      {
+        "country": "ge",
+        "statements": [
+          {
+            "text": "Ushguli in Georgia is one of the highest continuously inhabited settlements in Europe.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ushguli"
+          },
+          {
+            "text": "The Georgian language is written in its own alphabet, called Mkhedruli.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Georgian_scripts"
+          },
+          {
+            "text": "Georgia's capital, Tbilisi, lies on the Black Sea coast.",
+            "fib": true,
+            "truth": "Tbilisi lies inland, on the banks of the Kura River.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tbilisi"
+          }
+        ]
+      },
+      {
+        "country": "mx",
+        "statements": [
+          {
+            "text": "Mexico's Day of the Dead is a gloomy occasion when people dress all in black.",
+            "fib": true,
+            "truth": "It is a colourful celebration with marigolds, sugar skulls and family altars to remember loved ones.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Day_of_the_Dead"
+          },
+          {
+            "text": "El Castillo at Chichén Itzá has about 91 steps on each side, adding up to 365 with the top platform.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/El_Castillo,_Chichen_Itza"
+          },
+          {
+            "text": "The axolotl, a salamander that keeps its gills all its life, lives in the wild only in lakes and canals near Mexico City.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Axolotl"
+          }
+        ]
+      },
+      {
+        "country": "pg",
+        "statements": [
+          {
+            "text": "The hooded pitohui of Papua New Guinea is one of the few known poisonous birds.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hooded_pitohui"
+          },
+          {
+            "text": "Papua New Guinea shares the island of New Guinea with Indonesia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Papua_New_Guinea"
+          },
+          {
+            "text": "Port Moresby, the capital of Papua New Guinea, is on the island of Bougainville.",
+            "fib": true,
+            "truth": "Port Moresby is on the southern coast of the island of New Guinea, by the Coral Sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Port_Moresby"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "gn",
+        "statements": [
+          {
+            "text": "Guinea's capital, Conakry, lies deep inland, far from the ocean.",
+            "fib": true,
+            "truth": "Conakry is a port city on the coast.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Conakry"
+          },
+          {
+            "text": "The Niger, Gambia and Senegal rivers all begin in Guinea's highlands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guinea"
+          },
+          {
+            "text": "Guinea is roughly the same size as the United Kingdom.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guinea"
+          }
+        ]
+      },
+      {
+        "country": "lv",
+        "statements": [
+          {
+            "text": "Riga's Central Market is housed in old German Zeppelin hangars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Riga_Central_Market"
+          },
+          {
+            "text": "Riga, Latvia's capital, was founded in the 1800s.",
+            "fib": true,
+            "truth": "Riga was founded in 1201.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Riga"
+          },
+          {
+            "text": "Latvia's carmine red and white flag is one of the oldest flags in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Latvia"
+          }
+        ]
+      },
+      {
+        "country": "kg",
+        "statements": [
+          {
+            "text": "Issyk-Kul, a huge lake high in Kyrgyzstan's mountains, rarely freezes in winter.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Issyk-Kul"
+          },
+          {
+            "text": "The Epic of Manas, Kyrgyzstan's great poem, is only about 100 lines long.",
+            "fib": true,
+            "truth": "The Epic of Manas is one of the longest epic poems in the world, with around half a million lines.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Epic_of_Manas"
+          },
+          {
+            "text": "The Burana Tower in Kyrgyzstan is a minaret built in the 11th century.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Burana_Tower"
+          }
+        ]
+      },
+      {
+        "country": "jm",
+        "statements": [
+          {
+            "text": "Jamaica's Blue Mountain coffee is one of the most expensive coffees in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jamaican_Blue_Mountain_Coffee"
+          },
+          {
+            "text": "Ian Fleming, who created James Bond, built a house in Jamaica in 1945 and named it Goldeneye.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ian_Fleming"
+          },
+          {
+            "text": "Jamaica's capital, Kingston, is on the island's north coast.",
+            "fib": true,
+            "truth": "Kingston is on the south-east coast, beside a large natural harbour.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kingston,_Jamaica"
+          }
+        ]
+      },
+      {
+        "country": "uy",
+        "statements": [
+          {
+            "text": "La Mano, a giant sculpture of a hand, is a famous landmark at Punta del Este in Uruguay.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Punta_del_Este"
+          },
+          {
+            "text": "The chivito, a steak sandwich, is Uruguay's national dish.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Chivito_(sandwich)"
+          },
+          {
+            "text": "Uruguay's carnival lasts just one day.",
+            "fib": true,
+            "truth": "Uruguay's carnival lasts about 40 days, the longest in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Carnival_in_Uruguay"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "bi",
+        "statements": [
+          {
+            "text": "Burundi's flag shows a large black eagle.",
+            "fib": true,
+            "truth": "Burundi's flag has a white diagonal cross with three red stars in a white circle in the middle.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Burundi"
+          },
+          {
+            "text": "In 2019 Burundi made Gitega its political capital, in place of Bujumbura.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gitega"
+          },
+          {
+            "text": "Kirundi is the national language of Burundi.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kirundi"
+          }
+        ]
+      },
+      {
+        "country": "pa",
+        "statements": [
+          {
+            "text": "Panama's flag has three horizontal stripes.",
+            "fib": true,
+            "truth": "Panama's flag is split into four quarters: two white ones with a star, one red and one blue.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Panama"
+          },
+          {
+            "text": "Guna Yala, on Panama's Caribbean coast, is an Indigenous province of the Guna people.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guna_Yala"
+          },
+          {
+            "text": "The Bridge of the Americas crosses the Panama Canal at its Pacific entrance.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bridge_of_the_Americas"
+          }
+        ]
+      },
+      {
+        "country": "lu",
+        "statements": [
+          {
+            "text": "Luxembourg City is built on a flat plain with no valleys.",
+            "fib": true,
+            "truth": "Luxembourg City is built on cliffs above the deep gorges of the Alzette and Pétrusse rivers.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Luxembourg_City"
+          },
+          {
+            "text": "Luxembourg has one of the highest GDPs per person in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Luxembourg"
+          },
+          {
+            "text": "Luxembourg's national motto means 'We want to remain what we are'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Luxembourg"
+          }
+        ]
+      },
+      {
+        "country": "np",
+        "statements": [
+          {
+            "text": "The Kathmandu Valley has seven groups of monuments on the UNESCO World Heritage list.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kathmandu_Valley"
+          },
+          {
+            "text": "In Nepal, the Kumari, a girl honoured as a living goddess, is chosen once she is a grown woman.",
+            "fib": true,
+            "truth": "The Kumari is chosen as a young girl and serves until she reaches puberty.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kumari_(goddess)"
+          },
+          {
+            "text": "Nepal's Chitwan National Park is home to one-horned rhinoceroses and Bengal tigers.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Chitwan_National_Park"
+          }
+        ]
+      },
+      {
+        "country": "br",
+        "statements": [
+          {
+            "text": "The Christ the Redeemer statue overlooks Rio de Janeiro from the top of Corcovado mountain.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)"
+          },
+          {
+            "text": "Brazil's Carnival takes place in the middle of winter.",
+            "fib": true,
+            "truth": "Carnival is held before Lent, in February or March, which is summer in Brazil.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Brazilian_Carnival"
+          },
+          {
+            "text": "Brasília, Brazil's capital, was built from scratch and opened in 1960.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bras%C3%ADlia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "td",
+        "statements": [
+          {
+            "text": "Emi Koussi, in Chad's Tibesti Mountains, is the highest point in the Sahara.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Emi_Koussi"
+          },
+          {
+            "text": "Chad's Ennedi Plateau is famous for its natural rock arches and ancient rock art.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ennedi_Plateau"
+          },
+          {
+            "text": "Lake Chad grew much larger between 1960 and 1980.",
+            "fib": true,
+            "truth": "Lake Chad shrank dramatically: its open water fell from about 25,000 km² in 1960 to about 2,000 km² in 1980.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Chad"
+          }
+        ]
+      },
+      {
+        "country": "me",
+        "statements": [
+          {
+            "text": "Montenegro's Ostrog Monastery is built into an almost vertical cliff.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ostrog_Monastery"
+          },
+          {
+            "text": "Montenegro's winding Bay of Kotor is the drowned valley of a river that has since vanished.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bay_of_Kotor"
+          },
+          {
+            "text": "Montenegro is one of the largest countries in the Balkans.",
+            "fib": true,
+            "truth": "Montenegro is one of the smallest, with about 630,000 people.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Montenegro"
+          }
+        ]
+      },
+      {
+        "country": "hn",
+        "statements": [
+          {
+            "text": "The scarlet macaw is the national bird of Honduras.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Scarlet_macaw"
+          },
+          {
+            "text": "Honduras has no coastline on the Pacific Ocean.",
+            "fib": true,
+            "truth": "Honduras has a short Pacific coastline on the Gulf of Fonseca, as well as its long Caribbean coast.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gulf_of_Fonseca"
+          },
+          {
+            "text": "Lake Yojoa is the largest lake in Honduras.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Yojoa"
+          }
+        ]
+      },
+      {
+        "country": "id",
+        "statements": [
+          {
+            "text": "Indonesia's batik cloth is made by printing patterns with a computer.",
+            "fib": true,
+            "truth": "Batik is made by drawing or stamping wax onto cloth before dyeing it, so the waxed parts keep their colour.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Batik"
+          },
+          {
+            "text": "Borobudur in Indonesia is the largest Buddhist temple in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Borobudur"
+          },
+          {
+            "text": "Indonesia's island of Java is the most populous island on Earth.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Java"
+          }
+        ]
+      },
+      {
+        "country": "ws",
+        "statements": [
+          {
+            "text": "In 2011 Samoa moved to the other side of the International Date Line, skipping 30 December entirely.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Samoa"
+          },
+          {
+            "text": "Samoa's main islands are flat coral atolls.",
+            "fib": true,
+            "truth": "Samoa's main islands, Upolu and Savai'i, are volcanic.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Samoa"
+          },
+          {
+            "text": "The English word 'tattoo' comes from the Samoan word 'tatau'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tattoo"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "gq",
+        "statements": [
+          {
+            "text": "The mainland part of Equatorial Guinea is called Río Muni.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/R%C3%ADo_Muni"
+          },
+          {
+            "text": "The equator runs right through Equatorial Guinea's mainland.",
+            "fib": true,
+            "truth": "The equator does not cross its land. It passes through the country's waters, north of the island of Annobón.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Equatorial_Guinea"
+          },
+          {
+            "text": "Equatorial Guinea's Monte Alén National Park protects rainforest home to gorillas and forest elephants.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Monte_Al%C3%A9n_National_Park"
+          }
+        ]
+      },
+      {
+        "country": "is",
+        "statements": [
+          {
+            "text": "Iceland's Strokkur geyser erupts every few minutes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Strokkur"
+          },
+          {
+            "text": "In Iceland, children wait for just one Christmas visitor, Santa Claus.",
+            "fib": true,
+            "truth": "Icelandic children are visited by 13 Yule Lads, one each night before Christmas.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Yule_Lads"
+          },
+          {
+            "text": "Reykjavík, Iceland's capital, is the northernmost capital of a sovereign state.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Reykjav%C3%ADk"
+          }
+        ]
+      },
+      {
+        "country": "ae",
+        "statements": [
+          {
+            "text": "The UAE's Hope probe reached orbit around Mars in 2021, the first Arab mission to Mars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Emirates_Mars_Mission"
+          },
+          {
+            "text": "The Sheikh Zayed Grand Mosque in Abu Dhabi has one of the world's largest hand-knotted carpets.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sheikh_Zayed_Grand_Mosque"
+          },
+          {
+            "text": "The United Arab Emirates was formed in 1991.",
+            "fib": true,
+            "truth": "The United Arab Emirates was formed in 1971.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/United_Arab_Emirates"
+          }
+        ]
+      },
+      {
+        "country": "sv",
+        "statements": [
+          {
+            "text": "El Salvador is the smallest country on the American mainland.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/El_Salvador"
+          },
+          {
+            "text": "El Salvador's national bird, the torogoz, has a short stubby tail.",
+            "fib": true,
+            "truth": "The torogoz has a long tail with racket-shaped tips.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Turquoise-browed_motmot"
+          },
+          {
+            "text": "Joya de Cerén, a Maya farming village buried by a volcanic eruption, is called the 'Pompeii of the Americas'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Joya_de_Cer%C3%A9n"
+          }
+        ]
+      },
+      {
+        "country": "pe",
+        "statements": [
+          {
+            "text": "Peru's Rainbow Mountain gets its stripes from paint added for tourists.",
+            "fib": true,
+            "truth": "The stripes come from layers of different minerals in the rock.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Vinicunca"
+          },
+          {
+            "text": "The Nazca Lines in Peru are giant drawings in the desert, best seen from the air.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nazca_Lines"
+          },
+          {
+            "text": "Ceviche, raw fish cured in citrus juice, is Peru's national dish.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ceviche"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "sl",
+        "statements": [
+          {
+            "text": "Sierra Leone's name means 'land of rivers'.",
+            "fib": true,
+            "truth": "The name comes from 'Serra Leoa', Portuguese for 'Lioness Mountains', given by an explorer in 1462.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sierra_Leone"
+          },
+          {
+            "text": "Sierra Leone's capital, Freetown, was founded as a home for formerly enslaved Africans.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Freetown"
+          },
+          {
+            "text": "Fourah Bay College in Freetown, founded in 1827, was the first Western-style university in West Africa.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Fourah_Bay_College"
+          }
+        ]
+      },
+      {
+        "country": "pt",
+        "statements": [
+          {
+            "text": "Portugal's Azores and Madeira islands lie far out in the Atlantic Ocean.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Portugal"
+          },
+          {
+            "text": "Portugal's famous painted blue-and-white tiles are called terracottas.",
+            "fib": true,
+            "truth": "They are called azulejos.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Azulejo"
+          },
+          {
+            "text": "Fado, Portugal's soulful style of song, is on UNESCO's list of intangible cultural heritage.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Fado"
+          }
+        ]
+      },
+      {
+        "country": "bb",
+        "statements": [
+          {
+            "text": "The grapefruit is believed to have first appeared in Barbados.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Grapefruit"
+          },
+          {
+            "text": "Mount Gay in Barbados, dating from 1703, is one of the oldest rum makers in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Gay_Rum"
+          },
+          {
+            "text": "Barbados is a volcanic island.",
+            "fib": true,
+            "truth": "Barbados is made mostly of coral limestone, unlike its volcanic neighbours.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Geography_of_Barbados"
+          }
+        ]
+      },
+      {
+        "country": "cn",
+        "statements": [
+          {
+            "text": "The Terracotta Army in Xi'an has thousands of life-size clay soldiers.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Terracotta_Army"
+          },
+          {
+            "text": "Chinese New Year falls on 1 January every year.",
+            "fib": true,
+            "truth": "Chinese New Year follows the lunisolar calendar and falls between 21 January and 20 February.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Chinese_New_Year"
+          },
+          {
+            "text": "China's Three Gorges Dam is the largest power station in the world by capacity.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Three_Gorges_Dam"
+          }
+        ]
+      },
+      {
+        "country": "fj",
+        "statements": [
+          {
+            "text": "Fiji became independent in 1990.",
+            "fib": true,
+            "truth": "Fiji became independent in 1970.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Fiji"
+          },
+          {
+            "text": "Fiji is made up of more than 300 islands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Fiji"
+          },
+          {
+            "text": "Fiji's rugby sevens team won gold at the 2016 Olympics, the country's first Olympic medal.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Fiji_national_rugby_sevens_team"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "sn",
+        "statements": [
+          {
+            "text": "Gorée Island, off Dakar, is a UNESCO site that remembers the Atlantic slave trade.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gor%C3%A9e"
+          },
+          {
+            "text": "Senegal's national dish, thieboudienne, is fish cooked with rice and tomato.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Thieboudienne"
+          },
+          {
+            "text": "Senegal's flag is blue, white and red.",
+            "fib": true,
+            "truth": "Senegal's flag is green, yellow and red, with a green star in the middle.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Senegal"
+          }
+        ]
+      },
+      {
+        "country": "gr",
+        "statements": [
+          {
+            "text": "Santorini's famous cliffs were carved by a glacier.",
+            "fib": true,
+            "truth": "Santorini's cliffs are the rim of a volcano that erupted about 3,600 years ago.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Santorini"
+          },
+          {
+            "text": "The monasteries of Meteora in Greece are perched on top of huge rock pillars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Meteora"
+          },
+          {
+            "text": "Greek has been written down for more than 3,000 years, one of the longest records of any living language.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Greek_language"
+          }
+        ]
+      },
+      {
+        "country": "cu",
+        "statements": [
+          {
+            "text": "Cuba is made up of a single island.",
+            "fib": true,
+            "truth": "Cuba has more than 4,000 islands and cays, including the Isla de la Juventud.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cuba"
+          },
+          {
+            "text": "Cuba's Viñales Valley is famous for its tobacco farms and rounded limestone hills called mogotes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Vi%C3%B1ales_Valley"
+          },
+          {
+            "text": "Havana's seafront promenade, the Malecón, runs for about 8 km (5 mi).",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Malec%C3%B3n,_Havana"
+          }
+        ]
+      },
+      {
+        "country": "th",
+        "statements": [
+          {
+            "text": "Thailand's Loy Krathong festival sees people float little decorated baskets on rivers.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Loi_Krathong"
+          },
+          {
+            "text": "Most Thai people call their capital 'Bangkok'.",
+            "fib": true,
+            "truth": "Thai people usually call their capital Krung Thep.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bangkok"
+          },
+          {
+            "text": "Muay Thai, a combat sport using fists, elbows, knees and shins, comes from Thailand.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Muay_Thai"
+          }
+        ]
+      },
+      {
+        "country": "sb",
+        "statements": [
+          {
+            "text": "The Guadalcanal campaign, fought in the Solomon Islands, was a major campaign of World War II.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guadalcanal_campaign"
+          },
+          {
+            "text": "The Solomon Islands are named after a local king called Solomon.",
+            "fib": true,
+            "truth": "After a navigator visited in 1568, people hoping the islands held the riches of the biblical King Solomon began calling them 'the Solomons'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Solomon_Islands"
+          },
+          {
+            "text": "More than 70 languages are spoken across the Solomon Islands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Languages_of_the_Solomon_Islands_archipelago"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "gh",
+        "statements": [
+          {
+            "text": "Ghana's flag has a black star in the middle.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Ghana"
+          },
+          {
+            "text": "Ghana's capital is Kumasi.",
+            "fib": true,
+            "truth": "Accra is Ghana's capital. Kumasi is the capital of the Ashanti Region.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kumasi"
+          },
+          {
+            "text": "Kakum National Park in Ghana has a canopy walkway hanging high above the rainforest floor.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kakum_National_Park"
+          }
+        ]
+      },
+      {
+        "country": "ro",
+        "statements": [
+          {
+            "text": "Romania's Merry Cemetery in Săpânța is famous for its brightly painted, often funny tombstones.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Merry_Cemetery"
+          },
+          {
+            "text": "No wild bears live in Romania's Carpathian Mountains.",
+            "fib": true,
+            "truth": "The Carpathians are home to one of Europe's largest populations of brown bears.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Carpathian_Mountains"
+          },
+          {
+            "text": "The Danube Delta, mostly in Romania, is the best preserved of Europe's river deltas.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Danube_Delta"
+          }
+        ]
+      },
+      {
+        "country": "dm",
+        "statements": [
+          {
+            "text": "Dominica's flag features a sisserou parrot, the national bird.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Dominica"
+          },
+          {
+            "text": "The Kalinago Territory on Dominica's east coast is home to the island's Indigenous Kalinago people.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kalinago_Territory"
+          },
+          {
+            "text": "Dominica was named after a saint called Dominic.",
+            "fib": true,
+            "truth": "Christopher Columbus named it after the Latin word for Sunday, the day he first saw it in 1493.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Dominica"
+          }
+        ]
+      },
+      {
+        "country": "sg",
+        "statements": [
+          {
+            "text": "Singapore's Gardens by the Bay has giant tree-like structures called Supertrees.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gardens_by_the_Bay"
+          },
+          {
+            "text": "Singapore's famous Merlion statue has the head of an eagle.",
+            "fib": true,
+            "truth": "The Merlion has the head of a lion and the body of a fish.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Merlion"
+          },
+          {
+            "text": "Singapore's national anthem, Majulah Singapura, is sung in Malay.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Majulah_Singapura"
+          }
+        ]
+      },
+      {
+        "country": "ec",
+        "statements": [
+          {
+            "text": "Ecuador's capital, Quito, has no old buildings and was founded in the 1900s.",
+            "fib": true,
+            "truth": "Quito's historic centre was one of the first two places on UNESCO's World Heritage list, in 1978.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Quito"
+          },
+          {
+            "text": "Ecuador's Cotopaxi is one of the highest active volcanoes in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cotopaxi"
+          },
+          {
+            "text": "Galápagos giant tortoises can live for more than 100 years.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gal%C3%A1pagos_tortoise"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "rw",
+        "statements": [
+          {
+            "text": "Rwanda is known as the 'land of a thousand hills'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Rwanda"
+          },
+          {
+            "text": "Kinyarwanda, Rwanda's main language, is spoken by only a small minority of Rwandans.",
+            "fib": true,
+            "truth": "Kinyarwanda is spoken by nearly all Rwandans.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kinyarwanda"
+          },
+          {
+            "text": "On the last Saturday of each month, Rwandans take part in Umuganda, a morning of community work.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Umuganda"
+          }
+        ]
+      },
+      {
+        "country": "nl",
+        "statements": [
+          {
+            "text": "The Afsluitdijk, a dam about 32 km (20 mi) long, closed off the Zuiderzee from the sea in 1932.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Afsluitdijk"
+          },
+          {
+            "text": "The 19 windmills at Kinderdijk in the Netherlands were built around 1740 to drain the land.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kinderdijk"
+          },
+          {
+            "text": "On King's Day, people across the Netherlands dress in green.",
+            "fib": true,
+            "truth": "They dress in orange, the Netherlands' national colour.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Koningsdag"
+          }
+        ]
+      },
+      {
+        "country": "bs",
+        "statements": [
+          {
+            "text": "On a beach in the Exuma islands of the Bahamas, wild pigs swim out to meet visiting boats.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pig_Beach"
+          },
+          {
+            "text": "Dean's Blue Hole in the Bahamas is one of the deepest blue holes in the world, about 202 m (663 ft) deep.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Dean's_Blue_Hole"
+          },
+          {
+            "text": "The Bahamas has never been a British colony.",
+            "fib": true,
+            "truth": "The Bahamas was a British colony until it became independent in 1973.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/The_Bahamas"
+          }
+        ]
+      },
+      {
+        "country": "vn",
+        "statements": [
+          {
+            "text": "Vietnam's famous water puppet shows are performed on a dry wooden stage.",
+            "fib": true,
+            "truth": "The puppets perform in a waist-deep pool of water.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Water_puppetry"
+          },
+          {
+            "text": "The áo dài, Vietnam's national dress, is a long tunic worn over trousers.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/%C3%81o_d%C3%A0i"
+          },
+          {
+            "text": "Phở, a noodle soup, is one of Vietnam's best-known dishes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ph%E1%BB%9F"
+          }
+        ]
+      },
+      {
+        "country": "nz",
+        "statements": [
+          {
+            "text": "Aotearoa is the Māori name for New Zealand.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/New_Zealand"
+          },
+          {
+            "text": "The haka is a quiet, slow dance.",
+            "fib": true,
+            "truth": "The haka is a powerful Māori ceremonial dance with chanting, stamping and strong movements.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Haka"
+          },
+          {
+            "text": "Glowworms light up the ceilings of New Zealand's Waitomo Caves.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Waitomo_Glowworm_Caves"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "ne",
+        "statements": [
+          {
+            "text": "Niger's capital, Niamey, is in the far north of the country.",
+            "fib": true,
+            "truth": "Niamey is in the west of the country, on the Niger River.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Niamey"
+          },
+          {
+            "text": "The Tree of Ténéré in Niger was once called the most isolated tree on Earth, until a truck knocked it down in 1973.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tree_of_T%C3%A9n%C3%A9r%C3%A9"
+          },
+          {
+            "text": "The Ténéré, a vast sandy region of the Sahara in Niger, takes its name from a Tuareg word meaning 'desert'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/T%C3%A9n%C3%A9r%C3%A9"
+          }
+        ]
+      },
+      {
+        "country": "ch",
+        "statements": [
+          {
+            "text": "Switzerland's Gotthard Base Tunnel is the longest railway tunnel in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gotthard_Base_Tunnel"
+          },
+          {
+            "text": "Switzerland is a member of the European Union.",
+            "fib": true,
+            "truth": "Switzerland is not in the European Union.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Switzerland"
+          },
+          {
+            "text": "CERN, near Geneva, is home to the Large Hadron Collider.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/CERN"
+          }
+        ]
+      },
+      {
+        "country": "bn",
+        "statements": [
+          {
+            "text": "Brunei is on the island of Sumatra.",
+            "fib": true,
+            "truth": "Brunei is on the island of Borneo.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Brunei"
+          },
+          {
+            "text": "Brunei is split into two separate parts by the Malaysian state of Sarawak.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Brunei"
+          },
+          {
+            "text": "Kampong Ayer in Brunei's capital is a huge village built on stilts over the water.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kampong_Ayer"
+          }
+        ]
+      },
+      {
+        "country": "ca",
+        "statements": [
+          {
+            "text": "Canada's Bay of Fundy has some of the highest tides in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bay_of_Fundy"
+          },
+          {
+            "text": "Poutine, fries topped with cheese curds and gravy, comes from Quebec.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Poutine"
+          },
+          {
+            "text": "Canada's maple leaf flag has flown since 1867.",
+            "fib": true,
+            "truth": "The maple leaf flag was adopted in 1965. Before that, Canada used the Union Jack.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Canada"
+          }
+        ]
+      },
+      {
+        "country": "py",
+        "statements": [
+          {
+            "text": "In Paraguay, yerba mate is only ever drunk hot.",
+            "fib": true,
+            "truth": "Paraguayans also drink tereré, yerba mate made with cold water.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Terer%C3%A9"
+          },
+          {
+            "text": "The Itaipu Dam, shared by Paraguay and Brazil, is one of the largest hydroelectric plants in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Itaipu_Dam"
+          },
+          {
+            "text": "The ruins of the Jesuit missions of Trinidad and Jesús in Paraguay are a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jesuit_Missions_of_La_Sant%C3%ADsima_Trinidad_de_Paran%C3%A1_and_Jes%C3%BAs_de_Tavarangue"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "cm",
+        "statements": [
+          {
+            "text": "Cameroon is often called 'Africa in miniature' because of its varied landscapes and cultures.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cameroon"
+          },
+          {
+            "text": "Yaoundé, Cameroon's capital, is also its largest city.",
+            "fib": true,
+            "truth": "Douala is Cameroon's largest city. Yaoundé is the capital.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Douala"
+          },
+          {
+            "text": "Cameroon's Waza National Park is home to elephants, giraffes and lions.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Waza_National_Park"
+          }
+        ]
+      },
+      {
+        "country": "mc",
+        "statements": [
+          {
+            "text": "Monaco is led by an elected president.",
+            "fib": true,
+            "truth": "Monaco is a monarchy led by a prince from the House of Grimaldi.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Monaco"
+          },
+          {
+            "text": "Monaco's Oceanographic Museum was once run by the ocean explorer Jacques Cousteau.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Oceanographic_Museum"
+          },
+          {
+            "text": "Monaco has been ruled by the House of Grimaldi since the 1200s.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Monaco"
+          }
+        ]
+      },
+      {
+        "country": "tj",
+        "statements": [
+          {
+            "text": "Tajikistan's flag has only two colours.",
+            "fib": true,
+            "truth": "Tajikistan's flag has red, white and green stripes, with a golden crown and seven stars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Tajikistan"
+          },
+          {
+            "text": "More than 90% of Tajikistan is covered by mountains.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tajikistan"
+          },
+          {
+            "text": "Tajikistan's Fedchenko Glacier is the longest glacier in the world outside the polar regions.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Fedchenko_Glacier"
+          }
+        ]
+      },
+      {
+        "country": "co",
+        "statements": [
+          {
+            "text": "Cumbia music was born high in Colombia's Andes mountains.",
+            "fib": true,
+            "truth": "Cumbia began in Colombia's coastal region.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cumbia"
+          },
+          {
+            "text": "Colombia's Salt Cathedral of Zipaquirá is built inside a salt mine, about 200 m (660 ft) underground.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Salt_Cathedral_of_Zipaquir%C3%A1"
+          },
+          {
+            "text": "Gabriel García Márquez, author of One Hundred Years of Solitude, was born in Colombia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gabriel_Garc%C3%ADa_M%C3%A1rquez"
+          }
+        ]
+      },
+      {
+        "country": "do",
+        "statements": [
+          {
+            "text": "Santo Domingo is the oldest continuously inhabited European settlement in the Americas.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Santo_Domingo"
+          },
+          {
+            "text": "The Dominican Republic's national dance is the tango.",
+            "fib": true,
+            "truth": "The Dominican Republic's national dance is the merengue, which began there.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Merengue_music"
+          },
+          {
+            "text": "Pico Duarte in the Dominican Republic is the highest mountain in the Caribbean.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pico_Duarte"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "zm",
+        "statements": [
+          {
+            "text": "Zambia was formerly called Southern Rhodesia.",
+            "fib": true,
+            "truth": "Zambia was Northern Rhodesia. Southern Rhodesia is the former name of its neighbour to the south.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Zambia"
+          },
+          {
+            "text": "Every year millions of straw-coloured fruit bats gather in Zambia's Kasanka National Park.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kasanka_National_Park"
+          },
+          {
+            "text": "Zambia's South Luangwa National Park is famous for walking safaris.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/South_Luangwa_National_Park"
+          }
+        ]
+      },
+      {
+        "country": "at",
+        "statements": [
+          {
+            "text": "The Grossglockner, at 3,798 m (12,461 ft), is Austria's highest mountain.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Grossglockner"
+          },
+          {
+            "text": "The Sound of Music story is set in Vienna.",
+            "fib": true,
+            "truth": "The Sound of Music is set in and around Salzburg.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/The_Sound_of_Music"
+          },
+          {
+            "text": "The Vienna Boys' Choir traces its roots to a court choir set up in 1498.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Vienna_Boys'_Choir"
+          }
+        ]
+      },
+      {
+        "country": "om",
+        "statements": [
+          {
+            "text": "The frankincense trees and ancient incense-trade sites of Oman's Dhofar region are a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Land_of_Frankincense"
+          },
+          {
+            "text": "Oman's Musandam Peninsula is cut off from the rest of the country by the United Arab Emirates.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Musandam_Governorate"
+          },
+          {
+            "text": "Oman's monsoon season turns the north of the country green.",
+            "fib": true,
+            "truth": "The khareef monsoon turns the south green, in the Dhofar region around Salalah.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Khareef"
+          }
+        ]
+      },
+      {
+        "country": "ki",
+        "statements": [
+          {
+            "text": "Kiritimati, part of Kiribati, is one of the largest coral atolls in the world by land area.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kiritimati"
+          },
+          {
+            "text": "More than half of Kiribati's people live in South Tarawa.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kiribati"
+          },
+          {
+            "text": "Kiribati became independent in 2009.",
+            "fib": true,
+            "truth": "Kiribati became independent in 1979. Before that, its islands were known as the Gilbert Islands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kiribati"
+          }
+        ]
+      },
+      {
+        "country": "ve",
+        "statements": [
+          {
+            "text": "Mount Roraima in Venezuela is a flat-topped mountain, or tepui, with sheer cliffs on all sides.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Roraima"
+          },
+          {
+            "text": "Arepas, round corn flatbreads, are a staple food in Venezuela.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Arepa"
+          },
+          {
+            "text": "Venezuela's flag has five stars.",
+            "fib": true,
+            "truth": "Venezuela's flag has eight stars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Venezuela"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "ga",
+        "statements": [
+          {
+            "text": "Gabon became independent in 1990.",
+            "fib": true,
+            "truth": "Gabon became independent in 1960.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gabon"
+          },
+          {
+            "text": "Gabon's Loango National Park is known for 'surfing hippos' that swim in the ocean.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Loango_National_Park"
+          },
+          {
+            "text": "In 2002 Gabon set aside about a tenth of its land as 13 national parks.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gabon"
+          }
+        ]
+      },
+      {
+        "country": "ie",
+        "statements": [
+          {
+            "text": "Ireland's Cliffs of Moher rise up to 214 m (702 ft) above the Atlantic.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cliffs_of_Moher"
+          },
+          {
+            "text": "The Book of Kells, a decorated manuscript made around 800, is kept at Trinity College Dublin.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Book_of_Kells"
+          },
+          {
+            "text": "Ireland's shamrock, its national symbol, has four leaves.",
+            "fib": true,
+            "truth": "The shamrock has three leaves.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Shamrock"
+          }
+        ]
+      },
+      {
+        "country": "la",
+        "statements": [
+          {
+            "text": "Laos is the only landlocked country in Southeast Asia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Laos"
+          },
+          {
+            "text": "Vientiane, the capital of Laos, lies far from the Mekong River.",
+            "fib": true,
+            "truth": "Vientiane sits on the banks of the Mekong.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Vientiane"
+          },
+          {
+            "text": "Laos's Plain of Jars is scattered with thousands of huge ancient stone jars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Plain_of_Jars"
+          }
+        ]
+      },
+      {
+        "country": "bo",
+        "statements": [
+          {
+            "text": "Bolivia's Yungas Road was once called the world's most dangerous road.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Yungas_Road"
+          },
+          {
+            "text": "La Paz, Bolivia's seat of government, is the lowest capital in the world.",
+            "fib": true,
+            "truth": "At about 3,650 m (11,975 ft), La Paz is the highest administrative capital in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/La_Paz"
+          },
+          {
+            "text": "Tiwanaku, near Lake Titicaca in Bolivia, is the ruin of a great ancient city.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tiwanaku"
+          }
+        ]
+      },
+      {
+        "country": "gt",
+        "statements": [
+          {
+            "text": "Guatemala's currency, the quetzal, is named after its national bird, the resplendent quetzal.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guatemalan_quetzal"
+          },
+          {
+            "text": "Guatemala's Lake Atitlán is ringed by three volcanoes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Atitl%C3%A1n"
+          },
+          {
+            "text": "Nobody in Guatemala speaks a Mayan language any more.",
+            "fib": true,
+            "truth": "More than 20 Mayan languages are still spoken in Guatemala.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guatemala"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "ml",
+        "statements": [
+          {
+            "text": "Mali is named after a river that flows through the country.",
+            "fib": true,
+            "truth": "Mali is named after the Mali Empire, a powerful medieval West African empire.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mali"
+          },
+          {
+            "text": "The Great Mosque of Djenné in Mali is the largest mud-brick building in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Great_Mosque_of_Djenn%C3%A9"
+          },
+          {
+            "text": "Each year the Inner Niger Delta in Mali floods into a huge wetland.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Inner_Niger_Delta"
+          }
+        ]
+      },
+      {
+        "country": "lt",
+        "statements": [
+          {
+            "text": "Lithuania's flag is red, white and blue.",
+            "fib": true,
+            "truth": "Lithuania's flag is yellow, green and red.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Lithuania"
+          },
+          {
+            "text": "Lithuanian is thought to be one of the most archaic living Indo-European languages.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lithuanian_language"
+          },
+          {
+            "text": "By 2006, Lithuania's Hill of Crosses was estimated to hold about 100,000 crosses.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hill_of_Crosses"
+          }
+        ]
+      },
+      {
+        "country": "uz",
+        "statements": [
+          {
+            "text": "Itchan Kala, the walled inner town of Khiva in Uzbekistan, is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Itchan_Kala"
+          },
+          {
+            "text": "Samarkand is the capital of Uzbekistan.",
+            "fib": true,
+            "truth": "Tashkent is the capital. Samarkand is a famous old Silk Road city.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tashkent"
+          },
+          {
+            "text": "The Aral Sea, on Uzbekistan's border, has shrunk to a small fraction of its size in the 1960s.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Aral_Sea"
+          }
+        ]
+      },
+      {
+        "country": "ar",
+        "statements": [
+          {
+            "text": "Argentina's Perito Moreno Glacier sometimes dams a lake until the water bursts through the ice.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Perito_Moreno_Glacier"
+          },
+          {
+            "text": "Argentina's name comes from a word meaning 'gold'.",
+            "fib": true,
+            "truth": "The name comes from the Latin 'argentum', meaning silver.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Argentina"
+          },
+          {
+            "text": "Asado, a big barbecue of grilled meats, is a much-loved tradition in Argentina.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Asado"
+          }
+        ]
+      },
+      {
+        "country": "us",
+        "statements": [
+          {
+            "text": "The Grand Canyon is more than 1.6 km (1 mi) deep.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Grand_Canyon"
+          },
+          {
+            "text": "The flag of the United States has 48 stars.",
+            "fib": true,
+            "truth": "The US flag has 50 stars, one for each state.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_the_United_States"
+          },
+          {
+            "text": "San Francisco's Golden Gate Bridge is painted a colour called International Orange.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "st",
+        "statements": [
+          {
+            "text": "São Tomé and Príncipe became independent in 1995.",
+            "fib": true,
+            "truth": "São Tomé and Príncipe became independent in 1975.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe"
+          },
+          {
+            "text": "São Tomé and Príncipe is the second-smallest country in Africa.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe"
+          },
+          {
+            "text": "The equator passes through Ilhéu das Rolas, a small island just south of São Tomé.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ilh%C3%A9u_das_Rolas"
+          }
+        ]
+      },
+      {
+        "country": "sk",
+        "statements": [
+          {
+            "text": "The ruins of Spiš Castle in eastern Slovakia form one of the largest castle sites in the country.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Spi%C5%A1_Castle"
+          },
+          {
+            "text": "Slovakia became an independent country in 1968.",
+            "fib": true,
+            "truth": "Slovakia became independent on 1 January 1993, when Czechoslovakia split peacefully in two.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Dissolution_of_Czechoslovakia"
+          },
+          {
+            "text": "Bratislava is the only national capital that borders two other countries.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bratislava"
+          }
+        ]
+      },
+      {
+        "country": "kw",
+        "statements": [
+          {
+            "text": "The Kuwaiti dinar is the highest-valued currency unit in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kuwaiti_dinar"
+          },
+          {
+            "text": "Kuwait's flag is all green.",
+            "fib": true,
+            "truth": "Kuwait's flag has green, white and red stripes and a black shape at the hoist.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Kuwait"
+          },
+          {
+            "text": "Kuwait has no permanent rivers or natural lakes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Geography_of_Kuwait"
+          }
+        ]
+      },
+      {
+        "country": "cr",
+        "statements": [
+          {
+            "text": "Costa Ricans often greet each other with 'pura vida', meaning 'pure life'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Costa_Rica"
+          },
+          {
+            "text": "Costa Rica has never played at a men's football World Cup.",
+            "fib": true,
+            "truth": "Costa Rica has played at several World Cups and reached the quarter-finals in 2014.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Costa_Rica_national_football_team"
+          },
+          {
+            "text": "Costa Rica makes almost all of its electricity from renewable sources.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Renewable_energy_in_Costa_Rica"
+          }
+        ]
+      },
+      {
+        "country": "gy",
+        "statements": [
+          {
+            "text": "Guyana was the British colony of British Guiana until it became independent in 1966.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guyana"
+          },
+          {
+            "text": "Much of Guyana's capital, Georgetown, lies below sea level, behind a sea wall.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Georgetown,_Guyana"
+          },
+          {
+            "text": "Guyana's name comes from a word meaning 'gold'.",
+            "fib": true,
+            "truth": "The name Guyana is thought to come from an Indigenous word meaning 'land of many waters'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Guyana"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "ao",
+        "statements": [
+          {
+            "text": "The giant sable antelope, a national symbol of Angola, is found only in Angola.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Giant_sable_antelope"
+          },
+          {
+            "text": "Angola's Kalandula Falls are among the largest waterfalls in Africa by volume.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kalandula_Falls"
+          },
+          {
+            "text": "Angola became independent in 1995.",
+            "fib": true,
+            "truth": "Angola became independent in 1975.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Angola"
+          }
+        ]
+      },
+      {
+        "country": "no",
+        "statements": [
+          {
+            "text": "Norway's Pulpit Rock, Preikestolen, rises just 10 m (33 ft) above its fjord.",
+            "fib": true,
+            "truth": "Preikestolen rises about 604 m (1,982 ft) above the fjord.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Preikestolen"
+          },
+          {
+            "text": "The Svalbard Global Seed Vault keeps seeds from around the world inside an Arctic mountain in Norway.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Svalbard_Global_Seed_Vault"
+          },
+          {
+            "text": "The cheese slicer was invented in Norway.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cheese_slicer"
+          }
+        ]
+      },
+      {
+        "country": "az",
+        "statements": [
+          {
+            "text": "Azerbaijan's capital, Baku, lies on the shore of the Black Sea.",
+            "fib": true,
+            "truth": "Baku lies on the Caspian Sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Baku"
+          },
+          {
+            "text": "Gobustan in Azerbaijan holds thousands of ancient rock carvings.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gobustan_State_Historical_and_Cultural_Reserve"
+          },
+          {
+            "text": "Baku's Old City, with its Maiden Tower, is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Maiden_Tower_(Baku)"
+          }
+        ]
+      },
+      {
+        "country": "tt",
+        "statements": [
+          {
+            "text": "Angostura bitters, used in cocktails around the world, are made in Trinidad.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Angostura_bitters"
+          },
+          {
+            "text": "Trinidad and Tobago's capital is on the island of Tobago.",
+            "fib": true,
+            "truth": "The capital, Port of Spain, is on the island of Trinidad.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Port_of_Spain"
+          },
+          {
+            "text": "Trinidad and Tobago's Carnival is famous for calypso and soca music.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Trinidad_and_Tobago_Carnival"
+          }
+        ]
+      },
+      {
+        "country": "tv",
+        "statements": [
+          {
+            "text": "The name Tuvalu means 'one island'.",
+            "fib": true,
+            "truth": "Tuvalu means 'eight standing together', for eight of its nine islands that were inhabited.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tuvalu"
+          },
+          {
+            "text": "More than half of Tuvalu's people live on Funafuti, its capital atoll.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Funafuti"
+          },
+          {
+            "text": "Tuvalu covers only about 26 km² (10 sq mi) of land.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tuvalu"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "mr",
+        "statements": [
+          {
+            "text": "The Richat Structure in Mauritania is a giant set of rings about 40 km (25 mi) wide in the Sahara.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Richat_Structure"
+          },
+          {
+            "text": "Mauritania's iron ore trains are among the longest and heaviest trains in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mauritania_Railway"
+          },
+          {
+            "text": "Mauritania's capital, Nouakchott, lies in the Sahara far from the sea.",
+            "fib": true,
+            "truth": "Nouakchott sits on the Atlantic coast.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nouakchott"
+          }
+        ]
+      },
+      {
+        "country": "al",
+        "statements": [
+          {
+            "text": "Albanian is written in the Cyrillic alphabet.",
+            "fib": true,
+            "truth": "Albanian is written in the Latin alphabet.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Albanian_alphabet"
+          },
+          {
+            "text": "More than 170,000 concrete bunkers were built across Albania between the 1960s and the 1980s.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bunkers_in_Albania"
+          },
+          {
+            "text": "Berat in Albania is known as the city of 'one above another' windows, for its houses stacked up a hillside.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Berat"
+          }
+        ]
+      },
+      {
+        "country": "bd",
+        "statements": [
+          {
+            "text": "The Sundarbans, shared by Bangladesh and India, is the largest mangrove forest in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sundarbans"
+          },
+          {
+            "text": "Cox's Bazar in Bangladesh has a sea beach about 120 km (75 mi) long.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cox's_Bazar_Beach"
+          },
+          {
+            "text": "Bangladesh became independent in 1991.",
+            "fib": true,
+            "truth": "Bangladesh became independent in 1971.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bangladesh"
+          }
+        ]
+      },
+      {
+        "country": "lc",
+        "statements": [
+          {
+            "text": "Saint Lucia was only ever ruled by one colonial power.",
+            "fib": true,
+            "truth": "Britain and France fought over Saint Lucia, and it changed hands many times.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Lucia"
+          },
+          {
+            "text": "Saint Lucia is named after Saint Lucy of Syracuse.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Saint_Lucia"
+          },
+          {
+            "text": "Saint Lucia's flag shows triangles standing for the island's twin Pitons.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Saint_Lucia"
+          }
+        ]
+      },
+      {
+        "country": "sr",
+        "statements": [
+          {
+            "text": "Paramaribo, Suriname's capital, has no historic buildings.",
+            "fib": true,
+            "truth": "Paramaribo's historic inner city is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Paramaribo"
+          },
+          {
+            "text": "Suriname is the smallest country in South America.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Suriname"
+          },
+          {
+            "text": "Suriname is the only independent country outside Europe where Dutch is the main official language.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Suriname"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "bj",
+        "statements": [
+          {
+            "text": "Benin holds a national Vodun holiday every year on 10 January.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/West_African_Vod%C3%BAn"
+          },
+          {
+            "text": "Benin has always been called Benin.",
+            "fib": true,
+            "truth": "Benin was called Dahomey until 1975.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Benin"
+          },
+          {
+            "text": "The Royal Palaces of Abomey, built by the kings of Dahomey, are a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Royal_Palaces_of_Abomey"
+          }
+        ]
+      },
+      {
+        "country": "mn",
+        "statements": [
+          {
+            "text": "Ulaanbaatar, Mongolia's capital, is the coldest capital city in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ulaanbaatar"
+          },
+          {
+            "text": "Mongolian throat singers can only sing one note at a time.",
+            "fib": true,
+            "truth": "Throat singers produce two or more notes at once.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Throat_singing"
+          },
+          {
+            "text": "Mongolia's Naadam festival is famous for wrestling, horse racing and archery.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Naadam"
+          }
+        ]
+      },
+      {
+        "country": "mt",
+        "statements": [
+          {
+            "text": "Valletta, Malta's capital, is the smallest capital city in the European Union.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Valletta"
+          },
+          {
+            "text": "Malta was awarded the George Cross in 1942.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Malta"
+          },
+          {
+            "text": "Malta's flag is blue and white.",
+            "fib": true,
+            "truth": "Malta's flag is white and red, with the George Cross in the corner.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Malta"
+          }
+        ]
+      },
+      {
+        "country": "pw",
+        "statements": [
+          {
+            "text": "Millions of golden jellyfish migrate across Palau's Jellyfish Lake every day.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jellyfish_Lake"
+          },
+          {
+            "text": "In 2009 Palau created the world's first shark sanctuary.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Shark_sanctuary"
+          },
+          {
+            "text": "Palau has its own currency, the Palau dollar.",
+            "fib": true,
+            "truth": "Palau uses the US dollar.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Palau"
+          }
+        ]
+      },
+      {
+        "country": "za",
+        "statements": [
+          {
+            "text": "South Africa's flag has only three colours.",
+            "fib": true,
+            "truth": "South Africa's flag has six colours.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_South_Africa"
+          },
+          {
+            "text": "Robben Island, where Nelson Mandela was held, is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Robben_Island"
+          },
+          {
+            "text": "South Africa's Kruger National Park is one of the largest national parks in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kruger_National_Park"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "sc",
+        "statements": [
+          {
+            "text": "Seychelles is made up of just three islands.",
+            "fib": true,
+            "truth": "Seychelles has 115 islands in the Indian Ocean.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Seychelles"
+          },
+          {
+            "text": "The coco de mer palm of Seychelles produces the largest seed of any plant.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lodoicea"
+          },
+          {
+            "text": "Seychelles' Vallée de Mai is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Vall%C3%A9e_de_Mai"
+          }
+        ]
+      },
+      {
+        "country": "ph",
+        "statements": [
+          {
+            "text": "Only one language is spoken in the Philippines.",
+            "fib": true,
+            "truth": "More than 100 languages are spoken in the Philippines.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Languages_of_the_Philippines"
+          },
+          {
+            "text": "Jeepneys, colourful buses first made from old army jeeps, are a favourite way to get around the Philippines.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jeepney"
+          },
+          {
+            "text": "The Banaue Rice Terraces in the Philippines were carved into the mountains by the ancestors of the Igorot people.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Banaue_Rice_Terraces"
+          }
+        ]
+      },
+      {
+        "country": "ba",
+        "statements": [
+          {
+            "text": "The flag of Bosnia and Herzegovina shows a red star.",
+            "fib": true,
+            "truth": "The flag is blue, with a yellow triangle and a line of white stars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Bosnia_and_Herzegovina"
+          },
+          {
+            "text": "Sarajevo hosted the 1984 Winter Olympics.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/1984_Winter_Olympics"
+          },
+          {
+            "text": "Kravica, on the Trebižat River in Bosnia and Herzegovina, is a wide waterfall popular for swimming.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kravica_(waterfall)"
+          }
+        ]
+      },
+      {
+        "country": "gd",
+        "statements": [
+          {
+            "text": "The world's first underwater sculpture park opened off Grenada in 2006.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Molinere_Underwater_Sculpture_Park"
+          },
+          {
+            "text": "Grenada became independent from the United Kingdom in 1974.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Grenada"
+          },
+          {
+            "text": "Oil down, Grenada's national dish, is a dessert.",
+            "fib": true,
+            "truth": "Oil down is a stew of breadfruit, salted meat and coconut milk.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Oil_down"
+          }
+        ]
+      },
+      {
+        "country": "na",
+        "statements": [
+          {
+            "text": "The welwitschia, a desert plant found in Namibia and Angola, can live for more than 1,000 years.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Welwitschia"
+          },
+          {
+            "text": "Namibia became independent in 1960.",
+            "fib": true,
+            "truth": "Namibia became independent in 1990.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Namibia"
+          },
+          {
+            "text": "The Hoba meteorite in Namibia is the largest known meteorite still in one piece.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hoba_meteorite"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "ci",
+        "statements": [
+          {
+            "text": "Côte d'Ivoire, or 'Ivory Coast', is named after the ivory trade that once went on along its shore.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ivory_Coast"
+          },
+          {
+            "text": "Abidjan, Côte d'Ivoire's largest city, is also its official capital.",
+            "fib": true,
+            "truth": "Yamoussoukro is the official capital. Abidjan is the largest city.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Yamoussoukro"
+          },
+          {
+            "text": "The Basilica of Our Lady of Peace in Yamoussoukro is one of the largest churches in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Peace"
+          }
+        ]
+      },
+      {
+        "country": "jp",
+        "statements": [
+          {
+            "text": "Japan's Shirakawa-go village is famous for its farmhouses with steep thatched roofs.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Shirakawa-g%C5%8D"
+          },
+          {
+            "text": "Japanese macaques, or snow monkeys, bathe in hot springs in winter.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Japanese_macaque"
+          },
+          {
+            "text": "Traditional origami uses lots of glue and scissors.",
+            "fib": true,
+            "truth": "Traditional origami folds a single sheet of paper without cutting or gluing it.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Origami"
+          }
+        ]
+      },
+      {
+        "country": "hu",
+        "statements": [
+          {
+            "text": "Lake Balaton in Hungary is the largest lake in Central Europe.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Balaton"
+          },
+          {
+            "text": "Hungarian goulash is a cold, sweet dessert.",
+            "fib": true,
+            "truth": "Goulash is a hearty stew of meat and vegetables, seasoned with paprika.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Goulash"
+          },
+          {
+            "text": "Budapest's Parliament Building is the largest building in Hungary.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hungarian_Parliament_Building"
+          }
+        ]
+      },
+      {
+        "country": "ke",
+        "statements": [
+          {
+            "text": "No wild animals live anywhere near Nairobi, Kenya's capital.",
+            "fib": true,
+            "truth": "Nairobi National Park, home to lions, giraffes and rhinos, lies right on the edge of the city.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nairobi_National_Park"
+          },
+          {
+            "text": "Kenya's Lake Turkana is the world's largest permanent desert lake.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Turkana"
+          },
+          {
+            "text": "Lake Nakuru in Kenya is famous for its huge flocks of flamingos.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Nakuru"
+          }
+        ]
+      },
+      {
+        "country": "lk",
+        "statements": [
+          {
+            "text": "Sri Lanka's flag shows a golden lion holding a sword.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Sri_Lanka"
+          },
+          {
+            "text": "Colombo is Sri Lanka's official capital.",
+            "fib": true,
+            "truth": "Sri Jayawardenepura Kotte is the official capital. Colombo is the largest city.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sri_Jayawardenepura_Kotte"
+          },
+          {
+            "text": "Adam's Peak in Sri Lanka has a rock formation at its top shaped like a giant footprint.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Adam's_Peak"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "dj",
+        "statements": [
+          {
+            "text": "Djibouti sits on the Bab-el-Mandeb strait, which links the Red Sea to the Gulf of Aden.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bab-el-Mandeb"
+          },
+          {
+            "text": "Djibouti's capital, Djibouti City, lies far inland.",
+            "fib": true,
+            "truth": "Djibouti City is a port on the Gulf of Tadjoura.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Djibouti_(city)"
+          },
+          {
+            "text": "Lake Assal in Djibouti is the lowest point in Africa, about 155 m (509 ft) below sea level.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Assal_(Djibouti)"
+          }
+        ]
+      },
+      {
+        "country": "si",
+        "statements": [
+          {
+            "text": "Slovenia's Postojna Cave is home to the olm, a blind salamander that lives in underground waters.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Olm"
+          },
+          {
+            "text": "A lion is the symbol of Slovenia's capital, Ljubljana.",
+            "fib": true,
+            "truth": "The symbol of Ljubljana is a dragon, which you can see on the city's Dragon Bridge.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ljubljana"
+          },
+          {
+            "text": "About 60% of Slovenia is covered by forest.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Slovenia"
+          }
+        ]
+      },
+      {
+        "country": "mv",
+        "statements": [
+          {
+            "text": "The Maldives uses the US dollar as its own currency.",
+            "fib": true,
+            "truth": "The Maldives has its own currency, the rufiyaa.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Maldivian_rufiyaa"
+          },
+          {
+            "text": "The Maldives is made up of about 1,200 coral islands grouped into 26 atolls.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Maldives"
+          },
+          {
+            "text": "Dhivehi, the language of the Maldives, is written in a script called Thaana, from right to left.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Thaana"
+          }
+        ]
+      },
+      {
+        "country": "et",
+        "statements": [
+          {
+            "text": "The churches of Lalibela in Ethiopia were carved out of solid rock.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lalibela"
+          },
+          {
+            "text": "Ethiopia's highlands are home to the gelada, a monkey that eats mostly grass.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gelada"
+          },
+          {
+            "text": "Addis Ababa, Ethiopia's capital, sits at sea level.",
+            "fib": true,
+            "truth": "Addis Ababa sits about 2,355 m (7,726 ft) above sea level.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Addis_Ababa"
+          }
+        ]
+      },
+      {
+        "country": "it",
+        "statements": [
+          {
+            "text": "Pompeii was buried by an eruption of Mount Vesuvius in 79 AD.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pompeii"
+          },
+          {
+            "text": "The Colosseum in Rome was built in the 1500s.",
+            "fib": true,
+            "truth": "The Colosseum was finished in 80 AD.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Colosseum"
+          },
+          {
+            "text": "Venice's gondolas are painted black by tradition.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gondola"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "gm",
+        "statements": [
+          {
+            "text": "Kunta Kinteh Island, in the Gambia River, is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kunta_Kinteh_Island"
+          },
+          {
+            "text": "The Gambia's flag is plain green.",
+            "fib": true,
+            "truth": "The Gambia's flag has red, blue and green stripes, divided by thin white lines.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_the_Gambia"
+          },
+          {
+            "text": "The Wassu stone circles, ancient rings of standing stones, are found in The Gambia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Senegambian_stone_circles"
+          }
+        ]
+      },
+      {
+        "country": "ee",
+        "statements": [
+          {
+            "text": "In 2007 Estonia became the first country to allow online voting in a national parliamentary election.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Electronic_voting_in_Estonia"
+          },
+          {
+            "text": "Estonia has more than 2,000 islands in the Baltic Sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Estonia"
+          },
+          {
+            "text": "Tallinn, Estonia's capital, has no medieval buildings.",
+            "fib": true,
+            "truth": "Tallinn's Old Town is one of the best-preserved medieval towns in Europe and a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tallinn"
+          }
+        ]
+      },
+      {
+        "country": "jo",
+        "statements": [
+          {
+            "text": "Amman, Jordan's capital, was founded in the 1900s.",
+            "fib": true,
+            "truth": "Amman is one of the oldest continuously inhabited cities in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Amman"
+          },
+          {
+            "text": "Mansaf, lamb cooked in a sauce of dried yogurt, is Jordan's national dish.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mansaf"
+          },
+          {
+            "text": "Jerash in Jordan has some of the best-preserved Roman ruins in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jerash"
+          }
+        ]
+      },
+      {
+        "country": "to",
+        "statements": [
+          {
+            "text": "Tonga is made up of 171 islands, of which 45 are inhabited.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tonga"
+          },
+          {
+            "text": "Tonga never gave up its sovereignty to any foreign power.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tonga"
+          },
+          {
+            "text": "Cricket is Tonga's national sport.",
+            "fib": true,
+            "truth": "Rugby union is Tonga's national sport.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tonga"
+          }
+        ]
+      },
+      {
+        "country": "tz",
+        "statements": [
+          {
+            "text": "Swahili is spoken by only a few people in Tanzania.",
+            "fib": true,
+            "truth": "Swahili is Tanzania's national language and is spoken across the country.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tanzania"
+          },
+          {
+            "text": "Zanzibar's Stone Town is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Stone_Town"
+          },
+          {
+            "text": "Tanzania's Ngorongoro Crater is the largest unbroken volcanic caldera in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ngorongoro_Crater"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "eg",
+        "statements": [
+          {
+            "text": "Khan el-Khalili is a famous old bazaar in the heart of Cairo.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Khan_el-Khalili"
+          },
+          {
+            "text": "Cairo, Egypt's capital, is a small city of about 100,000 people.",
+            "fib": true,
+            "truth": "Cairo is one of the largest cities in Africa.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cairo"
+          },
+          {
+            "text": "The Suez Canal links the Mediterranean Sea and the Red Sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Suez_Canal"
+          }
+        ]
+      },
+      {
+        "country": "es",
+        "statements": [
+          {
+            "text": "The Alhambra in Granada was a palace and fortress of the Nasrid rulers.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Alhambra"
+          },
+          {
+            "text": "Paella comes from Valencia, on Spain's east coast.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Paella"
+          },
+          {
+            "text": "Spain's flag is blue and white.",
+            "fib": true,
+            "truth": "Spain's flag is red and yellow.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Spain"
+          }
+        ]
+      },
+      {
+        "country": "pk",
+        "statements": [
+          {
+            "text": "The Badshahi Mosque in Lahore was built between 1671 and 1673 by the Mughal emperor Aurangzeb.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Badshahi_Mosque"
+          },
+          {
+            "text": "Urdu and English are Pakistan's official languages.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pakistan"
+          },
+          {
+            "text": "Karachi is Pakistan's capital.",
+            "fib": true,
+            "truth": "Islamabad is Pakistan's capital. Karachi was the first capital.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Islamabad"
+          }
+        ]
+      },
+      {
+        "country": "bz",
+        "statements": [
+          {
+            "text": "No people appear on Belize's flag.",
+            "fib": true,
+            "truth": "Belize's flag shows two woodcutters, part of the coat of arms.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Belize"
+          },
+          {
+            "text": "The Great Blue Hole off Belize is a giant underwater sinkhole about 300 m (1,000 ft) across.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Great_Blue_Hole"
+          },
+          {
+            "text": "Belize's Cockscomb Basin is a sanctuary set up to protect jaguars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cockscomb_Basin_Wildlife_Sanctuary"
+          }
+        ]
+      },
+      {
+        "country": "ng",
+        "statements": [
+          {
+            "text": "Nigeria's Osun-Osogbo Sacred Grove is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Osun-Osogbo_Sacred_Grove"
+          },
+          {
+            "text": "Nigeria's flag is red and white.",
+            "fib": true,
+            "truth": "Nigeria's flag is green, white and green.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Nigeria"
+          },
+          {
+            "text": "Abuja replaced Lagos as Nigeria's capital in 1991.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Abuja"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "cv",
+        "statements": [
+          {
+            "text": "Cape Verde's islands were uninhabited when Portuguese sailors arrived in the 15th century.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cape_Verde"
+          },
+          {
+            "text": "Cape Verde's most famous singer, Cesária Évora, was known as the 'Queen of Fado'.",
+            "fib": true,
+            "truth": "Cesária Évora sang morna, Cape Verde's own music, and was nicknamed the 'Barefoot Diva'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ces%C3%A1ria_%C3%89vora"
+          },
+          {
+            "text": "Pico do Fogo, the volcano on Cape Verde's island of Fogo, erupted as recently as 2014.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pico_do_Fogo"
+          }
+        ]
+      },
+      {
+        "country": "gb",
+        "statements": [
+          {
+            "text": "Hadrian's Wall was built by the Romans across the north of England.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hadrian's_Wall"
+          },
+          {
+            "text": "William Shakespeare was born in Stratford-upon-Avon.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/William_Shakespeare"
+          },
+          {
+            "text": "Ben Nevis, the highest mountain in the UK, is in Wales.",
+            "fib": true,
+            "truth": "Ben Nevis is in Scotland.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Ben_Nevis"
+          }
+        ]
+      },
+      {
+        "country": "tm",
+        "statements": [
+          {
+            "text": "Merv, in Turkmenistan, was one of the great cities of the Silk Road.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Merv"
+          },
+          {
+            "text": "Turkmenistan's Akhal-Teke horses are known for their dull grey coats.",
+            "fib": true,
+            "truth": "Akhal-Teke horses are famous for the metallic shine of their coats.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Akhal-Teke"
+          },
+          {
+            "text": "Nisa, in Turkmenistan, was a major trading hub of the ancient Parthian Empire.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nisa,_Turkmenistan"
+          }
+        ]
+      },
+      {
+        "country": "er",
+        "statements": [
+          {
+            "text": "Eritrea's Dahlak Archipelago lies in the Red Sea, east of the port of Massawa.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Dahlak_Archipelago"
+          },
+          {
+            "text": "The Eritrean Railway was built in colonial times to link the port of Massawa with Asmara.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Eritrean_Railway"
+          },
+          {
+            "text": "Asmara, Eritrea's capital, lies on the coast.",
+            "fib": true,
+            "truth": "Asmara lies on a high plateau, about 2,325 m (7,628 ft) above sea level.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Asmara"
+          }
+        ]
+      },
+      {
+        "country": "se",
+        "statements": [
+          {
+            "text": "Sweden's flag is red with a white cross.",
+            "fib": true,
+            "truth": "Sweden's flag is blue with a yellow cross.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Sweden"
+          },
+          {
+            "text": "Sweden's Vasa warship sank on its first voyage in 1628 and was raised in 1961.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Vasa_(ship)"
+          },
+          {
+            "text": "Swedes celebrate Midsummer by dancing around a maypole.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Midsummer"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "tn",
+        "statements": [
+          {
+            "text": "Tunisia's Chott el Djerid is a huge salt lake in the Sahara.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Chott_el_Djerid"
+          },
+          {
+            "text": "Sidi Bou Said, near Tunis, is famous for its white houses with blue doors and windows.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sidi_Bou_Said"
+          },
+          {
+            "text": "Tunisia's flag is green with a white star.",
+            "fib": true,
+            "truth": "Tunisia's flag is red, with a white circle holding a red crescent and star.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Tunisia"
+          }
+        ]
+      },
+      {
+        "country": "be",
+        "statements": [
+          {
+            "text": "Belgium is a republic led by a president.",
+            "fib": true,
+            "truth": "Belgium is a kingdom with a king as head of state.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Belgium"
+          },
+          {
+            "text": "The historic centre of Bruges is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bruges"
+          },
+          {
+            "text": "The Grand-Place in Brussels is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Grand-Place"
+          }
+        ]
+      },
+      {
+        "country": "am",
+        "statements": [
+          {
+            "text": "Armenia became a Christian country only in the 1800s.",
+            "fib": true,
+            "truth": "In 301, Armenia became the first state in the world to adopt Christianity as its official religion.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Armenia"
+          },
+          {
+            "text": "Yerevan, Armenia's capital, is one of the world's oldest continuously inhabited cities.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Yerevan"
+          },
+          {
+            "text": "The world's oldest known leather shoe, about 5,500 years old, was found in a cave in Armenia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Areni-1_shoe"
+          }
+        ]
+      },
+      {
+        "country": "vu",
+        "statements": [
+          {
+            "text": "In land diving, a ritual on Vanuatu's Pentecost Island, men leap from tall wooden towers with vines tied to their ankles.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Land_diving"
+          },
+          {
+            "text": "Port Vila, Vanuatu's capital, is on the island of Tanna.",
+            "fib": true,
+            "truth": "Port Vila is on the island of Efate.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Port_Vila"
+          },
+          {
+            "text": "Vanuatu has one of the world's few underwater post offices.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mele_(island)"
+          }
+        ]
+      },
+      {
+        "country": "lr",
+        "statements": [
+          {
+            "text": "Liberia was founded in the 1800s as a settlement for freed African Americans.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Liberia"
+          },
+          {
+            "text": "Liberia's capital, Monrovia, is named after a local river.",
+            "fib": true,
+            "truth": "Monrovia is named after James Monroe, the fifth US president.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Monrovia"
+          },
+          {
+            "text": "Liberia's flag, with 11 stripes and a single star, closely resembles the flag of the United States.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Liberia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "bw",
+        "statements": [
+          {
+            "text": "Botswana's Okavango River floods into the Kalahari and spreads into a vast inland delta instead of reaching the sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Okavango_Delta"
+          },
+          {
+            "text": "Botswana's Makgadikgadi Pan is one of the largest salt flats in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Makgadikgadi_Pan"
+          },
+          {
+            "text": "Botswana's currency is called the rand.",
+            "fib": true,
+            "truth": "Botswana's currency is the pula, a Setswana word that means 'rain'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Botswana_pula"
+          }
+        ]
+      },
+      {
+        "country": "cz",
+        "statements": [
+          {
+            "text": "Prague's Charles Bridge is a modern steel bridge.",
+            "fib": true,
+            "truth": "Charles Bridge is a stone bridge, begun in 1357.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Charles_Bridge"
+          },
+          {
+            "text": "Český Krumlov, a castle town in Czechia, is a UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/%C4%8Cesk%C3%BD_Krumlov"
+          },
+          {
+            "text": "The sugar cube was invented in the Czech town of Dačice in 1843.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sugar_cube"
+          }
+        ]
+      },
+      {
+        "country": "in",
+        "statements": [
+          {
+            "text": "India's Kumbh Mela is one of the largest gatherings of people on Earth.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kumbh_Mela"
+          },
+          {
+            "text": "The wheel in the middle of India's flag is green.",
+            "fib": true,
+            "truth": "The wheel, the Ashoka Chakra, is navy blue.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_India"
+          },
+          {
+            "text": "Sohra, also called Cherrapunji, in India has often been called the wettest place on Earth.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sohra"
+          }
+        ]
+      },
+      {
+        "country": "ht",
+        "statements": [
+          {
+            "text": "Haiti's currency is called the peso.",
+            "fib": true,
+            "truth": "Haiti's currency is the gourde.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Haitian_gourde"
+          },
+          {
+            "text": "Pic la Selle is the highest mountain in Haiti.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pic_la_Selle"
+          },
+          {
+            "text": "Haitian Creole is the most widely spoken creole language in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Haitian_Creole"
+          }
+        ]
+      },
+      {
+        "country": "nr",
+        "statements": [
+          {
+            "text": "The 12-pointed star on Nauru's flag stands for the island's 12 original tribes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Nauru"
+          },
+          {
+            "text": "Nauru became independent in 1998.",
+            "fib": true,
+            "truth": "Nauru became independent in 1968.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nauru"
+          },
+          {
+            "text": "Nauru uses the Australian dollar.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nauru"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "ma",
+        "statements": [
+          {
+            "text": "As night falls, Jemaa el-Fnaa, the main square of Marrakesh, fills with dozens of food stalls.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jemaa_el-Fnaa"
+          },
+          {
+            "text": "Morocco's Atlas Mountains never get snow.",
+            "fib": true,
+            "truth": "Plenty of snow falls on the Atlas summits in winter.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Atlas_Mountains"
+          },
+          {
+            "text": "Casablanca's Hassan II Mosque has one of the tallest minarets in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hassan_II_Mosque"
+          }
+        ]
+      },
+      {
+        "country": "dk",
+        "statements": [
+          {
+            "text": "Smørrebrød, a Danish favourite, is a sweet cake.",
+            "fib": true,
+            "truth": "Smørrebrød is an open sandwich on buttered rye bread.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Sm%C3%B8rrebr%C3%B8d"
+          },
+          {
+            "text": "Copenhagen's Tivoli Gardens opened in 1843.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tivoli_Gardens"
+          },
+          {
+            "text": "The Øresund Bridge carries trains and cars across the sea between Denmark and Sweden.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/%C3%98resund_Bridge"
+          }
+        ]
+      },
+      {
+        "country": "kz",
+        "statements": [
+          {
+            "text": "Charyn Canyon in Kazakhstan is smaller than the Grand Canyon but said to be just as impressive.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Charyn_Canyon"
+          },
+          {
+            "text": "Kazakh eagle hunters train golden eagles to hunt foxes and hares.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Berkutchi"
+          },
+          {
+            "text": "Astana, Kazakhstan's capital, has always had the same name.",
+            "fib": true,
+            "truth": "Astana has had several names, including Akmola and Nur-Sultan.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Astana"
+          }
+        ]
+      },
+      {
+        "country": "ag",
+        "statements": [
+          {
+            "text": "Barbuda lies about 48 km (30 mi) north of Antigua.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Barbuda"
+          },
+          {
+            "text": "Cricket great Viv Richards was born in Antigua.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Viv_Richards"
+          },
+          {
+            "text": "The flag of Antigua and Barbuda shows a moon.",
+            "fib": true,
+            "truth": "The flag shows a rising sun.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Antigua_and_Barbuda"
+          }
+        ]
+      },
+      {
+        "country": "mh",
+        "statements": [
+          {
+            "text": "The Marshall Islands use their own currency, the Marshall pound.",
+            "fib": true,
+            "truth": "The Marshall Islands use the US dollar.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Marshall_Islands"
+          },
+          {
+            "text": "The Marshall Islands lie in the Pacific about halfway between Hawaii and Australia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Marshall_Islands"
+          },
+          {
+            "text": "Marshallese and English are the official languages of the Marshall Islands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Marshall_Islands"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "zw",
+        "statements": [
+          {
+            "text": "Zimbabwe takes its name from Great Zimbabwe, a medieval stone city in the country's south-east.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Zimbabwe"
+          },
+          {
+            "text": "Zimbabwe has three official languages.",
+            "fib": true,
+            "truth": "Zimbabwe's constitution recognises 16 official languages.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Zimbabwe"
+          },
+          {
+            "text": "Lake Kariba, shared by Zimbabwe and Zambia, is the world's largest artificial lake by volume.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Kariba"
+          }
+        ]
+      },
+      {
+        "country": "li",
+        "statements": [
+          {
+            "text": "Liechtenstein abolished its army in 1868.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Liechtenstein"
+          },
+          {
+            "text": "Liechtenstein uses the euro as its currency.",
+            "fib": true,
+            "truth": "Liechtenstein uses the Swiss franc.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Liechtenstein"
+          },
+          {
+            "text": "Liechtenstein is the world's smallest country to border two countries.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Liechtenstein"
+          }
+        ]
+      },
+      {
+        "country": "bt",
+        "statements": [
+          {
+            "text": "Bhutan measures its progress with 'Gross National Happiness'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gross_National_Happiness"
+          },
+          {
+            "text": "Bhutan's national animal is the snow leopard.",
+            "fib": true,
+            "truth": "Bhutan's national animal is the takin, a sturdy goat-antelope.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Takin"
+          },
+          {
+            "text": "Bhutan's Paro Taktsang, or Tiger's Nest, monastery clings to a cliff about 900 m (3,000 ft) above the valley.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Paro_Taktsang"
+          }
+        ]
+      },
+      {
+        "country": "fm",
+        "statements": [
+          {
+            "text": "On Yap, in Micronesia, giant stone discs called rai have long been used as money.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Rai_stones"
+          },
+          {
+            "text": "Palikir, on the island of Pohnpei, is the capital of Micronesia.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Palikir"
+          },
+          {
+            "text": "Kosrae, one of Micronesia's four states, is a flat coral atoll.",
+            "fib": true,
+            "truth": "Kosrae is a high volcanic island with steep, forested mountains.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kosrae"
+          }
+        ]
+      },
+      {
+        "country": "vc",
+        "statements": [
+          {
+            "text": "Bequia is the second-largest island in the Grenadines.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bequia"
+          },
+          {
+            "text": "All of the Grenadine islands belong to Saint Vincent and the Grenadines.",
+            "fib": true,
+            "truth": "The northern Grenadines belong to Saint Vincent and the Grenadines, and the southern ones to its neighbour Grenada.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Grenadines"
+          },
+          {
+            "text": "The Tobago Cays, in the Grenadines, are a marine park famous for sea turtles.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tobago_Cays"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "mg",
+        "statements": [
+          {
+            "text": "Madagascar's Avenue of the Baobabs is lined with giant baobab trees.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Avenue_of_the_Baobabs"
+          },
+          {
+            "text": "Antananarivo, Madagascar's capital, lies on the coast.",
+            "fib": true,
+            "truth": "Antananarivo lies in the central highlands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Antananarivo"
+          },
+          {
+            "text": "Madagascar's Tsingy de Bemaraha is a forest of sharp limestone pinnacles.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tsingy_de_Bemaraha_National_Park"
+          }
+        ]
+      },
+      {
+        "country": "hr",
+        "statements": [
+          {
+            "text": "Zagreb, Croatia's capital, has a Museum of Broken Relationships.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Museum_of_Broken_Relationships"
+          },
+          {
+            "text": "Croatia's flag is plain red and white.",
+            "fib": true,
+            "truth": "Croatia's flag is red, white and blue, with a red-and-white chequered shield.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Croatia"
+          },
+          {
+            "text": "Diocletian's Palace in Split was built for the Roman emperor Diocletian around the year 300.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Diocletian's_Palace"
+          }
+        ]
+      },
+      {
+        "country": "kr",
+        "statements": [
+          {
+            "text": "Gyeongbokgung in Seoul was the first royal palace of the Joseon dynasty.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gyeongbokgung"
+          },
+          {
+            "text": "Hallasan, on Jeju Island, is South Korea's highest mountain.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Hallasan"
+          },
+          {
+            "text": "South Korea's flag shows a single red sun.",
+            "fib": true,
+            "truth": "South Korea's flag shows a red and blue circle surrounded by four black trigrams.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_South_Korea"
+          }
+        ]
+      },
+      {
+        "country": "au",
+        "statements": [
+          {
+            "text": "Lake Hillier in Western Australia is naturally bright pink.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Hillier"
+          },
+          {
+            "text": "The Twelve Apostles are limestone stacks off Australia's Great Ocean Road.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/The_Twelve_Apostles_(Victoria)"
+          },
+          {
+            "text": "Australia's emu can fly short distances.",
+            "fib": true,
+            "truth": "The emu cannot fly.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Emu"
+          }
+        ]
+      },
+      {
+        "country": "kn",
+        "statements": [
+          {
+            "text": "Basseterre is the capital of Saint Kitts and Nevis.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Basseterre"
+          },
+          {
+            "text": "The St. Kitts Scenic Railway runs on tracks first built to carry sugar cane.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/St._Kitts_Scenic_Railway"
+          },
+          {
+            "text": "The flag of Saint Kitts and Nevis has no stars.",
+            "fib": true,
+            "truth": "The flag has two white stars on a black band.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Saint_Kitts_and_Nevis"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "mz",
+        "statements": [
+          {
+            "text": "Mozambique joined the Commonwealth in 1995, even though it was never a British colony.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mozambique"
+          },
+          {
+            "text": "Mozambique's Gorongosa National Park lies at the southern end of the Great Rift Valley.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Gorongosa_National_Park"
+          },
+          {
+            "text": "The Island of Mozambique was named after the country.",
+            "fib": true,
+            "truth": "It is the other way round: the country takes its name from the Island of Mozambique.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Island_of_Mozambique"
+          }
+        ]
+      },
+      {
+        "country": "my",
+        "statements": [
+          {
+            "text": "Malaysia's Batu Caves are reached by a staircase of 272 steps.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Batu_Caves"
+          },
+          {
+            "text": "Kinabalu Park, home to Malaysia's highest mountain, was the country's first UNESCO World Heritage Site.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Kinabalu_Park"
+          },
+          {
+            "text": "Malaysia's king is chosen for life.",
+            "fib": true,
+            "truth": "Malaysia's king is chosen for five years from among the rulers of nine states.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Yang_di-Pertuan_Agong"
+          }
+        ]
+      },
+      {
+        "country": "de",
+        "statements": [
+          {
+            "text": "Cologne Cathedral took more than 600 years to finish.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cologne_Cathedral"
+          },
+          {
+            "text": "The Brothers Grimm published their first collection of folk tales in 1812.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Brothers_Grimm"
+          },
+          {
+            "text": "The Berlin Wall fell in 1999.",
+            "fib": true,
+            "truth": "The Berlin Wall fell in 1989.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Berlin_Wall"
+          }
+        ]
+      },
+      {
+        "country": "cl",
+        "statements": [
+          {
+            "text": "Valparaíso in Chile is famous for its colourful hillside houses and old funicular lifts.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Valpara%C3%ADso"
+          },
+          {
+            "text": "Chilean poet Pablo Neruda won the Nobel Prize in Literature in 1971.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pablo_Neruda"
+          },
+          {
+            "text": "Chile's flag has two stars.",
+            "fib": true,
+            "truth": "Chile's flag has a single white star.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Chile"
+          }
+        ]
+      },
+      {
+        "country": "ni",
+        "statements": [
+          {
+            "text": "Cerro Negro, which first appeared in 1850, is the youngest volcano in Central America.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Cerro_Negro"
+          },
+          {
+            "text": "Nicaragua's Corn Islands lie in the Pacific Ocean.",
+            "fib": true,
+            "truth": "The Corn Islands lie in the Caribbean Sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Corn_Islands"
+          },
+          {
+            "text": "Lake Nicaragua is the largest freshwater lake in Central America.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Nicaragua"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rounds": [
+      {
+        "country": "mu",
+        "statements": [
+          {
+            "text": "Mauritius uses the euro as its currency.",
+            "fib": true,
+            "truth": "Mauritius uses its own currency, the Mauritian rupee.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mauritian_rupee"
+          },
+          {
+            "text": "Mauritius is the only country in Africa where Hinduism is the most practised religion.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mauritius"
+          },
+          {
+            "text": "The Seven Coloured Earths at Chamarel in Mauritius get their colours from cooled volcanic rock.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Chamarel"
+          }
+        ]
+      },
+      {
+        "country": "fr",
+        "statements": [
+          {
+            "text": "The Tour de France is a bike race held every summer.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tour_de_France"
+          },
+          {
+            "text": "The Channel Tunnel links France and the United Kingdom under the sea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Channel_Tunnel"
+          },
+          {
+            "text": "France's flag has red, white and blue horizontal stripes.",
+            "fib": true,
+            "truth": "France's flag has vertical bands of blue, white and red.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_France"
+          }
+        ]
+      },
+      {
+        "country": "bh",
+        "statements": [
+          {
+            "text": "Bahrain is an island country made up of more than 30 islands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bahrain"
+          },
+          {
+            "text": "Bahrain's 'Tree of Life' is a mesquite tree about 400 years old, growing alone in the desert.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tree_of_Life_(Bahrain)"
+          },
+          {
+            "text": "Bahrain's flag is blue and white.",
+            "fib": true,
+            "truth": "Bahrain's flag is red and white, with a zigzag edge.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Bahrain"
+          }
+        ]
+      },
+      {
+        "country": "mx",
+        "statements": [
+          {
+            "text": "Mexico's flag shows a lion holding a sword.",
+            "fib": true,
+            "truth": "Mexico's flag shows an eagle on a cactus, eating a snake.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Mexico"
+          },
+          {
+            "text": "Mariachi music, from Mexico, is on UNESCO's list of intangible cultural heritage.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mariachi"
+          },
+          {
+            "text": "Wrestlers in Mexico's lucha libre wear colourful masks.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Lucha_libre"
+          }
+        ]
+      },
+      {
+        "country": "pg",
+        "statements": [
+          {
+            "text": "Mount Wilhelm is the highest mountain in Papua New Guinea.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Wilhelm"
+          },
+          {
+            "text": "Papua New Guinea's Goroka Show is a car show.",
+            "fib": true,
+            "truth": "The Goroka Show is a festival where many tribal groups gather in traditional dress.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Goroka_Show"
+          },
+          {
+            "text": "Tok Pisin is one of Papua New Guinea's official languages.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Tok_Pisin"
           }
         ]
       }
