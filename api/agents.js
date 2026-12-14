@@ -153,6 +153,13 @@ function digest(stats) {
   if (hard.length) lines.push(`Hardest puzzles (all time, 3+ players): ${hard.map((p) => `${p.g} #${p.puzzle} avg ${p.avg}% (${p.plays} players)`).join('; ')}.`);
   if (s.accounts) lines.push(`Accounts: ${s.accounts.total} total, ${s.accounts.signups} new in range, ${s.accounts.activeSignedIn} signed-in players.`);
   if (s.reach) lines.push(`Retention: ${s.reach.remindersTurnedOn} reminders turned on, ${s.reach.remindersSent} reminders sent, ${s.reach.streakEmailsSent} streak emails, ${s.reach.devicesWithReminders} devices with reminders, ${s.reach.emailOptIns} email opt-ins.`);
+  if (s.reach) {
+    const fails = Object.entries(s.reach.pushFailures || {});
+    const run = s.reach.lastReminderRun;
+    lines.push(
+      `Push health: ${fails.length ? `refused sends ${fails.map(([c, n]) => `${c}×${n}`).join(', ')}` : 'no refused sends'}; ${run ? `last reminder run ${run.at} (${run.checked} devices, ${run.due} due, ${run.sent} sent, ${run.failed} failed)` : 'no reminder run recorded'}${s.reach.cronRefused ? `; cron refused ${s.reach.cronRefused.at}: ${s.reach.cronRefused.why}` : ''}.`,
+    );
+  }
   if (s.sources?.length) {
     lines.push('Top sources (source|campaign: new visitors, player-days, sign-ups, day-1 return % of cohort, week-1 return % of cohort):');
     for (const r of s.sources.slice(0, 12))

@@ -144,6 +144,33 @@ test.describe('friends', () => {
     expect(problems).toEqual([]);
   });
 
+  test("a nudge that didn't reach their phone says why, and Send a message goes from your own phone", async ({ page, context, problems }, info) => {
+    const fake = await fakeAccount(page, {
+      friends: [{ id: 'idle-uid-002', name: 'priya_maps', display: 'Priya', streak: 6, sday: localDay(-1), today: {}, nudgeable: true, nudged: false, nudgeReply: { delivered: false, why: 'phone' } }],
+    });
+    if (info.project.name === 'iphone') {
+      await page.addInitScript(() => {
+        (window as unknown as { shared: unknown[] }).shared = [];
+        Object.defineProperty(Navigator.prototype, 'share', { configurable: true, value: (d: unknown) => ((window as unknown as { shared: unknown[] }).shared.push(d), Promise.resolve()) });
+      });
+    } else await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/friends');
+    const priya = page.locator('#fr-today .fr-li').filter({ hasText: 'Priya' });
+    await priya.getByRole('button', { name: 'Nudge Priya to play today' }).click();
+    const status = priya.locator('.fr-status');
+    await expect(status).toContainText('Priya’s phone didn’t take the nudge.');
+    await status.getByRole('button', { name: 'Send a message' }).click();
+    if (info.project.name === 'iphone') {
+      await expect(status).toHaveText('Sent from your phone.');
+      expect(await page.evaluate(() => (window as unknown as { shared: { text: string }[] }).shared.map((s) => s.text))).toEqual([expect.stringContaining('?src=nudge&c=share')]);
+    } else {
+      await expect(status).toHaveText('A message is copied. Paste it to them.');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('?src=nudge&c=share');
+    }
+    expect(callsTo(fake, 'nudge')).toHaveLength(1);
+    expect(problems).toEqual([]);
+  });
+
   test("tapping a friend opens their profile, and it can remove them after asking", async ({ page, problems }) => {
     const fake = await fakeAccount(page, {
       friends: [

@@ -17,7 +17,7 @@
 import { randomBytes } from 'node:crypto';
 import { pipeline } from './redis.js';
 import { allow, json, decryptEmail } from './auth.js';
-import { devicesOf, sendTo, pushReady } from './push.js';
+import { devicesOf, sendResult, pushReady } from './push.js';
 import { mailReady, sendNudgeEmail, nudgeMailOk } from './mail.js';
 import { COUNTRY_CODES } from './countries.js';
 
@@ -524,6 +524,8 @@ export const friendActions = {
     // A friend can be nudged by many people: at most 5 notifications a day reach them.
     const [[streak, sday, news, enc, newsV], got] = await pipeline([['HMGET', `acct:user:${body.id}`, 'streak', 'sday', 'news', 'enc', 'newsV'], ['INCR', `nudged:${body.id}:${body.day}`], ['EXPIRE', `nudged:${body.id}:${body.day}`, 172_800]]).then((r) => [r[0], r[1]]);
     let sent = 0;
+    let phones = 0;
+    let keysRefused = false;
     if (Number(got) <= 5 && pushReady()) {
       const alive = sday && dayAfter(sday) >= body.day && Number(streak) >= 2;
       const payload = {
@@ -532,7 +534,13 @@ export const friendActions = {
         url: '/?src=push&c=nudge',
         tag: `nudge-${user.uid}`,
       };
-      for (const id of await devicesOf(body.id)) if (await sendTo(id, payload)) sent++;
+      const ids = await devicesOf(body.id);
+      phones = ids.length;
+      for (const id of ids) {
+        const r = await sendResult(id, payload);
+        if (r.ok) sent++;
+        else if (r.keys) keysRefused = true;
+      }
     }
     // No phone reached: friends who ticked emails about friend nudges get one nudge email a day
     // instead. The lock uses the server's date, so a browser can't ask for more by changing the day.
@@ -546,7 +554,10 @@ export const friendActions = {
         else await pipeline([['DEL', `mail:nudge:${body.id}:${mailDay}`]]);
       }
     }
-    return json(200, { ok: true, delivered: sent > 0 });
+    // Why it didn't arrive, so the button can say so: too many nudges for them today, our own push
+    // keys refused (not their fault), their phone turned it down, or nothing to send it to.
+    const why = sent ? null : Number(got) > 5 ? 'limit' : keysRefused ? 'server' : phones ? 'phone' : 'none';
+    return json(200, { ok: true, delivered: sent > 0, ...(why ? { why } : {}) });
   },
 };
 

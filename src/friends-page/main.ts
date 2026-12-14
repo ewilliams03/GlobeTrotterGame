@@ -17,6 +17,7 @@ import { streakNow } from '../shared/streak';
 import { dayKey } from '../shared/daily';
 import { haptic } from '../shared/haptics';
 import { shareNudge, nudgeShareNote } from '../shared/share';
+import { nudgeNote } from './nudge';
 import { refreshTabFace } from '../shared/nav';
 import { el, button, errText, uiIcon, iconButton, row, group, appBar, statusLine } from '../account/ui';
 import { openFriend } from './profile';
@@ -320,7 +321,7 @@ async function signedIn(who: Me) {
           const res = await nudge(f.id, day);
           f.nudged = true;
           b.textContent = 'Nudged';
-          status.textContent = res.delivered ? 'Sent.' : 'Nudged. They can’t be reached today.';
+          nudgeNote(status, res, r.name);
         } catch (err) {
           if (err instanceof ApiError && err.status === 409) b.textContent = 'Nudged';
           else {

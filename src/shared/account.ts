@@ -420,7 +420,7 @@ export const inviteCode = (rotate = false) => api<{ code: string }>('invite', ro
 export const invitePreview = (code: string) => api<{ name: string; self: boolean; avatar?: string | null }>('invitePreview', { code });
 export const addFriend = (code: string) => api<{ ok: boolean; name: string; already?: boolean }>('addFriend', { code });
 export const removeFriend = (id: string) => api<{ ok: boolean }>('removeFriend', { id });
-export const nudge = (id: string, day: string) => api<{ ok: boolean; delivered: boolean }>('nudge', { id, day });
+export const nudge = (id: string, day: string) => api<{ ok: boolean; delivered: boolean; why?: 'limit' | 'server' | 'phone' | 'none' }>('nudge', { id, day });
 export const searchPlayers = (q: string) => api<{ results: SearchResult[] }>('search', { q }).then((r) => r.results ?? []);
 export const requestFriend = (username: string) => api<{ ok: boolean; state: 'sent' | 'friend' }>('requestFriend', { username });
 export const acceptFriend = (id: string) => api<{ ok: boolean; name: string }>('acceptFriend', { id });

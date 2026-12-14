@@ -1,4 +1,4 @@
-// The landing magnet (scroll snap at the edge of the first screen only), the countries-trotted
+// Home scrolling (normal, no snapping), the countries-trotted
 // section on Profile, and your own places drawn on the home globe.
 // /api/account is a fake server (tests/fake-account.ts); nothing real is touched.
 import type { Page } from '@playwright/test';
@@ -13,54 +13,37 @@ const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
 const todayRest = (page: Page) =>
   page.evaluate(() => Math.round(document.getElementById('today')!.getBoundingClientRect().top + window.scrollY - document.querySelector('.site-header')!.getBoundingClientRect().height));
 
-test.describe('landing magnet', () => {
-  test('only the top of the page and the start of Today are snap points', async ({ page, problems }) => {
+test.describe('home scrolling', () => {
+  test('nothing on the home page snaps', async ({ page, problems }) => {
     await signedOut(page);
     await page.goto('/');
     await expect(page.locator('#globe .globe-land')).toHaveAttribute('d', /M/);
-    // "y" alone is "y proximity" (proximity is the default strictness).
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toMatch(/^y( proximity)?$/);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none');
     const snapping = await page.evaluate(() =>
       [...document.querySelectorAll('body *')].filter((e) => !['none', ''].includes(getComputedStyle(e).scrollSnapAlign)).map((e) => e.id || e.className),
     );
-    expect(snapping).toEqual(['hero wrap', 'today']);
+    expect(snapping).toEqual([]);
     expect(problems).toEqual([]);
   });
 
-  test('a small nudge settles back on the globe; the game list below scrolls freely', async ({ page, problems }) => {
+  test('the page stays where you leave it, near the globe, near Today and down the list', async ({ page, problems }) => {
     await signedOut(page);
     await page.goto('/');
     await expect(page.locator('#departures .route')).toHaveCount(9);
     const rest = await todayRest(page);
-    await scrollTo(page, 60);
-    await expect.poll(() => scrollY(page)).toBe(0);
-    // Once on Today and below: nothing pulls the page anywhere, not back up and not toward the footer.
     const max = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-    // (The last few pixels above the very end may settle onto the end; that's the browser, not the magnet.)
-    for (const target of [rest + 60, rest + 360, Math.round((rest + 360 + max) / 2)].filter((t) => t <= max - 120)) {
+    for (const target of [60, rest - 100, rest + 60, rest + 360].filter((t) => t > 0 && t <= max - 120)) {
       await scrollTo(page, target);
       await page.waitForTimeout(400);
-      expect(Math.abs((await scrollY(page)) - target)).toBeLessThanOrEqual(2);
+      expect(Math.abs((await scrollY(page)) - target), `rests at ${target}`).toBeLessThanOrEqual(2);
     }
     expect(problems).toEqual([]);
   });
 
-  test('a deliberate scroll glides on to the start of Today', async ({ page, problems }) => {
+  test('the Today link lands under the header', async ({ page, problems }) => {
     await signedOut(page);
-    await page.goto('/');
-    await expect(page.locator('#departures .route')).toHaveCount(9);
-    const rest = await todayRest(page);
-    await scrollTo(page, rest - 100);
-    await expect.poll(() => scrollY(page)).toBe(rest);
-    expect(problems).toEqual([]);
-  });
-
-  test('the Today link lands under the header, and reduced motion turns the magnet off', async ({ page, problems }) => {
-    await signedOut(page);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/#today');
     await expect(page.locator('#departures .route')).toHaveCount(9);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType)).toBe('none');
     await page.evaluate(() => document.getElementById('today')!.scrollIntoView());
     const header = await page.locator('.site-header').boundingBox();
     const today = await page.locator('#today').boundingBox();

@@ -30,7 +30,17 @@ interface Stats {
   devices: Record<string, number>;
   games: Game[];
   accounts?: { total: number; signups: number; signins: number; activeSignedIn: number };
-  reach?: { remindersTurnedOn: number; remindersSent: number; streakEmailsSent: number; devicesWithReminders: number; emailOptIns: number };
+  reach?: {
+    remindersTurnedOn: number;
+    remindersSent: number;
+    streakEmailsSent: number;
+    devicesWithReminders: number;
+    emailOptIns: number;
+    /** Sends the push services refused, by reply code ("keys": our own keys were refused). */
+    pushFailures?: Record<string, number>;
+    lastReminderRun?: { at: string; checked: number; due: number; sent: number; failed: number } | null;
+    cronRefused?: { at: string; why: string } | null;
+  };
   sources?: { source: string; campaign: string; newVisitors: number; playerDays: number; signups: number; day1Return: number | null; week1Return: number | null; cohort1: number; cohort7: number }[];
 }
 
@@ -148,6 +158,24 @@ function ranked(target: HTMLElement, obj: Record<string, number>, label: (k: str
 }
 
 /* ---------- Render ---------- */
+/** "OK" or what is wrong with notifications: refused sends, or the daily run not happening. */
+function pushHealth(r: NonNullable<Stats['reach']>): string {
+  const failed = Object.values(r.pushFailures ?? {}).reduce((a, b) => a + b, 0);
+  if (r.cronRefused && (!r.lastReminderRun || r.cronRefused.at > r.lastReminderRun.at)) return 'Cron refused';
+  if (failed) return `${fmt(failed)} failed`;
+  return r.lastReminderRun ? 'OK' : 'No run yet';
+}
+function pushHealthNote(r: NonNullable<Stats['reach']>): string {
+  const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const parts: string[] = [];
+  if (r.cronRefused && (!r.lastReminderRun || r.cronRefused.at > r.lastReminderRun.at)) parts.push(`${when(r.cronRefused.at)}: ${r.cronRefused.why}`);
+  const codes = Object.entries(r.pushFailures ?? {});
+  if (codes.length) parts.push(`refused: ${codes.map(([c, n]) => `${c === 'keys' ? 'our keys' : c === '0' ? 'no reply' : `code ${c}`} ×${n}`).join(', ')}`);
+  const run = r.lastReminderRun;
+  parts.push(run ? `last run ${when(run.at)}: ${run.due} due, ${run.sent} sent${run.failed ? `, ${run.failed} failed` : ''}` : 'the daily reminder run hasn’t reported yet');
+  return parts.join('; ');
+}
+
 function kpi(label: string, value: string, note = '') {
   const d = h('div', 'ad-kpi');
   d.append(h('p', 'ad-kpi-label', label), h('p', 'ad-kpi-value', value));
@@ -185,6 +213,7 @@ function render(s: Stats) {
       kpi('Reminders on', fmt(reach.devicesWithReminders), `devices now; ${fmt(reach.remindersTurnedOn)} turned on ${days === 1 ? 'today' : 'in this range'}`),
       kpi('Reminders sent', fmt(reach.remindersSent), `plus ${fmt(reach.streakEmailsSent)} streak emails`),
       kpi('Email opt-ins', fmt(reach.emailOptIns), 'on the news list now'),
+      kpi('Push health', pushHealth(reach), pushHealthNote(reach)),
     );
   columns($('chart-signups'), s.series, (d) => d.signups ?? 0, 'new accounts');
 

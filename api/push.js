@@ -6,11 +6,12 @@
 //   POST ?a=subscribe     { sub, tz, last, streak }  -> { id }
 //   POST ?a=played        { id, last, streak }
 //   POST ?a=unsubscribe   { id }
+//   POST ?a=test          { id }  -> { sent, status }  one notification now, to show reminders work
 //   GET  ?a=remind        Vercel Cron only (Authorization: Bearer CRON_SECRET)
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { pipeline, redisReady, dayKey, TTL } from './_lib/redis.js';
 import { currentUser, sameOrigin, json, readJson, allow, ipKey } from './_lib/auth.js';
-import { pushReady, cleanSubscription, sendTo, forget } from './_lib/push.js';
+import { pushReady, vapidPublicKey, cleanSubscription, sendResult, forget } from './_lib/push.js';
 import { streakEmails, retryNewsSync } from './_lib/mail.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,7 +38,7 @@ const streakOf = (v) => Math.max(0, Math.min(5000, Math.round(Number(v) || 0)));
 const actions = {
   async key() {
     if (!pushReady()) return json(503, { error: 'Reminders are not available yet.' });
-    return json(200, { key: process.env.VAPID_PUBLIC_KEY }, { 'cache-control': 'public, max-age=3600' });
+    return json(200, { key: vapidPublicKey() }, { 'cache-control': 'public, max-age=3600' });
   },
 
   async subscribe(request, body) {
@@ -79,6 +80,22 @@ const actions = {
     return json(200, { ok: true });
   },
 
+  /** A notification right now: sent when reminders are turned on, and from Settings on request. */
+  async test(request, body) {
+    if (!pushReady()) return json(503, { error: 'Reminders are not available yet.' });
+    if (!ID.test(String(body.id))) return json(400, { error: 'Bad request.' });
+    const [exists] = await pipeline([['EXISTS', `push:dev:${body.id}`]]);
+    if (!Number(exists)) return json(404, { error: 'Reminders are off on this device.' });
+    if (!(await allow('push-test', body.id, 5, 3600))) return json(429, { error: "That's enough tests for now. Try again in an hour." });
+    const r = await sendResult(body.id, {
+      title: 'Reminders are on',
+      body: "This is how Trotle reminds you in the evening on days you haven't played.",
+      url: '/',
+      tag: 'trotle-test',
+    });
+    return json(200, { sent: r.ok, status: r.status, ...(r.keys ? { keys: true } : {}) });
+  },
+
   /**
    * Daily streak reminder. Vercel Cron calls this four times a day (every 6 hours); each device
    * is reminded in the run that lands in its own late afternoon or evening (4pm to 10pm), at most
@@ -89,7 +106,16 @@ const actions = {
     const m = /^Bearer (.+)$/.exec(request.headers.get('authorization') || '');
     const got = Buffer.from(m ? m[1] : '');
     const exp = Buffer.from(want);
-    if (exp.length < 16 || got.length !== exp.length || !timingSafeEqual(got, exp)) return json(401, { error: 'Unauthorized.' });
+    if (exp.length < 16 || got.length !== exp.length || !timingSafeEqual(got, exp)) {
+      // Our own setup problem (no CRON_SECRET, or one too short to accept) is noted for the
+      // dashboard, so it doesn't fail in silence. A mismatch is what any outsider sends: not noted.
+      if (exp.length < 16 && /vercel-cron/i.test(request.headers.get('user-agent') || '')) {
+        const why = !want ? 'CRON_SECRET is not set' : 'CRON_SECRET is under 16 characters';
+        console.error(`remind: cron call refused: ${why}`);
+        await pipeline([['SET', 'push:cronrefused', JSON.stringify({ at: new Date().toISOString(), why }), 'EX', 7 * 86_400]]).catch(() => {});
+      }
+      return json(401, { error: 'Unauthorized.' });
+    }
     // Push reminders need the VAPID keys; streak emails (below) need MAIL_ADDRESS. Either can run alone.
     const [ids = []] = pushReady() ? await pipeline([['SMEMBERS', 'push:devs']]) : [[]];
     const list = Array.isArray(ids) ? ids : [];
@@ -115,25 +141,34 @@ const actions = {
     });
     if (gone.length) await pipeline([['SREM', 'push:devs', ...gone]]);
     let sent = 0;
+    let failed = 0;
     // A few at a time, so a long list finishes well inside the function's time limit.
     for (let i = 0; i < due.length; i += 20) {
       const results = await Promise.all(
         due.slice(i, i + 20).map(async ({ id, today, n }) => {
           // Claim the send first: a cron run delivered twice must not remind anyone twice.
           const [claim] = await pipeline([['SET', `push:sent:${id}:${today}`, '1', 'NX', 'EX', 172_800]]);
-          if (claim !== 'OK') return false;
+          if (claim !== 'OK') return 'skip';
           const body = n >= 2 ? `Your ${n}-day streak ends at midnight. Today's puzzles take a few minutes.` : "Play today to make it a 2-day streak. Today's puzzles are ready.";
-          const ok = await sendTo(id, { title: n >= 2 ? `Keep your ${n}-day streak` : 'Keep your streak going', body, url: '/?src=push&c=streak', tag: 'streak' });
+          const { ok } = await sendResult(id, { title: n >= 2 ? `Keep your ${n}-day streak` : 'Keep your streak going', body, url: '/?src=push&c=streak', tag: 'streak' });
           if (ok) await pipeline([['HSET', `push:dev:${id}`, 'reminded', today]]);
-          return ok;
+          return ok ? 'sent' : 'failed';
         }),
       );
-      sent += results.filter(Boolean).length;
+      sent += results.filter((r) => r === 'sent').length;
+      failed += results.filter((r) => r === 'failed').length;
     }
-    await pipeline([['INCRBY', `d:${dayKey()}:pushsent`, sent], ['EXPIRE', `d:${dayKey()}:pushsent`, TTL]]);
+    // Counts only: proof on the dashboard that the daily run happened and what it did.
+    const run = { at: new Date().toISOString(), checked: list.length, due: due.length, sent, failed };
+    console.log(`remind: checked ${run.checked}, due ${run.due}, sent ${sent}, failed ${failed}`);
+    await pipeline([
+      ['INCRBY', `d:${dayKey()}:pushsent`, sent],
+      ['EXPIRE', `d:${dayKey()}:pushsent`, TTL],
+      ['SET', 'push:lastrun', JSON.stringify(run), 'EX', 7 * 86_400],
+    ]);
     const emails = await streakEmails();
     const listFixes = await retryNewsSync().catch(() => 0);
-    return json(200, { ok: true, checked: list.length, due: due.length, sent, emails, listFixes });
+    return json(200, { ok: true, checked: list.length, due: due.length, sent, failed, emails, listFixes });
   },
 };
 

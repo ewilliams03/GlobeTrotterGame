@@ -12,6 +12,8 @@ export interface FakeFriend {
   today: Record<string, number>;
   nudgeable: boolean;
   nudged: boolean;
+  /** What the server says when this friend is nudged (default: it reached their phone). */
+  nudgeReply?: { delivered: boolean; why?: 'limit' | 'server' | 'phone' | 'none' };
   countries?: string[];
   fav?: string | null;
   fact?: string | null;
@@ -147,7 +149,7 @@ export async function fakeAccount(page: Page, init: Partial<Fake> = {}): Promise
       case 'nudge': {
         const f = fake.friends.find((x) => x.id === body?.id);
         if (f) f.nudged = true;
-        return route.fulfill(reply(200, { ok: true, delivered: true }));
+        return route.fulfill(reply(200, { ok: true, ...(f?.nudgeReply ?? { delivered: true }) }));
       }
       case 'search': {
         const q = String(body?.q ?? '').toLowerCase();

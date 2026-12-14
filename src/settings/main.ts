@@ -8,7 +8,7 @@ import {
   me, signOut, deleteAccount, downloadData, setEmailPrefs, addPasskey, removePasskeys, passkeysAvailable, biometricName, isCancel, accountsEnabled, signedInHint,
   type Me,
 } from '../shared/account';
-import { reminderState, turnOn, turnOff, pushKey } from '../shared/reminders';
+import { reminderState, turnOn, turnOff, pushKey, sendTest, testNote } from '../shared/reminders';
 import { soundOn, setSound, sound } from '../shared/sound';
 import { optedOut, setOptOut, gpc } from '../shared/visitor';
 import { clearAll, remove } from '../shared/storage';
@@ -86,7 +86,7 @@ async function render(fresh = false) {
   /* ----- Notifications and emails ----- */
   const notify: HTMLElement[] = [];
   const remind = await reminderRow();
-  if (remind) notify.push(remind);
+  if (remind) notify.push(...remind);
   if (signedIn && who) {
     const msg = statusLine();
     const sw = switchRow({
@@ -234,12 +234,12 @@ async function accountGroup(who: Me): Promise<HTMLElement> {
 }
 
 /* ---------- Streak reminders on this device ---------- */
-async function reminderRow(): Promise<HTMLElement | null> {
+async function reminderRow(): Promise<HTMLElement[] | null> {
   const state = reminderState();
   if (state === 'unsupported') return null;
   if (!(await pushKey())) return null; // not set up on the server yet
   if (state === 'install-first') {
-    return row({
+    return [row({
       title: 'Streak reminders',
       sub: 'On iPhone, these work from the Home Screen app.',
       chevron: true,
@@ -256,29 +256,62 @@ async function reminderRow(): Promise<HTMLElement | null> {
         s.onClose(() => s.dialog.remove());
         s.open();
       },
-    });
+    })];
   }
+  const subText = state === 'blocked' ? 'Notifications are blocked for Trotle. Allow them in your browser or phone settings.' : 'One evening reminder, only on days you haven’t played.';
+  // While reminders are on: a test notification on demand, to check they still reach this device.
+  const test = row({
+    title: 'Send a test notification',
+    sub: 'Check reminders reach this device',
+    onClick: async () => {
+      haptic.tap();
+      const btn = test.querySelector('button');
+      if (btn) btn.disabled = true;
+      const sub = test.querySelector('.lg-sub');
+      try {
+        const r = await sendTest();
+        if (sub) sub.textContent = r.sent ? 'Sent. It should arrive in a few seconds.' : testNote(r);
+      } catch (err) {
+        if (err instanceof Error && /off on this device/.test(err.message)) {
+          // The server forgot this device (60 quiet days, or its push address went away): show it off.
+          await turnOff();
+          sw.input.checked = false;
+          sw.sub.textContent = 'Reminders were off on this device. Turn them on again to get them.';
+          test.hidden = true;
+        } else if (sub) sub.textContent = errText(err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    },
+  });
+  test.hidden = state !== 'on';
   const sw = switchRow({
     id: 'st-remind',
     title: 'Streak reminders',
-    sub: state === 'blocked' ? 'Notifications are blocked for Trotle. Allow them in your browser or phone settings.' : 'One evening reminder, only on days you haven’t played.',
+    sub: subText,
     checked: state === 'on',
     disabled: state === 'blocked',
     onChange: async (want, input) => {
       input.disabled = true;
       try {
-        if (want) await turnOn();
-        else await turnOff();
+        if (want) {
+          const r = await turnOn();
+          sw.sub.textContent = testNote(r);
+        } else {
+          await turnOff();
+          sw.sub.textContent = subText;
+        }
         haptic.select();
       } catch (err) {
         sw.sub.textContent = errText(err);
       } finally {
         input.checked = reminderState() === 'on';
         input.disabled = reminderState() === 'blocked';
+        test.hidden = reminderState() !== 'on';
       }
     },
   });
-  return sw.li;
+  return [sw.li, test];
 }
 
 /* ---------- Privacy and data ---------- */

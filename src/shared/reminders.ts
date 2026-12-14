@@ -26,7 +26,7 @@ export function reminderState(): ReminderState {
   return load<PushState | null>(KEY, null) && Notification.permission === 'granted' ? 'on' : 'off';
 }
 
-async function post(action: string, body: unknown) {
+async function post<T = { id?: string }>(action: string, body: unknown): Promise<T> {
   const res = await fetch(`/api/push?a=${action}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -35,7 +35,7 @@ async function post(action: string, body: unknown) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || "Couldn't turn on reminders. Please try again.");
-  return data as { id?: string };
+  return data as T;
 }
 
 const b64ToBytes = (b64: string) => {
@@ -64,8 +64,35 @@ export function pushKey(): Promise<string | null> {
   return keyPromise;
 }
 
-/** Ask for permission, subscribe and register this device. Must run from a tap. */
-export async function turnOn(): Promise<void> {
+/** What the server's test notification did: sent, or the push service's refusal code. */
+export interface TestResult {
+  sent: boolean;
+  status?: number;
+  /** The server's own keys were refused (an owner fix, not the player's). */
+  keys?: boolean;
+}
+
+/** Send this device a notification now, so the player can see reminders work. */
+export async function sendTest(): Promise<TestResult> {
+  const st = load<PushState | null>(KEY, null);
+  if (!st) throw new Error('Reminders are off on this device.');
+  return post<TestResult>('test', { id: st.id });
+}
+
+/** One line on how the test went. */
+export function testNote(r: TestResult | null): string {
+  if (!r) return 'Reminders are on.';
+  if (r.sent) return 'Done. A test notification is on its way.';
+  if (r.keys) return 'Reminders are on, but Trotle couldn’t send a test notification. Please try again later.';
+  return `Reminders are on, but this device didn’t accept a test notification${r.status ? ` (error ${r.status})` : ''}. Try turning them off and on again.`;
+}
+
+/**
+ * Ask for permission, subscribe and register this device, then send a test notification so the
+ * player sees it work straight away. Must run from a tap. Resolves to the test's result (null if
+ * the test couldn't be asked for; reminders are on either way).
+ */
+export async function turnOn(): Promise<TestResult | null> {
   // The permission prompt must come straight from the tap (iPhone refuses it after any wait).
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new Error(permission === 'denied' ? 'Notifications are blocked for this site. You can allow them in your settings.' : 'Reminders stay off.');
@@ -76,6 +103,7 @@ export async function turnOn(): Promise<void> {
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }));
   const { id } = await post('subscribe', { sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, last: lastPlayed(), streak: streakNow().current });
   if (id) save(KEY, { id } satisfies PushState);
+  return id ? sendTest().catch(() => null) : null;
 }
 
 export async function turnOff(): Promise<void> {
@@ -185,10 +213,9 @@ export function reminderControl(pitch = "Get a reminder before your streak ends.
     btn.disabled = true;
     status.textContent = '';
     try {
-      if (s === 'on') await turnOff();
-      else await turnOn();
+      const test = s === 'on' ? (await turnOff(), null) : await turnOn();
       draw(reminderState());
-      if (reminderState() === 'on') status.textContent = 'Done. See you tomorrow.';
+      if (reminderState() === 'on') status.textContent = testNote(test);
     } catch (e) {
       draw(reminderState());
       status.textContent = e instanceof Error ? e.message : "Couldn't change reminders.";

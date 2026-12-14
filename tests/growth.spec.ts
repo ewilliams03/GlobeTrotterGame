@@ -1,6 +1,7 @@
 // Growth features: where players come from (outreach tracking).
 import { test, expect, editState } from './helpers';
 import type { Page, Request } from '@playwright/test';
+import { fakeAccount } from './fake-account';
 
 /** Answer /api/track like the server: views get { eu }, everything else 204. Collects every event. */
 async function fakeTrack(page: Page, eu: boolean) {
@@ -265,6 +266,7 @@ test.describe('streaks', () => {
       }
       calls.push({ action, body });
       if (action === 'key') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: `B${'A'.repeat(86)}` }) });
+      if (action === 'test') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ sent: true, status: 201 }) });
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'a'.repeat(32) }) });
     });
     await page.goto('/');
@@ -272,10 +274,73 @@ test.describe('streaks', () => {
     await page.reload();
     await page.locator('#report-remind .remind-btn').click();
     await expect(page.locator('#report-remind .remind-text')).toContainText('Reminders are on');
+    // A test notification goes out at once, so you see reminders work.
+    await expect(page.locator('#report-remind .remind-status')).toHaveText('Done. A test notification is on its way.');
+    expect(calls.filter((c) => c.action === 'test').map((c) => c.body)).toEqual([{ id: 'a'.repeat(32) }]);
+    expect(calls.findIndex((c) => c.action === 'test')).toBeGreaterThan(calls.findIndex((c) => c.action === 'subscribe'));
     const sub = calls.find((c) => c.action === 'subscribe');
     expect(sub?.body).toMatchObject({ streak: 2, last: localDay(-1) });
     expect(typeof sub?.body?.tz).toBe('string');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gg:push') || 'null'))).toEqual({ id: 'a'.repeat(32) });
     expect(problems).toEqual([]);
+  });
+});
+
+test.describe('reminder test notifications', () => {
+  test.skip(({ isMobile }) => isMobile, 'iPhone needs the Home Screen app; the laptop browser covers the controls');
+
+  /** A laptop whose reminders are already on, with a server that answers a test as `test` says. */
+  async function remindersOn(page: Page, test: { sent: boolean; status: number } | { error: string }, code = 200) {
+    await fakeAccount(page, { signedIn: false });
+    await page.addInitScript(() => {
+      Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
+      localStorage.setItem('gg:push', JSON.stringify({ id: 'b'.repeat(32) }));
+    });
+    const calls: { action: string; body: unknown }[] = [];
+    // After fakeAccount, so this wins over its "reminders off" reply.
+    await page.route('**/api/push**', async (route) => {
+      const action = new URL(route.request().url()).searchParams.get('a') ?? '';
+      calls.push({ action, body: route.request().method() === 'POST' ? route.request().postDataJSON() : null });
+      if (action === 'key') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: `B${'A'.repeat(86)}` }) });
+      if (action === 'test') return route.fulfill({ status: code, contentType: 'application/json', body: JSON.stringify(test) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    return calls;
+  }
+
+  test('Settings: send a test notification to this device', async ({ page, problems }) => {
+    const calls = await remindersOn(page, { sent: true, status: 201 });
+    await page.goto('/settings');
+    await expect(page.locator('#st-remind')).toBeChecked();
+    const row = page.getByRole('button', { name: /^Send a test notification/ });
+    await row.click();
+    await expect(row).toContainText('Sent. It should arrive in a few seconds.');
+    expect(calls.filter((c) => c.action === 'test').map((c) => c.body)).toEqual([{ id: 'b'.repeat(32) }]);
+    // Turned off: the test row goes away with them.
+    await page.locator('#st-remind').uncheck();
+    await expect(row).toBeHidden();
+    expect(problems).toEqual([]);
+  });
+
+  test('Settings: a device that refuses the test says so, with the code', async ({ page, problems }) => {
+    await remindersOn(page, { sent: false, status: 403 });
+    await page.goto('/settings');
+    const row = page.getByRole('button', { name: /^Send a test notification/ });
+    await row.click();
+    await expect(row).toContainText('this device didn’t accept a test notification (error 403)');
+    expect(problems).toEqual([]);
+  });
+
+  test('Settings: a device the server has forgotten shows reminders off, not on with an error', async ({ page, problems }) => {
+    const calls = await remindersOn(page, { error: 'Reminders are off on this device.' }, 404);
+    await page.goto('/settings');
+    await page.getByRole('button', { name: /^Send a test notification/ }).click();
+    await expect(page.locator('#st-remind')).not.toBeChecked();
+    await expect(page.getByRole('button', { name: /^Send a test notification/ })).toBeHidden();
+    await expect(page.locator('label[for="st-remind"] .lg-sub')).toHaveText('Reminders were off on this device. Turn them on again to get them.');
+    expect(await page.evaluate(() => localStorage.getItem('gg:push'))).toBeNull();
+    expect(calls.map((c) => c.action)).toContain('unsubscribe');
+    // The 404 reply is expected here; anything else would be a problem.
+    expect(problems.filter((p) => !/404/.test(p))).toEqual([]);
   });
 });

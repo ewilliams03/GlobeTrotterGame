@@ -5,6 +5,7 @@ import { GAMES, type GameId } from '../shared/grades';
 import { traveller, lookFor } from '../shared/avatar';
 import { haptic } from '../shared/haptics';
 import { shareNudge, nudgeShareNote } from '../shared/share';
+import { nudgeNote } from './nudge';
 import { liveStreak } from '../shared/friends';
 import { el, button, errText, flag, countryName, row, group, sheet, placesBlock } from '../account/ui';
 
@@ -66,7 +67,7 @@ export function openFriend(f: Friend, day: string, onChange: () => void) {
           const r = await nudge(f.id, day);
           f.nudged = true;
           b.textContent = 'Nudged';
-          status.textContent = r.delivered ? 'Sent.' : 'Nudged. They can’t be reached today.';
+          nudgeNote(status, r, shown);
           onChange();
         } catch (err) {
           if (err instanceof ApiError && err.status === 409) b.textContent = 'Nudged';

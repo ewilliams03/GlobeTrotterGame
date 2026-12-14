@@ -147,20 +147,36 @@ export async function collectStats(daysWanted) {
   }
 
   // Retention tools: reminder sign-ups and sends, email opt-ins and streak emails (counts only).
-  let reach = { remindersTurnedOn: 0, remindersSent: 0, streakEmailsSent: 0, devicesWithReminders: 0, emailOptIns: 0 };
+  // Also push health: sends the push services refused (by reply code, "keys" when our own VAPID
+  // keys were refused), the last daily reminder run, and a cron call turned away for a bad secret.
+  let reach = { remindersTurnedOn: 0, remindersSent: 0, streakEmailsSent: 0, devicesWithReminders: 0, emailOptIns: 0, pushFailures: {}, lastReminderRun: null, cronRefused: null };
   try {
     const r = await pipeline([
-      ...uniqDays.flatMap((d) => [['GET', `d:${d}:pushon`], ['GET', `d:${d}:pushsent`], ['GET', `d:${d}:mailsent`]]),
+      ...uniqDays.flatMap((d) => [['GET', `d:${d}:pushon`], ['GET', `d:${d}:pushsent`], ['GET', `d:${d}:mailsent`], ['HGETALL', `d:${d}:pushfail`]]),
       ['SCARD', 'push:devs'],
       ['SCARD', 'acct:news'],
+      ['GET', 'push:lastrun'],
+      ['GET', 'push:cronrefused'],
     ]);
+    const parse = (v) => {
+      try {
+        return v ? JSON.parse(v) : null;
+      } catch {
+        return null;
+      }
+    };
     uniqDays.forEach((_, i) => {
-      reach.remindersTurnedOn += Number(r[i * 3]) || 0;
-      reach.remindersSent += Number(r[i * 3 + 1]) || 0;
-      reach.streakEmailsSent += Number(r[i * 3 + 2]) || 0;
+      reach.remindersTurnedOn += Number(r[i * 4]) || 0;
+      reach.remindersSent += Number(r[i * 4 + 1]) || 0;
+      reach.streakEmailsSent += Number(r[i * 4 + 2]) || 0;
+      const fails = r[i * 4 + 3];
+      addInto(reach.pushFailures, hashToObj(fails));
     });
-    reach.devicesWithReminders = Number(r[r.length - 2]) || 0;
-    reach.emailOptIns = Number(r[r.length - 1]) || 0;
+    const n = uniqDays.length * 4;
+    reach.devicesWithReminders = Number(r[n]) || 0;
+    reach.emailOptIns = Number(r[n + 1]) || 0;
+    reach.lastReminderRun = parse(r[n + 2]);
+    reach.cronRefused = parse(r[n + 3]);
   } catch {
     /* optional */
   }

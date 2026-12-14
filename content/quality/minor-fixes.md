@@ -10,6 +10,8 @@ Format: `- [ ] what is wrong, where (file or page), how to tell it's fixed` . Th
 
 - [ ] Profile "fun fact" box counts emoji as two characters, so the limit cuts some facts short (src/account/*, maxLength). Fixed when an emoji-heavy fact can use the full stated limit and the server still accepts it.
 
+- [ ] tests/timed-games.spec.ts:46 taps #next once and can time out on a slow iPhone run (seen flaky twice). Give it the same "tap Next until the next country is up" retry that tests/country-craft.spec.ts got in 6c1f6ef. Fixed when `--repeat-each=5 --retries=0` passes on iphone.
+
 ## Done
 
 - [x] Countrygories on a small phone (iPhone SE) with the keyboard up: the suggestions open upward over the topic and the clock. In kb-open mode always open them below the box (src/games/countrygories/cg.css, the combo-list data-side rule). Fixed when an iPhone SE screenshot with the keyboard up shows the topic and the suggestions together. (commit 6dc4daf)

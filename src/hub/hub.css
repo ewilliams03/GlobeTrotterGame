@@ -1,16 +1,8 @@
 /* Home: the globe and two buttons, then Today (progress, streak, every game in popularity order).
-   On a phone the hero is one screen and the page comes to rest on Today when you swipe up. */
+   On a phone the hero is one screen. The page scrolls normally: no snapping. */
 
-/* ---------- The landing magnet ----------
-   Two snap points only: the top of the page and the start of Today. With `proximity` the browser
-   only snaps when a scroll comes to rest near one of them, so a small nudge settles back on the
-   globe and a deliberate swipe glides on to Today. Further down there's nothing to snap to, so the
-   game list scrolls freely. Pure CSS: no scroll handlers, nothing fighting momentum. */
-/* The sticky header is 64px plus a 1px border. */
+/* The Today link lands just under the sticky header (64px plus a 1px border). */
 html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px)); }
-@media (prefers-reduced-motion: no-preference) {
-  html:has(.hero) { scroll-snap-type: y proximity; }
-}
 
 /* ---------- Hero ---------- */
 .hero {
@@ -21,7 +13,6 @@ html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px))
   gap: clamp(24px, 5vw, 72px);
   padding-block: clamp(32px, 6vw, 72px) clamp(40px, 6vw, 80px);
 }
-.hero { scroll-snap-align: start; }
 .hero-copy { grid-area: copy; }
 .hero-globe { grid-area: globe; }
 .hero-copy > * { animation: rise 620ms var(--ease-out) both; }
@@ -162,11 +153,6 @@ html:has(.hero) { scroll-padding-top: calc(65px + env(safe-area-inset-top, 0px))
 .today {
   max-width: 760px;
   padding-top: 20px;
-  scroll-snap-align: start;
-  /* Today is taller than the screen, so every position inside it counts as "snapped": nothing pulls
-     you back up while you read the list. The bottom margin stretches that past the footer, so the
-     end of the page isn't a snap edge either. */
-  scroll-margin-bottom: 100vh;
 }
 .today-head {
   display: flex;
