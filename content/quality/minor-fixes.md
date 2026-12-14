@@ -12,6 +12,8 @@ Format: `- [ ] what is wrong, where (file or page), how to tell it's fixed` . Th
 
 - [ ] tests/timed-games.spec.ts:46 taps #next once and can time out on a slow iPhone run (seen flaky twice). Give it the same "tap Next until the next country is up" retry that tests/country-craft.spec.ts got in 6c1f6ef. Fixed when `--repeat-each=5 --retries=0` passes on iphone.
 
+- [ ] Live runs on 13 and 14 Dec: tests/phone-fit.spec.ts "countrygories: the whole game fits the screen at the start" failed three tries in a row on iphone (#guess-input never showed after tapping Start), then passed 6 of 6 on its own. Check whether tapping Start before the day's topic has loaded leaves a player stuck (on a slow connection); if so, keep Start disabled until the topic is in. If not, make the test wait for #topic before tapping Start. Fixed when the test passes `--repeat-each=10 --retries=0` on iphone against the live site.
+
 ## Done
 
 - [x] Countrygories on a small phone (iPhone SE) with the keyboard up: the suggestions open upward over the topic and the clock. In kb-open mode always open them below the box (src/games/countrygories/cg.css, the combo-list data-side rule). Fixed when an iPhone SE screenshot with the keyboard up shows the topic and the suggestions together. (commit 6dc4daf)
