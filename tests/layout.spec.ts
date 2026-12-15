@@ -103,6 +103,20 @@ test('an old invite link lands on the Friends tab', async ({ page }) => {
   await expect(page).toHaveURL(/\/friends$/);
 });
 
+test("report card: today's grade is the average of today's games, graded on the rounded figure", async ({ page, problems }) => {
+  await page.addInitScript(() => {
+    const d = new Date();
+    const key = `gg:summary:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    localStorage.setItem(key, JSON.stringify({ 'flag-dash': { pct: 95, grade: 'A+' }, 'globe-links': { pct: 94, grade: 'A' } }));
+  });
+  await page.goto('/');
+  // 94.5 shows as 95%, so it's an A+ (Globetrotter), never "95%" with an A.
+  await expect(page.locator('#report-pct')).toContainText('95%');
+  await expect(page.locator('#report-letter')).toHaveText('A+');
+  await expect(page.locator('#report-overall .report-name')).toHaveText('Globetrotter');
+  expect(problems).toEqual([]);
+});
+
 test('report card: a big grade name, the score beside the letter, and a big flame with just the number', async ({ page, problems }) => {
   await page.addInitScript(() => {
     const key = (n: number) => {

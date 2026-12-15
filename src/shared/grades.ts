@@ -151,13 +151,18 @@ export function forgetResult(game: GameId, key = dayKey()) {
   else remove(summaryKey(key));
 }
 
-/** Overall grade for the day: the average of the games played so far. */
-export function overall(results: Partial<Record<GameId, DayResult>>): DayResult | null {
-  const vals = Object.values(results).filter(Boolean) as DayResult[];
+/** The mean of some scores and its grade, or null when there are none (never 0% or NaN). */
+export function averageOf(pcts: readonly number[]): DayResult | null {
+  const vals = pcts.filter((p) => typeof p === 'number' && Number.isFinite(p));
   if (!vals.length) return null;
   // Grade the rounded figure that's shown, so "68% overall" never comes with a C+.
-  const pct = toPct(vals.reduce((n, r) => n + r.pct, 0) / vals.length);
+  const pct = toPct(vals.reduce((n, p) => n + toPct(p), 0) / vals.length);
   return { pct, grade: gradeFor(pct) };
+}
+
+/** Overall grade for the day: the average of the games played so far. */
+export function overall(results: Partial<Record<GameId, DayResult>>): DayResult | null {
+  return averageOf((Object.values(results).filter(Boolean) as DayResult[]).map((r) => r.pct));
 }
 
 /**

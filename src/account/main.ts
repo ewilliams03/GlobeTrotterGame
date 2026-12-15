@@ -9,6 +9,7 @@ import { signInForm } from '../shared/signin';
 import { me, accountsEnabled, history, setUsername, setProfile, saveAvatar, syncLook, markLookUnsaved, isHomeScreenApp, type Me, type Profile } from '../shared/account';
 import { traveller, travellerBuilder, myLook } from '../shared/avatar';
 import { streakNow } from '../shared/streak';
+import { averageOf, gradeName } from '../shared/grades';
 import { haptic } from '../shared/haptics';
 import { refreshTabFace } from '../shared/nav';
 import { el, button, errText, uiIcon, flag, countryName, row, group, sheet, headButton, appBar, settingsLink, placesBlock } from './ui';
@@ -154,10 +155,24 @@ async function signedIn(who: Me) {
   const streakStat = stat('Day streak', String(s.current));
   const gamesStat = stat('Games', '–');
   const countriesStat = stat('Countries', String(profile.countries.length));
+  // Overall average: the mean of every finished game's score, with the name its grade goes by.
+  // It sits on its own line under the three counts; until there's a game to average it says "–",
+  // in the same space the figure will take, so nothing moves when the history arrives.
+  const avgStat = stat('Overall average', '–');
+  avgStat.d.classList.add('pf-avg');
   const stats = el('dl', 'pf-stats');
-  stats.append(streakStat.d, gamesStat.d, countriesStat.d);
+  stats.append(streakStat.d, gamesStat.d, countriesStat.d, avgStat.d);
+  const drawAverage = (pcts: number[]) => {
+    const avg = averageOf(pcts);
+    if (!avg) return void (avgStat.dd.textContent = '–');
+    // Plain inline text, so a screen reader reads it as one phrase: "Overall average: 76% Explorer".
+    avgStat.dd.replaceChildren(el('span', 'pf-avg-pct', `${avg.pct}%`), ' ', el('span', 'pf-rank', gradeName(avg.grade)));
+  };
   void history().then(
-    (scores) => (gamesStat.dd.textContent = String(scores.length)),
+    (scores) => {
+      gamesStat.dd.textContent = String(scores.length);
+      drawAverage(scores.map((x) => x.pct));
+    },
     () => (gamesStat.dd.textContent = '–'),
   );
 

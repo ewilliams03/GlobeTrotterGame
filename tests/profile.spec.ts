@@ -35,6 +35,96 @@ test.describe('profile', () => {
     expect(problems).toEqual([]);
   });
 
+  test('overall average: the mean of every saved game, with its rank name, beside the other stats', async ({ page, problems }) => {
+    // Each case: saved scores, the average shown (graded on the rounded figure) and its rank.
+    // The last is the longest pair a player can have, for the layout checks below.
+    const cases: [number[], string, string][] = [
+      [[95, 88, 77, 60], '80%', 'Explorer'],
+      [[95, 94], '95%', 'Globetrotter'], // 94.5 rounds up to 95: A+
+      [[20, 31], '26%', 'Tourist'],
+      [[94, 94, 93], '94%', 'Global Citizen'], // 93.67
+    ];
+    for (const [pcts, shown, rank] of cases) {
+      await fakeAccount(page, { ...full, scores: pcts.map((pct, i) => ({ day: localDay(-i), game: i % 2 ? 'globe-links' : 'flag-dash', pct })) });
+      await page.goto('/account');
+      const avg = page.locator('.pf-stats > .pf-avg');
+      await expect(avg.locator('dt')).toHaveText('Overall average');
+      await expect(avg.locator('.pf-avg-pct')).toHaveText(shown);
+      await expect(avg.locator('.pf-rank')).toHaveText(rank);
+      // Read out as one phrase: "Overall average: 80% Explorer".
+      await expect(avg.locator('dd')).toHaveText(`${shown} ${rank}`);
+      await expect(page.locator('.pf-stats > div').nth(1).locator('dd')).toHaveText(String(pcts.length));
+    }
+    // The three counts stay first, in their usual order, with the average under them beside the avatar.
+    await expect(page.locator('.pf-stats dt')).toHaveText(['Day streak', 'Games', 'Countries', 'Overall average']);
+    const top = (await page.locator('.pf-top').boundingBox())!;
+    const counts = (await page.locator('.pf-stats > div').nth(1).boundingBox())!;
+    const avgBox = (await page.locator('.pf-avg').boundingBox())!;
+    expect(avgBox.y).toBeGreaterThan(counts.y + counts.height - 1);
+    expect(avgBox.y + avgBox.height).toBeLessThanOrEqual(top.y + top.height + 1);
+    // "94%" and "Global Citizen" share one line.
+    const pctBox = (await page.locator('.pf-avg-pct').boundingBox())!;
+    const rankBox = (await page.locator('.pf-rank').boundingBox())!;
+    expect(Math.abs(pctBox.y + pctBox.height - (rankBox.y + rankBox.height))).toBeLessThan(6);
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+
+  test('overall average: nothing moves when it arrives, even on a narrow or zoomed-in screen', async ({ page, problems }) => {
+    const view = page.viewportSize()!;
+    for (const width of [view.width, 320, 280]) {
+      await page.setViewportSize({ width, height: view.height });
+      await fakeAccount(page, { ...full, scores: [{ day: localDay(), game: 'flag-dash', pct: 94 }] });
+      // The history is held back until the page has been measured without it, as on a slow connection.
+      // (The newest route answers first, so each round's hold passes to that round's fake server.)
+      let release = () => {};
+      const held = new Promise<void>((r) => (release = r));
+      await page.route(
+        (url) => url.pathname === '/api/account' && url.searchParams.get('a') === 'history',
+        async (route) => {
+          await held;
+          await route.fallback();
+        },
+      );
+      await page.goto('/account');
+      await expect(page.locator('h1')).toHaveText('Ethan W');
+      const where = () => page.evaluate(() => ({ dd: document.querySelector('.pf-avg dd')!.textContent, y: document.querySelector('.pf-who')!.getBoundingClientRect().y }));
+      const before = await where();
+      expect(before.dd).toBe('–');
+      release();
+      await expect(page.locator('.pf-rank')).toHaveText('Global Citizen');
+      expect((await where()).y, `the profile moved at ${width}px`).toBeCloseTo(before.y, 0);
+      // Still level with the avatar.
+      const top = (await page.locator('.pf-top').boundingBox())!;
+      const avg = (await page.locator('.pf-avg').boundingBox())!;
+      expect(avg.y + avg.height).toBeLessThanOrEqual(top.y + top.height + 1);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('overall average: with no finished games, or no history, it says "–" and gives no rank', async ({ page, problems }) => {
+    await fakeAccount(page, { ...full, scores: [] });
+    await page.goto('/account');
+    const avg = page.locator('.pf-avg');
+    await expect(page.locator('.pf-stats > div').nth(1).locator('dd')).toHaveText('0');
+    await expect(avg.locator('dd')).toHaveText('–');
+    await expect(avg.locator('dt')).toHaveText('Overall average');
+    await expect(avg.locator('.pf-rank')).toHaveCount(0);
+    await expect(avg).not.toContainText('%');
+    await expect(avg).not.toContainText('NaN');
+    // The history can't be loaded: still a calm dash, never 0%.
+    await page.route(
+      (url) => url.pathname === '/api/account' && url.searchParams.get('a') === 'history',
+      (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"Down"}' }),
+    );
+    await page.reload();
+    await expect(page.locator('h1')).toHaveText('Ethan W');
+    await expect(avg.locator('dd')).toHaveText('–');
+    await expect(page.locator('.pf-stats > div').nth(1).locator('dd')).toHaveText('–');
+    await expectNoSidewaysScroll(page);
+    expect(problems).toEqual([]);
+  });
+
   test('a new profile invites you to fill it in', async ({ page, problems }) => {
     await fakeAccount(page, { profile: { username: null, display: null, fact: null, fav: null, countries: [] } });
     await page.goto('/account');
