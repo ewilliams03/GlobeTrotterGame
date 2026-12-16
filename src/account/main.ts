@@ -275,7 +275,9 @@ async function signedIn(who: Me) {
     userIn.setAttribute('autocapitalize', 'off');
     userIn.setAttribute('autocomplete', 'username');
     const factIn = el('textarea', 'field-input');
-    Object.assign(factIn, { value: profile.fact ?? '', maxLength: FACT_MAX, rows: 3, placeholder: 'Bhutan measures Gross National Happiness.' });
+    // maxLength counts UTF-16 units, so an emoji uses two. Allow two per character as a hard stop;
+    // the counter and Save count real characters, as the server does.
+    Object.assign(factIn, { value: profile.fact ?? '', maxLength: FACT_MAX * 2, rows: 3, placeholder: 'Bhutan measures Gross National Happiness.' });
     const counter = el('span', 'field-count');
     const factFoot = el('div', 'field-foot');
     factFoot.append(el('span', '', 'Your favourite fact about your favourite country.'), counter);

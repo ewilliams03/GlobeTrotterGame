@@ -102,7 +102,7 @@ test.describe('profile', () => {
     await page.getByRole('button', { name: 'Edit profile' }).click();
     const sheet = page.getByRole('dialog', { name: 'Edit profile' });
     const fact = sheet.getByLabel('Favourite fun fact');
-    await expect(fact).toHaveAttribute('maxlength', '140');
+    await expect(fact).toHaveAttribute('maxlength', '280');
     await expect(sheet.getByText(`${full.profile.fact.length}/140`)).toBeVisible();
     // A bad username is caught before anything is sent.
     await sheet.getByLabel('Username').fill('a b');
@@ -124,6 +124,35 @@ test.describe('profile', () => {
     await expect(page.locator('h1')).toHaveText('Ethan');
     await expect(page.locator('.pf-user')).toHaveText('@globe_kid');
     await expect(page.getByText('Iceland has no mosquitoes.')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test('an emoji-heavy fun fact can use all 140 characters, and the server keeps them all', async ({ page, problems }) => {
+    const fake = await fakeAccount(page, full);
+    await page.goto('/account');
+    await page.getByRole('button', { name: 'Edit profile' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Edit profile' });
+    const fact = sheet.getByLabel('Favourite fun fact');
+    // Typed (not set), so the browser's maxlength applies. Each globe is two UTF-16 units.
+    await fact.fill('');
+    await fact.focus();
+    await page.keyboard.insertText('\u{1F30D}'.repeat(145));
+    const typed = await fact.inputValue();
+    expect([...typed].length).toBe(140);
+    await expect(sheet.getByText('140/140')).toBeVisible();
+    // Plain letters can pass 140 (the hard stop is 280 units): the counter and Save catch it.
+    await fact.fill('a'.repeat(141));
+    await expect(sheet.getByText('141/140')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Save' }).click();
+    await expect(sheet).toContainText('Keep it to 140 characters.');
+    const full140 = '\u{1F30D}'.repeat(140);
+    await fact.fill(full140);
+    await expect(sheet.getByText('140/140')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Save' }).click();
+    await expect(sheet).toBeHidden();
+    expect(callsTo(fake, 'setProfile').map((c) => c.body)).toEqual([{ fact: full140 }]);
+    const { cleanText } = await import('../api/_lib/friends.js');
+    expect(cleanText(full140, 140)).toBe(full140);
     expect(problems).toEqual([]);
   });
 
