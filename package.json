@@ -18,7 +18,8 @@
     "agent": "node scripts/agent.mjs",
     "keys": "node scripts/keys.mjs",
     "upcoming": "node scripts/upcoming.mjs",
-    "seo-check": "node scripts/seo-check.mjs"
+    "seo-check": "node scripts/seo-check.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.20.0",
