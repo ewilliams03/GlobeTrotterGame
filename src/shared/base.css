@@ -378,6 +378,10 @@ a {
   font-size: 1.4rem;
   margin-block: 40px 12px;
 }
+.prose h3 {
+  font-size: 1.08rem;
+  margin-block: 24px 6px;
+}
 .prose p,
 .prose li {
   color: var(--ink-2);

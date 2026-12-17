@@ -17,6 +17,14 @@
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "screenshots": [
+    { "src": "/screenshots/home.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "All nine daily games on one page" },
+    { "src": "/screenshots/globe-links.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Globe Links: group countries by hidden links" },
+    { "src": "/screenshots/flag-dash.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Flag Dash: name flags in 45 seconds" },
+    { "src": "/screenshots/mystery-passport.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Mystery Passport: guess the country from clues" },
+    { "src": "/screenshots/outline-sketch.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Outline Drop: pick the outline, place it on the map" },
+    { "src": "/screenshots/country-craft.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Country Craft: build a dream country" }
+  ],
   "shortcuts": [
     { "name": "Globe Links", "url": "/games/globe-links", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Fact or Fib", "url": "/games/fact-or-fib", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
