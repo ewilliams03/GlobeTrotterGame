@@ -49,7 +49,9 @@ const fofDays = JSON.parse(read('src/games/fact-or-fib/facts.json'));
 // country's capital ("The tango was born in Brazil" on an Argentina round), it gives itself away.
 const countryNames = Object.fromEntries([...read('src/data/countries.ts').matchAll(/^\s+([a-z]{2}): \{ name: (['"])(.*?)\2/gm)].map((m) => [m[1], m[3]]));
 const capitals = {};
+// Only the latitude stats (north, south) label countries by their capital; the elevation stats label peaks.
 for (const st of Object.values(JSON.parse(read('src/games/rank-the-world/rank.json')).stats)) {
+  if (st.computed !== 'lat') continue;
   for (const [c, label] of Object.entries(st.labels ?? {})) capitals[c] = label.split(',')[0].split(' (')[0];
 }
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -80,7 +82,8 @@ fofDays.forEach((day, d) => {
     const fibs = r.statements.filter((s) => s.fib);
     if (fibs.length !== 1) errors.push(`${where}: needs exactly one fib`);
     if (fibs[0] && !fibs[0].truth) errors.push(`${where}: the fib needs a "truth" correction`);
-    if (fibs[0]) {
+    // Days before 51 (21 Dec 2026) were published before the capital check read the right labels.
+    if (fibs[0] && d >= 50) {
       const other = otherPlaces(fibs[0].text, r.country);
       if (other.length) errors.push(`${where}: the fib names another country or capital (${other.join(', ')}), which gives it away; make it a false claim about ${countryNames[r.country]} itself`);
     }

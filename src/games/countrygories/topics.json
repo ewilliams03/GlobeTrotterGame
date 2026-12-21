@@ -631,7 +631,7 @@
    "level": 1,
    "dry": true,
    "idea": "official",
-   "answers": ["bj","cd","cg","fr","ga","ci","mc","sn","tg","be","bi","cm","ca","cf","td","km","dj","gq","ht","lu","mg","rw","sc","ch","vu"],
+   "answers": ["bj","cd","cg","fr","ga","ci","mc","sn","tg","be","bi","cm","ca","cf","td","km","dj","gq","ht","lu","mg","rw","sc","ch","vu","gn"],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language",
    "note": "Vanuatu in the Pacific and Haiti in the Caribbean count. Equatorial Guinea has three: Spanish, French and Portuguese."
   },
@@ -740,9 +740,9 @@
    "theme": "language",
    "level": 3,
    "idea": "names",
-   "answers": ["az","bo","co","do","sv","sz","ki","mh","mu","mz","pe","ph","kn","lc","vc","sm","st","sa","sc","us","uz","ve"],
+   "answers": ["az","bo","co","do","sv","sz","ki","mh","mu","mz","pe","ph","kn","lc","vc","sm","st","sa","sc","us","uz"],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_named_after_people",
-   "note": "Mozambique is named after a local ruler, Mussa Bin Bique, and Kiribati is the local way of saying \"Gilberts\", after Thomas Gilbert."
+   "note": "Mozambique is named after a local ruler, Mussa Bin Bique, and Kiribati is the local way of saying \"Gilberts\", after Thomas Gilbert. Legendary and biblical namesakes, like Israel, don't count."
   },
   {
    "id": "noarmy",
@@ -781,7 +781,7 @@
    "idea": "festivals",
    "answers": ["al","az","ge","ir","iq","kz","kg","tj","tm","uz","sy"],
    "sourceUrl": "https://en.wikipedia.org/wiki/Nowruz",
-   "note": "This new year falls on the spring equinox, around 20 March, and is a holiday from Albania to Central Asia."
+   "note": "This new year falls on the spring equinox, around 20 March, and is a holiday from Albania to Central Asia. Afghanistan dropped it as a public holiday in 2022."
   },
   {
    "id": "dollar",
@@ -858,9 +858,9 @@
    "theme": "flags",
    "level": 2,
    "idea": "flags",
-   "answers": ["ag","bd","bo","cr","sv","jp","kz","ki","kg","mw","mn","na","np","ne","ph","ar","ec","uy","mk"],
+   "answers": ["ag","bd","bo","cr","sv","jp","kz","ki","kg","mw","mn","na","np","ne","ph","ar","ec","uy","mk","rw"],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_national_flags_by_design",
-   "note": "Kyrgyzstan's sun is drawn as the roof opening of a yurt. Bolivia, Costa Rica and El Salvador count through their state flags."
+   "note": "Kyrgyzstan's sun is drawn as the roof opening of a yurt, and Rwanda's golden sun stands for national unity. Bolivia, Costa Rica and El Salvador count through their state flags."
   },
   {
    "id": "weaponflag",

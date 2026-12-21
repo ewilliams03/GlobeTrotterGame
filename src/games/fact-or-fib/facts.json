@@ -5652,10 +5652,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
           },
           {
-            "text": "Georgetown is the capital of Suriname.",
+            "text": "Pom, the best-known festive dish of Suriname, is a sweet rice pudding.",
             "fib": true,
-            "truth": "Paramaribo is Suriname's capital. Georgetown is the capital of neighbouring Guyana.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Paramaribo"
+            "truth": "Pom is an oven dish of chicken, citrus juice and grated pomtajer, a tropical root.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pom_(dish)"
           },
           {
             "text": "Paramaribo's Saint Peter and Paul Cathedral is the largest wooden building in the Western Hemisphere.",
