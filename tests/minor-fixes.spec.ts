@@ -190,3 +190,29 @@ test.describe('phones with the keyboard up', () => {
     expect(problems).toEqual([]);
   });
 });
+
+// Each game's buttons wait in the page, disabled, until the day's puzzle is in, so an early tap is never lost.
+const waitingButtons: Record<string, string[]> = {
+  'fact-or-fib': ['#hint'],
+  'flag-forge': ['#hint', '#reset', '#submit'],
+  'globe-links': ['#hint', '#shuffle', '#hard-toggle'],
+  'mystery-passport': ['#hint', '#guess-input', '#guess-btn'],
+  'outline-sketch': ['#hint'],
+  'rank-the-world': ['#hint', '#lock'],
+};
+for (const [game, ids] of Object.entries(waitingButtons)) {
+  test(`${game}: buttons wait for the day's puzzle, then work`, async ({ page, problems }) => {
+    // Hold the day's puzzle back, as on a slow connection.
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route(new RegExp(`/data/${game}/\\d+\\.json`), async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(`/games/${game}`);
+    for (const id of ids) await expect(page.locator(id)).toBeDisabled();
+    release();
+    for (const id of ids) await expect(page.locator(id)).toBeEnabled();
+    expect(problems).toEqual([]);
+  });
+}

@@ -672,6 +672,9 @@ listEl.addEventListener('click', (e) => {
   guess();
 });
 guessBtn.addEventListener('click', () => guess());
+// Shipped disabled in the page until the day's puzzle is in, so an early tap is never lost.
+guessBtn.disabled = false;
+input.disabled = false;
 hintBtn.addEventListener('click', useHint);
 $('next').addEventListener('click', () => void next());
 let msgTimer = 0;

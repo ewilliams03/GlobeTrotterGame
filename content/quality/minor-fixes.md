@@ -8,10 +8,11 @@ Format: `- [ ] what is wrong, where (file or page), how to tell it's fixed` . Th
 
 ## Open
 
-- [ ] Seven games wait for the day's puzzle before attaching listeners (country-craft, fact-or-fib, flag-forge, globe-links, mystery-passport, outline-sketch, rank-the-world). Check each games/<game>/index.html for buttons that are tappable before main.ts attaches their click handler; if any, ship them disabled and enable them after load, as Countrygories Start does now. Fixed when a test that holds the day's data shows those buttons disabled, then working.
+_Nothing open._
 
 ## Done
 
+- [x] Seven games wait for the day's puzzle before attaching listeners (country-craft, fact-or-fib, flag-forge, globe-links, mystery-passport, outline-sketch, rank-the-world). Check each games/<game>/index.html for buttons that are tappable before main.ts attaches their click handler; if any, ship them disabled and enable them after load, as Countrygories Start does now. Fixed when a test that holds the day's data shows those buttons disabled, then working. (commit PENDING)
 - [x] Profile "fun fact" box counts emoji as two characters, so the limit cuts some facts short (src/account/*, maxLength). Fixed when an emoji-heavy fact can use the full stated limit and the server still accepts it. (commit bcda0f0)
 - [x] tests/timed-games.spec.ts:46 taps #next once and can time out on a slow iPhone run (seen flaky twice). Give it the same "tap Next until the next country is up" retry that tests/country-craft.spec.ts got in 6c1f6ef. Fixed when `--repeat-each=5 --retries=0` passes on iphone. (commit 8b41d2e)
 - [x] Live runs on 13 and 14 Dec: tests/phone-fit.spec.ts "countrygories: the whole game fits the screen at the start" failed three tries in a row on iphone (#guess-input never showed after tapping Start), then passed 6 of 6 on its own. Check whether tapping Start before the day's topic has loaded leaves a player stuck (on a slow connection); if so, keep Start disabled until the topic is in. If not, make the test wait for #topic before tapping Start. Fixed when the test passes `--repeat-each=10 --retries=0` on iphone against the live site. (commit 8b41d2e)

@@ -814,6 +814,8 @@ lockBtn.addEventListener('click', () => {
 });
 nextBtn.addEventListener('click', () => void next());
 hintBtn.addEventListener('click', useHint);
+// Shipped disabled in the page until the day's puzzle is in, so an early tap is never lost.
+lockBtn.disabled = false;
 let msgTimer = 0;
 $('share').addEventListener('click', async () => {
   haptic.tap();

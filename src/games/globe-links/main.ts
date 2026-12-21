@@ -641,6 +641,8 @@ shuffleBtn.addEventListener('click', () => {
   persist();
 });
 hintBtn.addEventListener('click', useHint);
+// Shipped disabled in the page until the day's puzzle is in, so an early tap is never lost.
+hardToggle.disabled = false;
 hardToggle.addEventListener('click', () => {
   haptic.tap();
   settings.hard = !settings.hard;

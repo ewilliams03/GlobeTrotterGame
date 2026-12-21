@@ -68,6 +68,9 @@
 .switch[aria-checked='true'] .switch-thumb { transform: translateX(16px); }
 .switch:active .switch-thumb { transform: scale(0.92); }
 .switch[aria-checked='true']:active .switch-thumb { transform: translateX(16px) scale(0.92); }
+/* Waits disabled until the day's puzzle is in. */
+.switch:disabled { opacity: 0.55; cursor: default; }
+.combo input:disabled { opacity: 0.55; }
 
 /* ---------- How to play ---------- */
 .howto {
