@@ -2654,6 +2654,58 @@
   {
     "groups": [
       {
+        "category": "new7wonders",
+        "countries": [
+          "it",
+          "br",
+          "pe",
+          "mx"
+        ],
+        "difficulty": 1,
+        "fact": "The New 7 Wonders were picked by a worldwide public vote and announced in Lisbon on 7 July 2007.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/New_7_Wonders_of_the_World"
+      },
+      {
+        "category": "cur-franc",
+        "countries": [
+          "rw",
+          "sn",
+          "cd",
+          "ne"
+        ],
+        "difficulty": 2,
+        "fact": "Fourteen African countries use a CFA franc, which comes in two versions, West African and Central African, both tied to the euro.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/CFA_franc"
+      },
+      {
+        "category": "arabic-official",
+        "countries": [
+          "ae",
+          "kw",
+          "lb",
+          "tn"
+        ],
+        "difficulty": 3,
+        "fact": "Arabic is official in about two dozen states, is written from right to left and is one of the six official languages of the UN.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Arabic"
+      },
+      {
+        "category": "tiger-range",
+        "countries": [
+          "bd",
+          "bt",
+          "id",
+          "my"
+        ],
+        "difficulty": 4,
+        "fact": "In Bhutan, tigers live as high as 4,200 m, sharing the mountains with snow leopards.",
+        "sourceUrl": "https://wwf.ca/stories/13-countries-wild-tigers/"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
         "category": "microstate",
         "countries": [
           "va",
@@ -2700,58 +2752,6 @@
         "difficulty": 4,
         "fact": "The Greenwich meridian was chosen as the world's prime meridian at a conference in Washington, D.C., in 1884.",
         "sourceUrl": "https://en.wikipedia.org/wiki/Prime_meridian_(Greenwich)"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "mediterranean",
-        "countries": [
-          "mc",
-          "al",
-          "tn",
-          "sy"
-        ],
-        "difficulty": 1,
-        "fact": "Mediterranean comes from Latin words meaning \"in the middle of the land\".",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
-      },
-      {
-        "category": "eu",
-        "countries": [
-          "bg",
-          "sk",
-          "lu",
-          "hu"
-        ],
-        "difficulty": 2,
-        "fact": "The EU has 27 member states. The most recent to join was Croatia, in 2013.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Member_state_of_the_European_Union"
-      },
-      {
-        "category": "and-name",
-        "countries": [
-          "ag",
-          "vc",
-          "kn",
-          "st"
-        ],
-        "difficulty": 3,
-        "fact": "Saint Kitts honours Saint Christopher. Nevis comes from Spanish for \"Our Lady of the Snows\", after the white clouds on its peak.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
-      },
-      {
-        "category": "capital-not-largest",
-        "countries": [
-          "tz",
-          "vn",
-          "pk",
-          "lk"
-        ],
-        "difficulty": 4,
-        "fact": "Dodoma became Tanzania's official capital in 1996, but Dar es Salaam is still its largest city.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Dodoma"
       }
     ]
   },
@@ -2862,52 +2862,52 @@
   {
     "groups": [
       {
-        "category": "spanish",
+        "category": "mediterranean",
+        "countries": [
+          "mc",
+          "al",
+          "tn",
+          "sy"
+        ],
         "difficulty": 1,
-        "countries": [
-          "cl",
-          "mx",
-          "pa",
-          "uy"
-        ],
-        "fact": "Spanish is the most widely spoken Romance language in the world.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Spanish_language"
+        "fact": "Mediterranean comes from Latin words meaning \"in the middle of the land\".",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
       },
       {
-        "category": "arabic-official",
-        "difficulty": 2,
+        "category": "eu",
         "countries": [
-          "sy",
-          "lb",
-          "ae",
-          "eg"
-        ],
-        "fact": "Arabic is one of the six official languages of the United Nations.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Arabic"
-      },
-      {
-        "category": "borders-germany",
-        "difficulty": 3,
-        "countries": [
+          "bg",
+          "sk",
           "lu",
-          "be",
-          "ch",
-          "nl"
+          "hu"
         ],
-        "fact": "Germany also has two coastlines, on the North Sea in the northwest and the Baltic Sea in the northeast.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Germany"
+        "difficulty": 2,
+        "fact": "The EU has 27 member states. The most recent to join was Croatia, in 2013.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Member_state_of_the_European_Union"
       },
       {
-        "category": "charles-head",
-        "difficulty": 4,
+        "category": "and-name",
         "countries": [
-          "jm",
-          "nz",
-          "au",
-          "ca"
+          "ag",
+          "vc",
+          "kn",
+          "st"
         ],
-        "fact": "The phrase \"Commonwealth realm\" is an informal description that is not used in any law.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Commonwealth_realm"
+        "difficulty": 3,
+        "fact": "Saint Kitts honours Saint Christopher. Nevis comes from Spanish for \"Our Lady of the Snows\", after the white clouds on its peak.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+      },
+      {
+        "category": "capital-not-largest",
+        "countries": [
+          "tz",
+          "vn",
+          "pk",
+          "lk"
+        ],
+        "difficulty": 4,
+        "fact": "Dodoma became Tanzania's official capital in 1996, but Dar es Salaam is still its largest city.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Dodoma"
       }
     ]
   },
@@ -3018,52 +3018,52 @@
   {
     "groups": [
       {
-        "category": "ends-land",
-        "countries": [
-          "pl",
-          "ie",
-          "th",
-          "ch"
-        ],
+        "category": "spanish",
         "difficulty": 1,
-        "fact": "Poland means \"land of the Polans\", a tribe whose name probably comes from the Polish word for \"field\".",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+        "countries": [
+          "cl",
+          "mx",
+          "pa",
+          "uy"
+        ],
+        "fact": "Spanish is the most widely spoken Romance language in the world.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Spanish_language"
       },
       {
-        "category": "cur-peso",
-        "countries": [
-          "cu",
-          "ar",
-          "uy",
-          "do"
-        ],
+        "category": "arabic-official",
         "difficulty": 2,
-        "fact": "The dollar sign $ was first used as a short way of writing \"pesos\". The US dollar borrowed it later.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Peso"
+        "countries": [
+          "sy",
+          "lb",
+          "ae",
+          "eg"
+        ],
+        "fact": "Arabic is one of the six official languages of the United Nations.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Arabic"
       },
       {
-        "category": "amazon-rainforest",
-        "countries": [
-          "ve",
-          "ec",
-          "bo",
-          "fr"
-        ],
+        "category": "borders-germany",
         "difficulty": 3,
-        "fact": "France counts too: its region of French Guiana in South America is covered in Amazon rainforest.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Amazon_rainforest"
+        "countries": [
+          "lu",
+          "be",
+          "ch",
+          "nl"
+        ],
+        "fact": "Germany also has two coastlines, on the North Sea in the northwest and the Baltic Sea in the northeast.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Germany"
       },
       {
-        "category": "red-sea",
-        "countries": [
-          "ye",
-          "sd",
-          "jo",
-          "sa"
-        ],
+        "category": "charles-head",
         "difficulty": 4,
-        "fact": "The Red Sea is one of the saltiest seas in the world and the most northerly tropical sea.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Red_Sea"
+        "countries": [
+          "jm",
+          "nz",
+          "au",
+          "ca"
+        ],
+        "fact": "The phrase \"Commonwealth realm\" is an informal description that is not used in any law.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Commonwealth_realm"
       }
     ]
   },
@@ -3174,6 +3174,58 @@
   {
     "groups": [
       {
+        "category": "ends-land",
+        "countries": [
+          "pl",
+          "ie",
+          "th",
+          "ch"
+        ],
+        "difficulty": 1,
+        "fact": "Poland means \"land of the Polans\", a tribe whose name probably comes from the Polish word for \"field\".",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+      },
+      {
+        "category": "cur-peso",
+        "countries": [
+          "cu",
+          "ar",
+          "uy",
+          "do"
+        ],
+        "difficulty": 2,
+        "fact": "The dollar sign $ was first used as a short way of writing \"pesos\". The US dollar borrowed it later.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Peso"
+      },
+      {
+        "category": "amazon-rainforest",
+        "countries": [
+          "ve",
+          "ec",
+          "bo",
+          "fr"
+        ],
+        "difficulty": 3,
+        "fact": "France counts too: its region of French Guiana in South America is covered in Amazon rainforest.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Amazon_rainforest"
+      },
+      {
+        "category": "red-sea",
+        "countries": [
+          "ye",
+          "sd",
+          "jo",
+          "sa"
+        ],
+        "difficulty": 4,
+        "fact": "The Red Sea is one of the saltiest seas in the world and the most northerly tropical sea.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Red_Sea"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
         "category": "world-cup-winner",
         "difficulty": 1,
         "countries": [
@@ -3220,58 +3272,6 @@
         ],
         "fact": "In Egypt, the Tropic of Cancer passes right through Lake Nasser.",
         "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Cancer"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "new7wonders",
-        "countries": [
-          "it",
-          "br",
-          "pe",
-          "mx"
-        ],
-        "difficulty": 1,
-        "fact": "The New 7 Wonders were picked by a worldwide public vote and announced in Lisbon on 7 July 2007.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/New_7_Wonders_of_the_World"
-      },
-      {
-        "category": "cur-franc",
-        "countries": [
-          "rw",
-          "sn",
-          "cd",
-          "ne"
-        ],
-        "difficulty": 2,
-        "fact": "Fourteen African countries use a CFA franc, which comes in two versions, West African and Central African, both tied to the euro.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/CFA_franc"
-      },
-      {
-        "category": "arabic-official",
-        "countries": [
-          "ae",
-          "kw",
-          "lb",
-          "tn"
-        ],
-        "difficulty": 3,
-        "fact": "Arabic is official in about two dozen states, is written from right to left and is one of the six official languages of the UN.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Arabic"
-      },
-      {
-        "category": "tiger-range",
-        "countries": [
-          "bd",
-          "bt",
-          "id",
-          "my"
-        ],
-        "difficulty": 4,
-        "fact": "In Bhutan, tigers live as high as 4,200 m, sharing the mountains with snow leopards.",
-        "sourceUrl": "https://wwf.ca/stories/13-countries-wild-tigers/"
       }
     ]
   },
@@ -3330,58 +3330,6 @@
   {
     "groups": [
       {
-        "category": "alps",
-        "countries": [
-          "mc",
-          "si",
-          "li",
-          "at"
-        ],
-        "difficulty": 1,
-        "fact": "The Alps stretch across eight countries. Their highest peak, Mont Blanc, is about 4,809 m tall.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Alps"
-      },
-      {
-        "category": "hosted-world-cup",
-        "countries": [
-          "qa",
-          "mx",
-          "cl",
-          "kr"
-        ],
-        "difficulty": 2,
-        "fact": "Mexico has hosted the men's World Cup three times, in 1970, 1986 and 2026, more than any other country.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
-      },
-      {
-        "category": "arctic-circle",
-        "countries": [
-          "no",
-          "fi",
-          "dk",
-          "is"
-        ],
-        "difficulty": 3,
-        "fact": "Inside the Arctic Circle the Sun stays up all night at least once a year. The circle itself is drifting north by about 14.5 m a year.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Arctic_Circle"
-      },
-      {
-        "category": "named-after-person",
-        "countries": [
-          "bo",
-          "ph",
-          "co",
-          "ki"
-        ],
-        "difficulty": 4,
-        "fact": "Kiribati, said \"KIRR-i-bass\", is the local way of saying \"Gilberts\", after the British captain Thomas Gilbert.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Kiribati"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
         "category": "spanish",
         "countries": [
           "es",
@@ -3428,6 +3376,58 @@
         "difficulty": 4,
         "fact": "The sun on Kazakhstan's flag has 32 rays, with a golden steppe eagle soaring beneath it.",
         "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Kazakhstan"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "microstate",
+        "countries": [
+          "ad",
+          "mc",
+          "sm",
+          "mt"
+        ],
+        "difficulty": 1,
+        "fact": "Andorra has two co-princes as joint heads of state: the President of France and the Bishop of Urgell.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/European_microstates"
+      },
+      {
+        "category": "sahara",
+        "countries": [
+          "ml",
+          "ly",
+          "sd",
+          "dz"
+        ],
+        "difficulty": 2,
+        "fact": "The Sahara is the largest hot desert in the world, covering about 9.2 million square kilometres.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Sahara"
+      },
+      {
+        "category": "danube",
+        "countries": [
+          "sk",
+          "hu",
+          "ua",
+          "ro"
+        ],
+        "difficulty": 3,
+        "fact": "The Danube rises in Germany and flows 2,850 km to the Black Sea, connecting ten European countries on the way.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Danube"
+      },
+      {
+        "category": "tropic-capricorn",
+        "countries": [
+          "py",
+          "mz",
+          "cl",
+          "ar"
+        ],
+        "difficulty": 4,
+        "fact": "The line got its name because the Sun was in Capricorn at the December solstice when it was named. Today the Sun is in Sagittarius at that moment.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
       }
     ]
   },
@@ -3486,52 +3486,52 @@
   {
     "groups": [
       {
-        "category": "microstate",
+        "category": "alps",
         "countries": [
-          "ad",
           "mc",
-          "sm",
-          "mt"
+          "si",
+          "li",
+          "at"
         ],
         "difficulty": 1,
-        "fact": "Andorra has two co-princes as joint heads of state: the President of France and the Bishop of Urgell.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/European_microstates"
+        "fact": "The Alps stretch across eight countries. Their highest peak, Mont Blanc, is about 4,809 m tall.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Alps"
       },
       {
-        "category": "sahara",
+        "category": "hosted-world-cup",
         "countries": [
-          "ml",
-          "ly",
-          "sd",
-          "dz"
+          "qa",
+          "mx",
+          "cl",
+          "kr"
         ],
         "difficulty": 2,
-        "fact": "The Sahara is the largest hot desert in the world, covering about 9.2 million square kilometres.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Sahara"
+        "fact": "Mexico has hosted the men's World Cup three times, in 1970, 1986 and 2026, more than any other country.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
       },
       {
-        "category": "danube",
+        "category": "arctic-circle",
         "countries": [
-          "sk",
-          "hu",
-          "ua",
-          "ro"
+          "no",
+          "fi",
+          "dk",
+          "is"
         ],
         "difficulty": 3,
-        "fact": "The Danube rises in Germany and flows 2,850 km to the Black Sea, connecting ten European countries on the way.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Danube"
+        "fact": "Inside the Arctic Circle the Sun stays up all night at least once a year. The circle itself is drifting north by about 14.5 m a year.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Arctic_Circle"
       },
       {
-        "category": "tropic-capricorn",
+        "category": "named-after-person",
         "countries": [
-          "py",
-          "mz",
-          "cl",
-          "ar"
+          "bo",
+          "ph",
+          "co",
+          "ki"
         ],
         "difficulty": 4,
-        "fact": "The line got its name because the Sun was in Capricorn at the December solstice when it was named. Today the Sun is in Sagittarius at that moment.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
+        "fact": "Kiribati, said \"KIRR-i-bass\", is the local way of saying \"Gilberts\", after the British captain Thomas Gilbert.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Kiribati"
       }
     ]
   },
@@ -3694,58 +3694,6 @@
   {
     "groups": [
       {
-        "category": "nordic-cross",
-        "countries": [
-          "is",
-          "fi",
-          "se",
-          "no"
-        ],
-        "difficulty": 1,
-        "fact": "Denmark's flag was the first Nordic cross. Iceland adopted its version in 1915 and Finland in 1918.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Nordic_cross_flag"
-      },
-      {
-        "category": "former-yugoslavia",
-        "countries": [
-          "ba",
-          "me",
-          "si",
-          "hr"
-        ],
-        "difficulty": 2,
-        "fact": "The name Yugoslavia joined the Slavic words for \"south\" and \"Slavs\", so it meant land of the South Slavs.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Yugoslavia"
-      },
-      {
-        "category": "cur-yuan",
-        "countries": [
-          "kp",
-          "kr",
-          "cn",
-          "jp"
-        ],
-        "difficulty": 3,
-        "fact": "The Japanese yen and the Korean won are both related to the Chinese yuan, a word meaning \"round\", as in a round coin.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Yuan_(currency)"
-      },
-      {
-        "category": "capital-saint",
-        "countries": [
-          "sm",
-          "gd",
-          "ag",
-          "cl"
-        ],
-        "difficulty": 4,
-        "fact": "Chile's capital, Santiago, honours Saint James the Great. Grenada's St. George's and Antigua's St. John's also carry a saint's name.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Santiago"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
         "category": "former-ussr",
         "difficulty": 1,
         "countries": [
@@ -3792,6 +3740,58 @@
         ],
         "fact": "Mount Everest, Earth's highest mountain, sits on the border between Nepal and China.",
         "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "nordic-cross",
+        "countries": [
+          "is",
+          "fi",
+          "se",
+          "no"
+        ],
+        "difficulty": 1,
+        "fact": "Denmark's flag was the first Nordic cross. Iceland adopted its version in 1915 and Finland in 1918.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Nordic_cross_flag"
+      },
+      {
+        "category": "former-yugoslavia",
+        "countries": [
+          "ba",
+          "me",
+          "si",
+          "hr"
+        ],
+        "difficulty": 2,
+        "fact": "The name Yugoslavia joined the Slavic words for \"south\" and \"Slavs\", so it meant land of the South Slavs.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Yugoslavia"
+      },
+      {
+        "category": "cur-yuan",
+        "countries": [
+          "kp",
+          "kr",
+          "cn",
+          "jp"
+        ],
+        "difficulty": 3,
+        "fact": "The Japanese yen and the Korean won are both related to the Chinese yuan, a word meaning \"round\", as in a round coin.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Yuan_(currency)"
+      },
+      {
+        "category": "capital-saint",
+        "countries": [
+          "sm",
+          "gd",
+          "ag",
+          "cl"
+        ],
+        "difficulty": 4,
+        "fact": "Chile's capital, Santiago, honours Saint James the Great. Grenada's St. George's and Antigua's St. John's also carry a saint's name.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Santiago"
       }
     ]
   },

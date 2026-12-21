@@ -5111,18 +5111,18 @@
         "country": "az",
         "statements": [
           {
-            "text": "Baku's Flame Towers are three skyscrapers shaped like flames, a nod to its nickname, 'the Land of Fire'.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Flame_Towers"
+            "text": "Azerbaijani has no close relatives among the world's languages.",
+            "fib": true,
+            "truth": "Azerbaijani is a Turkic language, closely related to Turkish.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Azerbaijani_language"
+          },
+          {
+            "text": "Azerbaijan and its Caspian coast are home to nearly 400 mud volcanoes.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mud_volcano"
           },
           {
             "text": "Baku is the lowest-lying national capital in the world, below sea level.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Baku"
-          },
-          {
-            "text": "Azerbaijani carpet weaving is a modern craft, only about 50 years old.",
-            "fib": true,
-            "truth": "Carpet weaving in Azerbaijan is centuries old, and UNESCO listed the Azerbaijani carpet as intangible heritage in 2010.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Azerbaijani_rug"
           }
         ]
       },
@@ -5138,10 +5138,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Cat"
           },
           {
-            "text": "Halloumi, the famous cheese of Cyprus, melts quickly when grilled.",
+            "text": "Cars in Cyprus drive on the right-hand side of the road.",
             "fib": true,
-            "truth": "Halloumi has an unusually high melting point, so it browns on a grill or in a pan without melting.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Halloumi"
+            "truth": "Cyprus drives on the left, a habit left over from British rule.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
           }
         ]
       }

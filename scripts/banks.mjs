@@ -220,14 +220,14 @@ export function buildCraftDays(root) {
 }
 
 /* ---------- Countrygories: three topics a day, spaced by theme ---------- */
-// Days 0 to 44 (to 15 Dec 2026) were drawn at random from the first 31 topics. Days 0 to 50 (to 21 Dec)
+// Days 0 to 44 (to 15 Dec 2026) were drawn at random from the first 31 topics. Days 0 to 51 (to 22 Dec)
 // are kept exactly as players saw them in published.json (TOPIC_PUBLISHED). From day 45 on, days are generated in order with the spacing
 // rules in content/themes.json (scripts/themes.mjs checks the same rules in npm run validate):
 // three different themes, no theme shared with yesterday, at most 3 of a theme in 7 days, no topic
 // back within 21 days (dry ones 42), at most one dry topic, sport once a fortnight, idea families 5 days apart,
 // no two topics with mostly the same answers, and a weekday difficulty rhythm.
 // The most rested topics go first, so every topic comes round about once a month.
-export const TOPIC_PUBLISHED = 51;
+export const TOPIC_PUBLISHED = 52;
 const TOPIC_SCHEDULE_START = 45; // first day of the spaced schedule (dry topics rest longer from here)
 const TOPIC_DAYS = 112;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']; // day 0, 1 Nov 2026, was a Sunday
