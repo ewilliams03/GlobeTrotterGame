@@ -220,14 +220,15 @@ export function buildCraftDays(root) {
 }
 
 /* ---------- Countrygories: three topics a day, spaced by theme ---------- */
-// Days 0 to 44 (to 15 Dec 2026) were drawn at random from the first 31 topics. They are kept exactly
-// as players saw them in published.json. From day 45 on, days are generated in order with the spacing
+// Days 0 to 44 (to 15 Dec 2026) were drawn at random from the first 31 topics. Days 0 to 50 (to 21 Dec)
+// are kept exactly as players saw them in published.json (TOPIC_PUBLISHED). From day 45 on, days are generated in order with the spacing
 // rules in content/themes.json (scripts/themes.mjs checks the same rules in npm run validate):
 // three different themes, no theme shared with yesterday, at most 3 of a theme in 7 days, no topic
 // back within 21 days (dry ones 42), at most one dry topic, sport once a fortnight, idea families 5 days apart,
 // no two topics with mostly the same answers, and a weekday difficulty rhythm.
 // The most rested topics go first, so every topic comes round about once a month.
-export const TOPIC_PUBLISHED = 45;
+export const TOPIC_PUBLISHED = 51;
+const TOPIC_SCHEDULE_START = 45; // first day of the spaced schedule (dry topics rest longer from here)
 const TOPIC_DAYS = 112;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']; // day 0, 1 Nov 2026, was a Sunday
 let topicCache = null;
@@ -263,7 +264,7 @@ function buildTopicDays(root) {
     const rule = r.difficulty[WEEKDAYS[d % 7]] ?? {};
     // Dry topics rest longer once they are in the new schedule (a use on a frozen day counts as 21).
     // A topic's score is how overdue it is; a new topic counts as a little overdue.
-    const cooldown = (t) => (t.dry && lastUsed[t.id] >= TOPIC_PUBLISHED ? r.dryCooldownDays : r.unitCooldownDays);
+    const cooldown = (t) => (t.dry && lastUsed[t.id] >= TOPIC_SCHEDULE_START ? r.dryCooldownDays : r.unitCooldownDays);
     const rest = (t) => (lastUsed[t.id] === undefined ? cooldown(t) + 8 : d - lastUsed[t.id]) - cooldown(t) + jitter(t.id, d);
     const pool = active
       .filter((t) => (t.from ?? 0) <= d)

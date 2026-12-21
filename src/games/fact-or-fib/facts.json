@@ -5111,18 +5111,18 @@
         "country": "az",
         "statements": [
           {
-            "text": "Azerbaijani has no close relatives among the world's languages.",
-            "fib": true,
-            "truth": "Azerbaijani is a Turkic language, closely related to Turkish.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Azerbaijani_language"
-          },
-          {
-            "text": "Azerbaijan and its Caspian coast are home to nearly 400 mud volcanoes.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Mud_volcano"
+            "text": "Baku's Flame Towers are three skyscrapers shaped like flames, a nod to its nickname, 'the Land of Fire'.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Flame_Towers"
           },
           {
             "text": "Baku is the lowest-lying national capital in the world, below sea level.",
             "sourceUrl": "https://en.wikipedia.org/wiki/Baku"
+          },
+          {
+            "text": "Azerbaijani carpet weaving is a modern craft, only about 50 years old.",
+            "fib": true,
+            "truth": "Carpet weaving in Azerbaijan is centuries old, and UNESCO listed the Azerbaijani carpet as intangible heritage in 2010.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Azerbaijani_rug"
           }
         ]
       },
@@ -5138,10 +5138,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Cat"
           },
           {
-            "text": "Cars in Cyprus drive on the right-hand side of the road.",
+            "text": "Halloumi, the famous cheese of Cyprus, melts quickly when grilled.",
             "fib": true,
-            "truth": "Cyprus drives on the left, a habit left over from British rule.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+            "truth": "Halloumi has an unusually high melting point, so it browns on a grill or in a pan without melting.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Halloumi"
           }
         ]
       }
@@ -5176,10 +5176,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Dhaka"
           },
           {
-            "text": "Kolkata is the capital of Bangladesh.",
+            "text": "Bangladesh's national fruit is the coconut.",
             "fib": true,
-            "truth": "Dhaka is the capital of Bangladesh. Kolkata is a city in India's state of West Bengal.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Kolkata"
+            "truth": "Bangladesh's national fruit is the jackfruit, the largest tree fruit in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Jackfruit"
           },
           {
             "text": "Bangladesh has about 700 rivers.",
@@ -5260,10 +5260,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/The_Gambia"
           },
           {
-            "text": "The Gambia is a large desert country.",
+            "text": "Kachikally in The Gambia is a sacred pool famous for its hippos.",
             "fib": true,
-            "truth": "The Gambia is the smallest country on mainland Africa, a thin strip of land along the Gambia River.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/The_Gambia"
+            "truth": "Kachikally, in the town of Bakau, is a sacred crocodile pool; legend says the town grew up around it.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Bakau"
           }
         ]
       },
@@ -5294,10 +5294,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Tanzanite"
           },
           {
-            "text": "Tanzania is a landlocked country.",
+            "text": "Mount Kilimanjaro, in Tanzania, has never had snow or ice on its summit.",
             "fib": true,
-            "truth": "Tanzania has a long coastline on the Indian Ocean, including the islands of Zanzibar.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Tanzania"
+            "truth": "Kilimanjaro's summit has an ice cap and the largest glaciers in Africa, although they are shrinking fast.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro"
           },
           {
             "text": "Queen singer Freddie Mercury was born in Zanzibar, now part of Tanzania.",
@@ -5336,10 +5336,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Philippine_tarsier"
           },
           {
-            "text": "The Philippines' official languages are Spanish and English.",
+            "text": "The Philippines is made up of fewer than 100 islands.",
             "fib": true,
-            "truth": "The official languages are Filipino and English. Spanish was official in the past but isn't any more.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Languages_of_the_Philippines"
+            "truth": "The Philippines has about 7,641 islands.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Philippines"
           }
         ]
       }
@@ -5351,10 +5351,10 @@
         "country": "ng",
         "statements": [
           {
-            "text": "Nigeria is named after the Congo River.",
+            "text": "Nigeria's name was chosen in a public vote in 1960.",
             "fib": true,
-            "truth": "Nigeria, like its neighbour Niger, is named after the Niger River.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Niger_River"
+            "truth": "The name comes from the Niger River and was coined in 1897 by the British journalist Flora Shaw.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Nigeria"
           },
           {
             "text": "Nigeria has the largest population of any country in Africa.",
@@ -5496,10 +5496,10 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Lipizzan"
           },
           {
-            "text": "Slovenia is one of the largest countries in Europe.",
+            "text": "The olm, a blind cave salamander found in Slovenia, lives only a few weeks.",
             "fib": true,
-            "truth": "Slovenia is one of Europe's smaller countries, about 20,000 km² (7,800 sq mi).",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Slovenia"
+            "truth": "Olms can live for more than 100 years; an average adult lives about 68 years.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Olm"
           }
         ]
       },
@@ -5587,10 +5587,10 @@
         "country": "tn",
         "statements": [
           {
-            "text": "Tunisia is a landlocked country.",
+            "text": "Traditional homes in Tunisia's town of Matmata are built high on wooden stilts.",
             "fib": true,
-            "truth": "Tunisia has a long Mediterranean coastline with popular beaches.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Tunisia"
+            "truth": "Matmata's traditional homes are dug underground, and one appeared as Luke Skywalker's home in Star Wars.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Matmata,_Tunisia"
           },
           {
             "text": "Tunisia's amphitheatre at El Jem is one of the best-preserved Roman amphitheatres in the world.",
@@ -5629,14 +5629,14 @@
             "sourceUrl": "https://en.wikipedia.org/wiki/Venice"
           },
           {
-            "text": "Mount Etna in Sicily is an extinct volcano.",
+            "text": "Pizza Margherita is named after a famous opera singer.",
             "fib": true,
-            "truth": "Mount Etna is one of the most active volcanoes in the world and erupts often.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Etna"
+            "truth": "It is said to be named after Queen Margherita, who loved the pizza made for her visit to Naples in 1889.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/Pizza_Margherita"
           },
           {
-            "text": "The Leaning Tower of Pisa began to tilt while it was still being built.",
-            "sourceUrl": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa"
+            "text": "Italy's University of Bologna is the oldest university in continuous operation in the world.",
+            "sourceUrl": "https://en.wikipedia.org/wiki/University_of_Bologna"
           }
         ]
       }

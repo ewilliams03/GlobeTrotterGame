@@ -2654,52 +2654,104 @@
   {
     "groups": [
       {
-        "category": "new7wonders",
+        "category": "microstate",
         "countries": [
-          "it",
-          "br",
-          "pe",
-          "mx"
+          "va",
+          "ad",
+          "sm",
+          "li"
         ],
         "difficulty": 1,
-        "fact": "The New 7 Wonders were picked by a worldwide public vote and announced in Lisbon on 7 July 2007.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/New_7_Wonders_of_the_World"
+        "fact": "Vatican City is the smallest country in the world, both by area (about 0.49 square km) and by population.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Vatican_City"
       },
       {
-        "category": "cur-franc",
+        "category": "red-white-flag",
         "countries": [
-          "rw",
-          "sn",
-          "cd",
-          "ne"
+          "ge",
+          "pl",
+          "to",
+          "id"
         ],
         "difficulty": 2,
-        "fact": "Fourteen African countries use a CFA franc, which comes in two versions, West African and Central African, both tied to the euro.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/CFA_franc"
+        "fact": "Indonesia's flag looks almost exactly like Monaco's. Monaco and Poland use a slightly darker red.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Indonesia"
       },
       {
-        "category": "arabic-official",
+        "category": "hosted-world-cup",
         "countries": [
-          "ae",
-          "kw",
-          "lb",
-          "tn"
+          "de",
+          "kr",
+          "za",
+          "uy"
         ],
         "difficulty": 3,
-        "fact": "Arabic is official in about two dozen states, is written from right to left and is one of the six official languages of the UN.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Arabic"
+        "fact": "The 2002 World Cup in South Korea and Japan was the first held in Asia and the first with more than one host.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
       },
       {
-        "category": "tiger-range",
+        "category": "prime-meridian",
         "countries": [
-          "bd",
-          "bt",
-          "id",
-          "my"
+          "gh",
+          "tg",
+          "bf",
+          "dz"
         ],
         "difficulty": 4,
-        "fact": "In Bhutan, tigers live as high as 4,200 m, sharing the mountains with snow leopards.",
-        "sourceUrl": "https://wwf.ca/stories/13-countries-wild-tigers/"
+        "fact": "The Greenwich meridian was chosen as the world's prime meridian at a conference in Washington, D.C., in 1884.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Prime_meridian_(Greenwich)"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "mediterranean",
+        "countries": [
+          "mc",
+          "al",
+          "tn",
+          "sy"
+        ],
+        "difficulty": 1,
+        "fact": "Mediterranean comes from Latin words meaning \"in the middle of the land\".",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
+      },
+      {
+        "category": "eu",
+        "countries": [
+          "bg",
+          "sk",
+          "lu",
+          "hu"
+        ],
+        "difficulty": 2,
+        "fact": "The EU has 27 member states. The most recent to join was Croatia, in 2013.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Member_state_of_the_European_Union"
+      },
+      {
+        "category": "and-name",
+        "countries": [
+          "ag",
+          "vc",
+          "kn",
+          "st"
+        ],
+        "difficulty": 3,
+        "fact": "Saint Kitts honours Saint Christopher. Nevis comes from Spanish for \"Our Lady of the Snows\", after the white clouds on its peak.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+      },
+      {
+        "category": "capital-not-largest",
+        "countries": [
+          "tz",
+          "vn",
+          "pk",
+          "lk"
+        ],
+        "difficulty": 4,
+        "fact": "Dodoma became Tanzania's official capital in 1996, but Dar es Salaam is still its largest city.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Dodoma"
       }
     ]
   },
@@ -2758,884 +2810,52 @@
   {
     "groups": [
       {
-        "category": "microstate",
-        "countries": [
-          "va",
-          "ad",
-          "sm",
-          "li"
-        ],
-        "difficulty": 1,
-        "fact": "Vatican City is the smallest country in the world, both by area (about 0.49 square km) and by population.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Vatican_City"
-      },
-      {
-        "category": "red-white-flag",
-        "countries": [
-          "ge",
-          "pl",
-          "to",
-          "id"
-        ],
-        "difficulty": 2,
-        "fact": "Indonesia's flag looks almost exactly like Monaco's. Monaco and Poland use a slightly darker red.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Indonesia"
-      },
-      {
-        "category": "hosted-world-cup",
-        "countries": [
-          "de",
-          "kr",
-          "za",
-          "uy"
-        ],
-        "difficulty": 3,
-        "fact": "The 2002 World Cup in South Korea and Japan was the first held in Asia and the first with more than one host.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
-      },
-      {
-        "category": "prime-meridian",
-        "countries": [
-          "gh",
-          "tg",
-          "bf",
-          "dz"
-        ],
-        "difficulty": 4,
-        "fact": "The Greenwich meridian was chosen as the world's prime meridian at a conference in Washington, D.C., in 1884.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Prime_meridian_(Greenwich)"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "drive-left",
-        "difficulty": 1,
-        "countries": [
-          "gb",
-          "in",
-          "jp",
-          "tz"
-        ],
-        "fact": "Right-hand traffic is used in 165 countries and territories, while 75 drive on the left.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
-      },
-      {
-        "category": "baltic",
-        "difficulty": 2,
-        "countries": [
-          "dk",
-          "se",
-          "ru",
-          "fi"
-        ],
-        "fact": "The Baltic Sea includes the Gulf of Bothnia, the Gulf of Finland and the Gulf of Riga.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Baltic_Sea"
-      },
-      {
-        "category": "tropic-capricorn",
-        "difficulty": 3,
-        "countries": [
-          "cl",
-          "mg",
-          "ar",
-          "br"
-        ],
-        "fact": "In Argentina, the Tropic of Capricorn crosses the provinces of Jujuy, Salta and Formosa.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
-      },
-      {
-        "category": "rhine",
-        "difficulty": 4,
-        "countries": [
-          "ch",
-          "at",
-          "fr",
-          "nl"
-        ],
-        "fact": "On its way north, the Rhine flows through Lake Constance, which is shared by Germany, Switzerland and Austria.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Constance"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "mediterranean",
-        "difficulty": 1,
-        "countries": [
-          "eg",
-          "gr",
-          "tn",
-          "tr"
-        ],
-        "fact": "Thanks to the Nile, the Mediterranean's drainage basin reaches deep into Africa, including countries such as Uganda, Rwanda and Burundi.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
-      },
-      {
-        "category": "commonwealth",
-        "difficulty": 2,
-        "countries": [
-          "nz",
-          "ng",
-          "pk",
-          "ga"
-        ],
-        "fact": "Gabon joined the Commonwealth of Nations in June 2022.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Gabon"
-      },
-      {
-        "category": "andes",
-        "difficulty": 3,
-        "countries": [
-          "co",
-          "pe",
-          "ec",
-          "bo"
-        ],
-        "fact": "Famous Andean peaks include Huascarán in Peru at 6,768 metres and Illimani in Bolivia at 6,438 metres.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Andes"
-      },
-      {
-        "category": "borders-russia",
-        "difficulty": 4,
-        "countries": [
-          "lt",
-          "mn",
-          "cn",
-          "ua"
-        ],
-        "fact": "Lithuania borders Russia through Kaliningrad Oblast, a Russian exclave on the Baltic Sea.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Kaliningrad_Oblast"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "french-official",
-        "difficulty": 1,
-        "countries": [
-          "mc",
-          "sc",
-          "sn",
-          "lu"
-        ],
-        "fact": "In Seychelles, French is an official language alongside English and Seychellois Creole.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language"
-      },
-      {
-        "category": "winter-olympics",
-        "difficulty": 2,
-        "countries": [
-          "jp",
-          "us",
-          "kr",
-          "no"
-        ],
-        "fact": "Norway has hosted the Winter Olympics twice, in 1952 and 1994.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Winter_Olympic_Games"
-      },
-      {
-        "category": "mekong",
-        "difficulty": 3,
-        "countries": [
-          "kh",
-          "mm",
-          "vn",
-          "th"
-        ],
-        "fact": "From its headwaters on the Tibetan Plateau, the Mekong runs for an estimated 4,909 km.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mekong"
-      },
-      {
-        "category": "black-sea",
-        "difficulty": 4,
-        "countries": [
-          "bg",
-          "tr",
-          "ro",
-          "ua"
-        ],
-        "fact": "The Black Sea lies between Europe and Asia, east of the Balkans and north of Anatolia.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Black_Sea"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "spanish",
-        "countries": [
-          "es",
-          "mx",
-          "cl",
-          "pe"
-        ],
-        "difficulty": 1,
-        "fact": "Spain gave its language to most of Latin America, and Mexico now has more native Spanish speakers than any other country, about 130 million.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Spanish_language"
-      },
-      {
-        "category": "crescent-flag",
-        "countries": [
-          "mv",
-          "uz",
-          "az",
-          "sg"
-        ],
-        "difficulty": 2,
-        "fact": "The crescent on Singapore's flag stands for a young nation on the rise, and its five stars for democracy, peace, progress, justice and equality.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Singapore"
-      },
-      {
-        "category": "cur-dinar",
-        "countries": [
-          "kw",
-          "iq",
-          "rs",
-          "jo"
-        ],
-        "difficulty": 3,
-        "fact": "The dinar takes its name from the denarius, a silver coin of ancient Rome.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Dinar"
-      },
-      {
-        "category": "sun-flag",
-        "countries": [
-          "kz",
-          "na",
-          "bd",
-          "ph"
-        ],
-        "difficulty": 4,
-        "fact": "The sun on Kazakhstan's flag has 32 rays, with a golden steppe eagle soaring beneath it.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Kazakhstan"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "borders-china",
-        "difficulty": 1,
-        "countries": [
-          "mn",
-          "af",
-          "pk",
-          "np"
-        ],
-        "fact": "Afghanistan's border with China is very short, only about 92 km long.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders"
-      },
-      {
-        "category": "euro",
-        "difficulty": 2,
-        "countries": [
-          "va",
-          "at",
-          "pt",
-          "me"
-        ],
-        "fact": "Montenegro uses the euro even though it is not in the EU and has no formal monetary agreement with it.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Montenegro_and_the_euro"
-      },
-      {
-        "category": "charles-head",
-        "difficulty": 3,
-        "countries": [
-          "nz",
-          "jm",
-          "au",
-          "ca"
-        ],
-        "fact": "As well as reigning over the 15 realms, King Charles III is Head of the Commonwealth, a ceremonial role.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Commonwealth_realm"
-      },
-      {
-        "category": "prime-meridian",
-        "difficulty": 4,
-        "countries": [
-          "dz",
-          "gh",
-          "bf",
-          "tg"
-        ],
-        "fact": "Today's official prime meridian, the IERS Reference Meridian, lies slightly east of the historic Greenwich line.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/IERS_Reference_Meridian"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "red-white-flag",
-        "countries": [
-          "jp",
-          "ch",
-          "lv",
-          "at"
-        ],
-        "difficulty": 1,
-        "fact": "Austria's red-white-red flag was first recorded in 1230, making it one of the oldest national symbols still in use.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Austria"
-      },
-      {
-        "category": "capital-port",
+        "category": "guinea-name",
         "countries": [
           "pg",
-          "vu",
-          "tt",
-          "ht"
+          "gn",
+          "gw",
+          "gq"
         ],
-        "difficulty": 2,
-        "fact": "Port Louis, the capital of Mauritius, is named in honour of King Louis XV of France.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Port_Louis"
+        "difficulty": 1,
+        "fact": "Guinea-Bissau added the name of its capital, Bissau, to avoid being confused with its neighbour Guinea.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Guinea-Bissau"
       },
       {
-        "category": "cur-rial",
+        "category": "north-sea",
         "countries": [
-          "ir",
-          "om",
-          "sa",
-          "ye"
-        ],
-        "difficulty": 3,
-        "fact": "The Omani rial is split into 1,000 baisa and is the third most valuable currency unit in the world.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Omani_rial"
-      },
-      {
-        "category": "multiple-capitals",
-        "countries": [
-          "za",
-          "bo",
-          "nl",
-          "my"
-        ],
-        "difficulty": 4,
-        "fact": "South Africa has three capitals: Pretoria for the government, Cape Town for parliament and Bloemfontein for the top courts.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_multiple_capitals"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "world-cup-winner",
-        "countries": [
-          "uy",
-          "es",
+          "be",
+          "fr",
           "de",
-          "br"
-        ],
-        "difficulty": 1,
-        "fact": "Uruguay hosted and won the very first World Cup in 1930. Brazil has won the most titles, with five.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup"
-      },
-      {
-        "category": "polar-bear",
-        "countries": [
-          "no",
-          "us",
-          "dk",
-          "ru"
+          "dk"
         ],
         "difficulty": 2,
-        "fact": "In 1973 the five countries where polar bears live signed a deal in Oslo to protect them.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Agreement_on_the_Conservation_of_Polar_Bears"
-      },
-      {
-        "category": "no-land-border",
-        "countries": [
-          "jm",
-          "to",
-          "bs",
-          "lk"
-        ],
-        "difficulty": 3,
-        "fact": "The Bahamas is made up of about 700 islands and more than 2,500 small cays in the Atlantic Ocean.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/The_Bahamas"
-      },
-      {
-        "category": "hidden-country",
-        "countries": [
-          "ro",
-          "so",
-          "ng",
-          "do"
-        ],
-        "difficulty": 4,
-        "fact": "Romania means \"Roman realm\", but spell it out and you will find Oman hiding inside. Somalia hides Mali, and Nigeria hides Niger.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "microstate",
-        "countries": [
-          "ad",
-          "mc",
-          "sm",
-          "mt"
-        ],
-        "difficulty": 1,
-        "fact": "Andorra has two co-princes as joint heads of state: the President of France and the Bishop of Urgell.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/European_microstates"
-      },
-      {
-        "category": "sahara",
-        "countries": [
-          "ml",
-          "ly",
-          "sd",
-          "dz"
-        ],
-        "difficulty": 2,
-        "fact": "The Sahara is the largest hot desert in the world, covering about 9.2 million square kilometres.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Sahara"
-      },
-      {
-        "category": "danube",
-        "countries": [
-          "sk",
-          "hu",
-          "ua",
-          "ro"
-        ],
-        "difficulty": 3,
-        "fact": "The Danube rises in Germany and flows 2,850 km to the Black Sea, connecting ten European countries on the way.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Danube"
-      },
-      {
-        "category": "tropic-capricorn",
-        "countries": [
-          "py",
-          "mz",
-          "cl",
-          "ar"
-        ],
-        "difficulty": 4,
-        "fact": "The line got its name because the Sun was in Capricorn at the December solstice when it was named. Today the Sun is in Sagittarius at that moment.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "g7",
-        "countries": [
-          "it",
-          "gb",
-          "us",
-          "ca"
-        ],
-        "difficulty": 1,
-        "fact": "The group began as the G6 at a 1975 summit in France. Canada joined in 1976, making it the G7.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/G7"
-      },
-      {
-        "category": "ancient-wonders",
-        "countries": [
-          "tr",
-          "gr",
-          "eg",
-          "iq"
-        ],
-        "difficulty": 2,
-        "fact": "Of the Seven Wonders of the Ancient World, only the Great Pyramid of Giza still stands.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Seven_Wonders_of_the_Ancient_World"
-      },
-      {
-        "category": "compass-name",
-        "countries": [
-          "kr",
-          "kp",
-          "za",
-          "ss"
-        ],
-        "difficulty": 3,
-        "fact": "South Sudan is the world's newest country. It became independent on 9 July 2011.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/South_Sudan"
-      },
-      {
-        "category": "rhine",
-        "countries": [
-          "li",
-          "ch",
-          "at",
-          "nl"
-        ],
-        "difficulty": 4,
-        "fact": "The Rhine starts in the Swiss Alps, passes through Lake Constance and flows about 1,230 km to the North Sea in the Netherlands.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Rhine"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "union-jack-flag",
-        "countries": [
-          "fj",
-          "nz",
-          "au",
-          "gb"
-        ],
-        "difficulty": 1,
-        "fact": "The Union Jack layers the crosses of three patron saints: George, Andrew and Patrick.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Union_Jack"
-      },
-      {
-        "category": "horn-of-africa",
-        "countries": [
-          "et",
-          "so",
-          "er",
-          "dj"
-        ],
-        "difficulty": 2,
-        "fact": "The Horn of Africa is the fourth largest peninsula in the world.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Horn_of_Africa"
-      },
-      {
-        "category": "cur-rupee",
-        "countries": [
-          "in",
-          "np",
-          "pk",
-          "lk"
-        ],
-        "difficulty": 3,
-        "fact": "Rupee comes from the Sanskrit word rupya, meaning wrought silver or a silver coin.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Rupee"
-      },
-      {
-        "category": "mekong",
-        "countries": [
-          "mm",
-          "kh",
-          "vn",
-          "th"
-        ],
-        "difficulty": 4,
-        "fact": "The Mekong is the third longest river in Asia. It rises high on the Tibetan Plateau in China.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mekong"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "largest",
-        "countries": [
-          "au",
-          "ca",
-          "br",
-          "cn"
-        ],
-        "difficulty": 1,
-        "fact": "Russia is the largest country on Earth and spans eleven time zones.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Russia"
-      },
-      {
-        "category": "adriatic",
-        "countries": [
-          "al",
-          "it",
-          "me",
-          "si"
-        ],
-        "difficulty": 2,
-        "fact": "The Adriatic Sea holds more than 1,300 islands, most of them along its eastern shore.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Adriatic_Sea"
-      },
-      {
-        "category": "cur-peso",
-        "countries": [
-          "ph",
-          "cu",
-          "co",
-          "uy"
-        ],
-        "difficulty": 3,
-        "fact": "Peso means \"weight\" in Spanish. The old silver peso was the famous \"piece of eight\" traded around the world.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Peso"
-      },
-      {
-        "category": "weapon-flag",
-        "countries": [
-          "ao",
-          "mz",
-          "sa",
-          "ke"
-        ],
-        "difficulty": 4,
-        "fact": "Mozambique's flag shows a rifle crossed with a hoe on an open book. It is the only national flag with a modern firearm.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Mozambique"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "cur-dollar",
-        "countries": [
-          "jm",
-          "sg",
-          "nz",
-          "na"
-        ],
-        "difficulty": 1,
-        "fact": "More than 25 currencies are called dollars, from the Jamaican dollar to the Singapore dollar.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Dollar"
-      },
-      {
-        "category": "hosted-world-cup",
-        "countries": [
-          "qa",
-          "es",
-          "za",
-          "ar"
-        ],
-        "difficulty": 2,
-        "fact": "South Africa 2010 was the first World Cup held in Africa, and Qatar 2022 the first in the Arab world.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
-      },
-      {
-        "category": "baltic",
-        "countries": [
-          "lt",
-          "ee",
-          "lv",
-          "pl"
-        ],
-        "difficulty": 3,
-        "fact": "The Baltic is the world's largest body of brackish water, a mix of salt and fresh water. It has frozen over completely 20 times since 1720.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Baltic_Sea"
-      },
-      {
-        "category": "winter-olympics",
-        "countries": [
-          "ba",
-          "cn",
-          "at",
-          "no"
-        ],
-        "difficulty": 4,
-        "fact": "The first Winter Olympics were held in Chamonix, France, in 1924. Norway has won more Winter Olympic medals than any other country.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Winter_Olympic_Games"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "mediterranean",
-        "countries": [
-          "cy",
-          "tr",
-          "ma",
-          "tn"
-        ],
-        "difficulty": 1,
-        "fact": "The Mediterranean is almost closed off. It meets the Atlantic only at the Strait of Gibraltar, just 14 km wide.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
+        "fact": "The North Sea holds western Europe's largest oil and natural gas reserves.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/North_Sea"
       },
       {
         "category": "four-letter-name",
         "countries": [
-          "cu",
-          "la",
-          "iq",
-          "ml"
+          "om",
+          "fj",
+          "pe",
+          "ir"
         ],
-        "difficulty": 2,
-        "fact": "Mali is named after an ancient West African kingdom, and in the Malinke and Bambara languages the word means \"hippopotamus\".",
+        "difficulty": 3,
+        "fact": "Fiji comes from the Tongan way of saying Viti, the name of its largest island. Captain James Cook made the spelling popular.",
         "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
-      },
-      {
-        "category": "cur-crown",
-        "countries": [
-          "cz",
-          "dk",
-          "is",
-          "se"
-        ],
-        "difficulty": 3,
-        "fact": "Krone, krona and koruna all mean \"crown\". Denmark and Sweden set up a shared crown currency in 1873, and Norway joined in 1875.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Scandinavian_Monetary_Union"
-      },
-      {
-        "category": "bird-flag",
-        "countries": [
-          "zw",
-          "zm",
-          "rs",
-          "mx"
-        ],
-        "difficulty": 4,
-        "fact": "The bird on Zimbabwe's flag is based on soapstone carvings found at the ancient ruins of Great Zimbabwe.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Zimbabwe"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "former-ussr",
-        "difficulty": 1,
-        "countries": [
-          "ua",
-          "uz",
-          "by",
-          "md"
-        ],
-        "fact": "Belarus and Moldova, along with Ukraine, make up the Eastern Europe subregion of the post-Soviet states.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Post-Soviet_states"
-      },
-      {
-        "category": "world-cup-winner",
-        "difficulty": 2,
-        "countries": [
-          "uy",
-          "es",
-          "it",
-          "fr"
-        ],
-        "fact": "Uruguay hosted the first World Cup in 1930, the year it celebrated 100 years of independence.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup"
-      },
-      {
-        "category": "tropic-capricorn",
-        "difficulty": 3,
-        "countries": [
-          "mg",
-          "cl",
-          "au",
-          "za"
-        ],
-        "fact": "In Australia, the Tropic of Capricorn crosses Western Australia, the Northern Territory and Queensland.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
       },
       {
         "category": "borders-china",
-        "difficulty": 4,
         "countries": [
-          "af",
-          "np",
-          "mm",
-          "in"
-        ],
-        "fact": "Mount Everest, Earth's highest mountain, sits on the border between Nepal and China.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "eu",
-        "difficulty": 1,
-        "countries": [
-          "gr",
-          "mt",
-          "hr",
-          "hu"
-        ],
-        "fact": "The European Union has 27 member states, all party to its founding treaties.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Member_state_of_the_European_Union"
-      },
-      {
-        "category": "asean",
-        "difficulty": 2,
-        "countries": [
-          "th",
-          "my",
-          "kh",
-          "sg"
-        ],
-        "fact": "Cambodia joined ASEAN on 30 April 1999, after a 1997 coup had delayed its entry.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/ASEAN"
-      },
-      {
-        "category": "borders-south-africa",
-        "difficulty": 3,
-        "countries": [
-          "ls",
-          "sz",
-          "zw",
-          "bw"
-        ],
-        "fact": "Botswana's border with Zambia is only about 150 metres long.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders"
-      },
-      {
-        "category": "tropic-cancer",
-        "difficulty": 4,
-        "countries": [
-          "mx",
+          "mn",
+          "bt",
           "in",
-          "sa",
-          "dz"
-        ],
-        "fact": "In India, the Tropic of Cancer crosses several states, including Gujarat, Rajasthan and West Bengal.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Cancer"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "andes",
-        "countries": [
-          "ve",
-          "bo",
-          "ec",
-          "ar"
-        ],
-        "difficulty": 1,
-        "fact": "The Andes are the longest continental mountain range in the world. Their highest peak, Aconcagua in Argentina, is about 6,961 m tall.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Andes"
-      },
-      {
-        "category": "and-name",
-        "countries": [
-          "ba",
-          "tt",
-          "kn",
-          "ag"
-        ],
-        "difficulty": 2,
-        "fact": "Trinidad means \"Holy Trinity\" in Spanish, a name given by Columbus. Tobago probably comes from the tobacco grown there.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
-      },
-      {
-        "category": "womens-world-cup",
-        "countries": [
-          "es",
-          "us",
-          "de",
-          "jp"
-        ],
-        "difficulty": 3,
-        "fact": "The United States has won the Women's World Cup four times, more than any other country.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_Women%27s_World_Cup"
-      },
-      {
-        "category": "cur-pound",
-        "countries": [
-          "eg",
-          "sy",
-          "lb",
-          "gb"
+          "np"
         ],
         "difficulty": 4,
-        "fact": "The pound sign is a fancy letter L, for the Latin libra, meaning scales. A pound of silver once made 240 pennies.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Pound_(currency)"
+        "fact": "China has 14 land neighbours, from Mongolia and Nepal to tiny Bhutan.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders"
       }
     ]
   },
@@ -3694,104 +2914,52 @@
   {
     "groups": [
       {
-        "category": "alps",
+        "category": "world-cup-winner",
         "countries": [
-          "mc",
-          "si",
-          "li",
-          "at"
+          "uy",
+          "es",
+          "de",
+          "br"
         ],
         "difficulty": 1,
-        "fact": "The Alps stretch across eight countries. Their highest peak, Mont Blanc, is about 4,809 m tall.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Alps"
+        "fact": "Uruguay hosted and won the very first World Cup in 1930. Brazil has won the most titles, with five.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup"
       },
       {
-        "category": "hosted-world-cup",
-        "countries": [
-          "qa",
-          "mx",
-          "cl",
-          "kr"
-        ],
-        "difficulty": 2,
-        "fact": "Mexico has hosted the men's World Cup three times, in 1970, 1986 and 2026, more than any other country.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
-      },
-      {
-        "category": "arctic-circle",
+        "category": "polar-bear",
         "countries": [
           "no",
-          "fi",
+          "us",
           "dk",
-          "is"
-        ],
-        "difficulty": 3,
-        "fact": "Inside the Arctic Circle the Sun stays up all night at least once a year. The circle itself is drifting north by about 14.5 m a year.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Arctic_Circle"
-      },
-      {
-        "category": "named-after-person",
-        "countries": [
-          "bo",
-          "ph",
-          "co",
-          "ki"
-        ],
-        "difficulty": 4,
-        "fact": "Kiribati, said \"KIRR-i-bass\", is the local way of saying \"Gilberts\", after the British captain Thomas Gilbert.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Kiribati"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "guinea-name",
-        "countries": [
-          "pg",
-          "gn",
-          "gw",
-          "gq"
-        ],
-        "difficulty": 1,
-        "fact": "Guinea-Bissau added the name of its capital, Bissau, to avoid being confused with its neighbour Guinea.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Guinea-Bissau"
-      },
-      {
-        "category": "north-sea",
-        "countries": [
-          "be",
-          "fr",
-          "de",
-          "dk"
+          "ru"
         ],
         "difficulty": 2,
-        "fact": "The North Sea holds western Europe's largest oil and natural gas reserves.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/North_Sea"
+        "fact": "In 1973 the five countries where polar bears live signed a deal in Oslo to protect them.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Agreement_on_the_Conservation_of_Polar_Bears"
       },
       {
-        "category": "four-letter-name",
+        "category": "no-land-border",
         "countries": [
-          "om",
-          "fj",
-          "pe",
-          "ir"
+          "jm",
+          "to",
+          "bs",
+          "lk"
         ],
         "difficulty": 3,
-        "fact": "Fiji comes from the Tongan way of saying Viti, the name of its largest island. Captain James Cook made the spelling popular.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+        "fact": "The Bahamas is made up of about 700 islands and more than 2,500 small cays in the Atlantic Ocean.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/The_Bahamas"
       },
       {
-        "category": "borders-china",
+        "category": "hidden-country",
         "countries": [
-          "mn",
-          "bt",
-          "in",
-          "np"
+          "ro",
+          "so",
+          "ng",
+          "do"
         ],
         "difficulty": 4,
-        "fact": "China has 14 land neighbours, from Mongolia and Nepal to tiny Bhutan.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders"
+        "fact": "Romania means \"Roman realm\", but spell it out and you will find Oman hiding inside. Somalia hides Mali, and Nigeria hides Niger.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
       }
     ]
   },
@@ -3902,416 +3070,104 @@
   {
     "groups": [
       {
-        "category": "world-cup-winner",
-        "countries": [
-          "ar",
-          "fr",
-          "it",
-          "es"
-        ],
-        "difficulty": 1,
-        "fact": "Argentina won its first World Cup at home in 1978. Italy has won four titles.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup"
-      },
-      {
-        "category": "cur-rupee",
-        "countries": [
-          "np",
-          "lk",
-          "pk",
-          "sc"
-        ],
-        "difficulty": 2,
-        "fact": "Rupee is the name of the money in six countries, including the island nations of Sri Lanka and Seychelles.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Rupee"
-      },
-      {
-        "category": "black-sea",
-        "countries": [
-          "bg",
-          "ge",
-          "ua",
-          "tr"
-        ],
-        "difficulty": 3,
-        "fact": "Over 90 percent of the deep Black Sea has no oxygen, which has kept ancient shipwrecks remarkably well preserved.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Black_Sea"
-      },
-      {
-        "category": "hidden-country",
-        "countries": [
-          "pg",
-          "ss",
-          "gq",
-          "so"
-        ],
-        "difficulty": 4,
-        "fact": "Papua New Guinea hides Guinea. A Spanish explorer named the island New Guinea because he thought its people looked like those of Africa's Guinea coast.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "nordic-cross",
-        "countries": [
-          "is",
-          "fi",
-          "se",
-          "no"
-        ],
-        "difficulty": 1,
-        "fact": "Denmark's flag was the first Nordic cross. Iceland adopted its version in 1915 and Finland in 1918.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Nordic_cross_flag"
-      },
-      {
-        "category": "former-yugoslavia",
-        "countries": [
-          "ba",
-          "me",
-          "si",
-          "hr"
-        ],
-        "difficulty": 2,
-        "fact": "The name Yugoslavia joined the Slavic words for \"south\" and \"Slavs\", so it meant land of the South Slavs.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Yugoslavia"
-      },
-      {
-        "category": "cur-yuan",
-        "countries": [
-          "kp",
-          "kr",
-          "cn",
-          "jp"
-        ],
-        "difficulty": 3,
-        "fact": "The Japanese yen and the Korean won are both related to the Chinese yuan, a word meaning \"round\", as in a round coin.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Yuan_(currency)"
-      },
-      {
-        "category": "capital-saint",
-        "countries": [
-          "sm",
-          "gd",
-          "ag",
-          "cl"
-        ],
-        "difficulty": 4,
-        "fact": "Chile's capital, Santiago, honours Saint James the Great. Grenada's St. George's and Antigua's St. John's also carry a saint's name.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Santiago"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "cur-dollar",
-        "countries": [
-          "fj",
-          "nz",
-          "bs",
-          "na"
-        ],
-        "difficulty": 1,
-        "fact": "\"Dollar\" comes from the thaler, a silver coin first minted in the town of Joachimsthal, in today's Czechia, in 1519.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Dollar"
-      },
-      {
-        "category": "north-sea",
-        "countries": [
-          "gb",
-          "nl",
-          "be",
-          "fr"
-        ],
-        "difficulty": 2,
-        "fact": "During the ice ages the North Sea was often dry land, called Doggerland, linking Great Britain to mainland Europe.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/North_Sea"
-      },
-      {
-        "category": "portuguese",
-        "countries": [
-          "pt",
-          "mz",
-          "ao",
-          "br"
-        ],
-        "difficulty": 3,
-        "fact": "Portuguese is the fifth most spoken native language in the world, and most of its speakers live in Brazil.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Portuguese_language"
-      },
-      {
-        "category": "russian-official",
-        "countries": [
-          "by",
-          "kz",
-          "ru",
-          "kg"
-        ],
-        "difficulty": 4,
-        "fact": "Russian is one of the two official languages on the International Space Station, so NASA astronauts take Russian lessons.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Russian_language"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "andes",
-        "difficulty": 1,
-        "countries": [
-          "cl",
-          "bo",
-          "pe",
-          "ec"
-        ],
-        "fact": "The Andes have an average height of about 4,000 metres.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Andes"
-      },
-      {
-        "category": "french-official",
-        "difficulty": 2,
-        "countries": [
-          "sn",
-          "cm",
-          "ca",
-          "mc"
-        ],
-        "fact": "Cameroon has both French and English as official languages.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language"
-      },
-      {
-        "category": "borders-germany",
-        "difficulty": 3,
-        "countries": [
-          "pl",
-          "at",
-          "dk",
-          "cz"
-        ],
-        "fact": "On its eastern side, Germany borders Poland and the Czech Republic.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Germany"
-      },
-      {
-        "category": "no-land-border",
-        "difficulty": 4,
-        "countries": [
-          "au",
-          "pw",
-          "jm",
-          "is"
-        ],
-        "fact": "The Republic of Palau is made up of about 340 islands in the western Pacific.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Palau"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "guinea-name",
-        "countries": [
-          "gw",
-          "gn",
-          "pg",
-          "gq"
-        ],
-        "difficulty": 1,
-        "fact": "The Portuguese began using the name Guiné in the 1400s for lands south of the Senegal River. Its exact origin is uncertain.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Guinea_(region)"
-      },
-      {
-        "category": "borders-brazil",
-        "countries": [
-          "ve",
-          "gy",
-          "co",
-          "ar"
-        ],
-        "difficulty": 2,
-        "fact": "Brazil borders every country in South America except Ecuador and Chile.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Brazil"
-      },
-      {
-        "category": "cur-rial",
-        "countries": [
-          "ye",
-          "om",
-          "sa",
-          "qa"
-        ],
-        "difficulty": 3,
-        "fact": "The Saudi riyal has been fixed at 3.75 riyals to one US dollar for decades.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Saudi_riyal"
-      },
-      {
-        "category": "river-name",
-        "countries": [
-          "zm",
-          "sn",
-          "cd",
-          "ng"
-        ],
-        "difficulty": 4,
-        "fact": "Nigeria and its neighbour Niger are both named after the Niger River.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "german-official",
-        "difficulty": 1,
-        "countries": [
-          "ch",
-          "li",
-          "lu",
-          "at"
-        ],
-        "fact": "German is the sole nationwide official language in both Austria and Liechtenstein.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_territorial_entities_where_German_is_an_official_language"
-      },
-      {
-        "category": "mediterranean",
-        "difficulty": 2,
-        "countries": [
-          "fr",
-          "sy",
-          "tr",
-          "gr"
-        ],
-        "fact": "The Nile, the Rhône and the Po are the only rivers flowing into the Mediterranean with an average discharge of over 1,000 cubic metres per second.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
-      },
-      {
         "category": "drive-left",
-        "difficulty": 3,
+        "difficulty": 1,
         "countries": [
           "gb",
-          "ke",
-          "lk",
+          "in",
+          "jp",
           "tz"
         ],
-        "fact": "Countries that drive on the left cover about a sixth of the world's land area and a quarter of its roads.",
+        "fact": "Right-hand traffic is used in 165 countries and territories, while 75 drive on the left.",
         "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
       },
       {
-        "category": "arctic-circle",
-        "difficulty": 4,
-        "countries": [
-          "ru",
-          "ca",
-          "se",
-          "is"
-        ],
-        "fact": "In Canada, the Arctic Circle passes through Great Bear Lake in the Northwest Territories.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Arctic_Circle"
-      }
-    ]
-  },
-  {
-    "groups": [
-      {
-        "category": "central-america",
-        "countries": [
-          "bz",
-          "ni",
-          "sv",
-          "pa"
-        ],
-        "difficulty": 1,
-        "fact": "Belize is the only Central American country where English is the official language.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Belize"
-      },
-      {
-        "category": "polar-bear",
-        "countries": [
-          "us",
-          "no",
-          "ca",
-          "dk"
-        ],
+        "category": "baltic",
         "difficulty": 2,
-        "fact": "Polar bears are the largest land carnivores, yet they rely on the ocean so much that they count as marine mammals. Under the white fur their skin is black.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Polar_bear"
+        "countries": [
+          "dk",
+          "se",
+          "ru",
+          "fi"
+        ],
+        "fact": "The Baltic Sea includes the Gulf of Bothnia, the Gulf of Finland and the Gulf of Riga.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Baltic_Sea"
       },
       {
-        "category": "caspian",
-        "countries": [
-          "az",
-          "kz",
-          "tm",
-          "ir"
-        ],
+        "category": "tropic-capricorn",
         "difficulty": 3,
-        "fact": "The Caspian Sea is the world's largest inland body of water. It is salty, but only about a third as salty as the ocean.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Caspian_Sea"
+        "countries": [
+          "cl",
+          "mg",
+          "ar",
+          "br"
+        ],
+        "fact": "In Argentina, the Tropic of Capricorn crosses the provinces of Jujuy, Salta and Formosa.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
       },
       {
-        "category": "cur-dinar",
-        "countries": [
-          "kw",
-          "dz",
-          "tn",
-          "rs"
-        ],
+        "category": "rhine",
         "difficulty": 4,
-        "fact": "The Kuwaiti dinar is the most valuable currency unit in the world, worth over 3 US dollars.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Kuwaiti_dinar"
+        "countries": [
+          "ch",
+          "at",
+          "fr",
+          "nl"
+        ],
+        "fact": "On its way north, the Rhine flows through Lake Constance, which is shared by Germany, Switzerland and Austria.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Lake_Constance"
       }
     ]
   },
   {
     "groups": [
       {
-        "category": "former-ussr",
+        "category": "mediterranean",
+        "difficulty": 1,
         "countries": [
-          "lv",
-          "uz",
-          "by",
+          "eg",
+          "gr",
+          "tn",
+          "tr"
+        ],
+        "fact": "Thanks to the Nile, the Mediterranean's drainage basin reaches deep into Africa, including countries such as Uganda, Rwanda and Burundi.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
+      },
+      {
+        "category": "commonwealth",
+        "difficulty": 2,
+        "countries": [
+          "nz",
+          "ng",
+          "pk",
+          "ga"
+        ],
+        "fact": "Gabon joined the Commonwealth of Nations in June 2022.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Gabon"
+      },
+      {
+        "category": "andes",
+        "difficulty": 3,
+        "countries": [
+          "co",
+          "pe",
+          "ec",
+          "bo"
+        ],
+        "fact": "Famous Andean peaks include Huascarán in Peru at 6,768 metres and Illimani in Bolivia at 6,438 metres.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Andes"
+      },
+      {
+        "category": "borders-russia",
+        "difficulty": 4,
+        "countries": [
+          "lt",
+          "mn",
+          "cn",
           "ua"
         ],
-        "difficulty": 1,
-        "fact": "Ukraine had the second biggest population of the 15 Soviet republics, after Russia. Uzbekistan came third.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Republics_of_the_Soviet_Union"
-      },
-      {
-        "category": "grand-slam",
-        "countries": [
-          "us",
-          "au",
-          "fr",
-          "gb"
-        ],
-        "difficulty": 2,
-        "fact": "Wimbledon, first played in 1877, is the oldest Grand Slam and the only one still played on grass.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Grand_Slam_(tennis)"
-      },
-      {
-        "category": "sun-flag",
-        "countries": [
-          "mn",
-          "rw",
-          "bd",
-          "ne"
-        ],
-        "difficulty": 3,
-        "fact": "The orange disc in the middle of Niger's flag is thought to stand for the sun.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Niger"
-      },
-      {
-        "category": "native-name",
-        "countries": [
-          "hu",
-          "gr",
-          "eg",
-          "kp"
-        ],
-        "difficulty": 4,
-        "fact": "Hungarians call their country Magyarország, from magyar (Hungarian) and ország (country).",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Hungary"
+        "fact": "Lithuania borders Russia through Kaliningrad Oblast, a Russian exclave on the Baltic Sea.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Kaliningrad_Oblast"
       }
     ]
   },
@@ -4370,6 +3226,994 @@
   {
     "groups": [
       {
+        "category": "new7wonders",
+        "countries": [
+          "it",
+          "br",
+          "pe",
+          "mx"
+        ],
+        "difficulty": 1,
+        "fact": "The New 7 Wonders were picked by a worldwide public vote and announced in Lisbon on 7 July 2007.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/New_7_Wonders_of_the_World"
+      },
+      {
+        "category": "cur-franc",
+        "countries": [
+          "rw",
+          "sn",
+          "cd",
+          "ne"
+        ],
+        "difficulty": 2,
+        "fact": "Fourteen African countries use a CFA franc, which comes in two versions, West African and Central African, both tied to the euro.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/CFA_franc"
+      },
+      {
+        "category": "arabic-official",
+        "countries": [
+          "ae",
+          "kw",
+          "lb",
+          "tn"
+        ],
+        "difficulty": 3,
+        "fact": "Arabic is official in about two dozen states, is written from right to left and is one of the six official languages of the UN.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Arabic"
+      },
+      {
+        "category": "tiger-range",
+        "countries": [
+          "bd",
+          "bt",
+          "id",
+          "my"
+        ],
+        "difficulty": 4,
+        "fact": "In Bhutan, tigers live as high as 4,200 m, sharing the mountains with snow leopards.",
+        "sourceUrl": "https://wwf.ca/stories/13-countries-wild-tigers/"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "union-jack-flag",
+        "countries": [
+          "fj",
+          "nz",
+          "au",
+          "gb"
+        ],
+        "difficulty": 1,
+        "fact": "The Union Jack layers the crosses of three patron saints: George, Andrew and Patrick.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Union_Jack"
+      },
+      {
+        "category": "horn-of-africa",
+        "countries": [
+          "et",
+          "so",
+          "er",
+          "dj"
+        ],
+        "difficulty": 2,
+        "fact": "The Horn of Africa is the fourth largest peninsula in the world.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Horn_of_Africa"
+      },
+      {
+        "category": "cur-rupee",
+        "countries": [
+          "in",
+          "np",
+          "pk",
+          "lk"
+        ],
+        "difficulty": 3,
+        "fact": "Rupee comes from the Sanskrit word rupya, meaning wrought silver or a silver coin.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Rupee"
+      },
+      {
+        "category": "mekong",
+        "countries": [
+          "mm",
+          "kh",
+          "vn",
+          "th"
+        ],
+        "difficulty": 4,
+        "fact": "The Mekong is the third longest river in Asia. It rises high on the Tibetan Plateau in China.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mekong"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "alps",
+        "countries": [
+          "mc",
+          "si",
+          "li",
+          "at"
+        ],
+        "difficulty": 1,
+        "fact": "The Alps stretch across eight countries. Their highest peak, Mont Blanc, is about 4,809 m tall.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Alps"
+      },
+      {
+        "category": "hosted-world-cup",
+        "countries": [
+          "qa",
+          "mx",
+          "cl",
+          "kr"
+        ],
+        "difficulty": 2,
+        "fact": "Mexico has hosted the men's World Cup three times, in 1970, 1986 and 2026, more than any other country.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
+      },
+      {
+        "category": "arctic-circle",
+        "countries": [
+          "no",
+          "fi",
+          "dk",
+          "is"
+        ],
+        "difficulty": 3,
+        "fact": "Inside the Arctic Circle the Sun stays up all night at least once a year. The circle itself is drifting north by about 14.5 m a year.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Arctic_Circle"
+      },
+      {
+        "category": "named-after-person",
+        "countries": [
+          "bo",
+          "ph",
+          "co",
+          "ki"
+        ],
+        "difficulty": 4,
+        "fact": "Kiribati, said \"KIRR-i-bass\", is the local way of saying \"Gilberts\", after the British captain Thomas Gilbert.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Kiribati"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "spanish",
+        "countries": [
+          "es",
+          "mx",
+          "cl",
+          "pe"
+        ],
+        "difficulty": 1,
+        "fact": "Spain gave its language to most of Latin America, and Mexico now has more native Spanish speakers than any other country, about 130 million.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Spanish_language"
+      },
+      {
+        "category": "crescent-flag",
+        "countries": [
+          "mv",
+          "uz",
+          "az",
+          "sg"
+        ],
+        "difficulty": 2,
+        "fact": "The crescent on Singapore's flag stands for a young nation on the rise, and its five stars for democracy, peace, progress, justice and equality.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Singapore"
+      },
+      {
+        "category": "cur-dinar",
+        "countries": [
+          "kw",
+          "iq",
+          "rs",
+          "jo"
+        ],
+        "difficulty": 3,
+        "fact": "The dinar takes its name from the denarius, a silver coin of ancient Rome.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Dinar"
+      },
+      {
+        "category": "sun-flag",
+        "countries": [
+          "kz",
+          "na",
+          "bd",
+          "ph"
+        ],
+        "difficulty": 4,
+        "fact": "The sun on Kazakhstan's flag has 32 rays, with a golden steppe eagle soaring beneath it.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Kazakhstan"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "guinea-name",
+        "countries": [
+          "gw",
+          "gn",
+          "pg",
+          "gq"
+        ],
+        "difficulty": 1,
+        "fact": "The Portuguese began using the name Guiné in the 1400s for lands south of the Senegal River. Its exact origin is uncertain.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Guinea_(region)"
+      },
+      {
+        "category": "borders-brazil",
+        "countries": [
+          "ve",
+          "gy",
+          "co",
+          "ar"
+        ],
+        "difficulty": 2,
+        "fact": "Brazil borders every country in South America except Ecuador and Chile.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Brazil"
+      },
+      {
+        "category": "cur-rial",
+        "countries": [
+          "ye",
+          "om",
+          "sa",
+          "qa"
+        ],
+        "difficulty": 3,
+        "fact": "The Saudi riyal has been fixed at 3.75 riyals to one US dollar for decades.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Saudi_riyal"
+      },
+      {
+        "category": "river-name",
+        "countries": [
+          "zm",
+          "sn",
+          "cd",
+          "ng"
+        ],
+        "difficulty": 4,
+        "fact": "Nigeria and its neighbour Niger are both named after the Niger River.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "microstate",
+        "countries": [
+          "ad",
+          "mc",
+          "sm",
+          "mt"
+        ],
+        "difficulty": 1,
+        "fact": "Andorra has two co-princes as joint heads of state: the President of France and the Bishop of Urgell.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/European_microstates"
+      },
+      {
+        "category": "sahara",
+        "countries": [
+          "ml",
+          "ly",
+          "sd",
+          "dz"
+        ],
+        "difficulty": 2,
+        "fact": "The Sahara is the largest hot desert in the world, covering about 9.2 million square kilometres.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Sahara"
+      },
+      {
+        "category": "danube",
+        "countries": [
+          "sk",
+          "hu",
+          "ua",
+          "ro"
+        ],
+        "difficulty": 3,
+        "fact": "The Danube rises in Germany and flows 2,850 km to the Black Sea, connecting ten European countries on the way.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Danube"
+      },
+      {
+        "category": "tropic-capricorn",
+        "countries": [
+          "py",
+          "mz",
+          "cl",
+          "ar"
+        ],
+        "difficulty": 4,
+        "fact": "The line got its name because the Sun was in Capricorn at the December solstice when it was named. Today the Sun is in Sagittarius at that moment.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "cur-dollar",
+        "countries": [
+          "fj",
+          "nz",
+          "bs",
+          "na"
+        ],
+        "difficulty": 1,
+        "fact": "\"Dollar\" comes from the thaler, a silver coin first minted in the town of Joachimsthal, in today's Czechia, in 1519.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Dollar"
+      },
+      {
+        "category": "north-sea",
+        "countries": [
+          "gb",
+          "nl",
+          "be",
+          "fr"
+        ],
+        "difficulty": 2,
+        "fact": "During the ice ages the North Sea was often dry land, called Doggerland, linking Great Britain to mainland Europe.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/North_Sea"
+      },
+      {
+        "category": "portuguese",
+        "countries": [
+          "pt",
+          "mz",
+          "ao",
+          "br"
+        ],
+        "difficulty": 3,
+        "fact": "Portuguese is the fifth most spoken native language in the world, and most of its speakers live in Brazil.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Portuguese_language"
+      },
+      {
+        "category": "russian-official",
+        "countries": [
+          "by",
+          "kz",
+          "ru",
+          "kg"
+        ],
+        "difficulty": 4,
+        "fact": "Russian is one of the two official languages on the International Space Station, so NASA astronauts take Russian lessons.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Russian_language"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "french-official",
+        "difficulty": 1,
+        "countries": [
+          "mc",
+          "sc",
+          "sn",
+          "lu"
+        ],
+        "fact": "In Seychelles, French is an official language alongside English and Seychellois Creole.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language"
+      },
+      {
+        "category": "winter-olympics",
+        "difficulty": 2,
+        "countries": [
+          "jp",
+          "us",
+          "kr",
+          "no"
+        ],
+        "fact": "Norway has hosted the Winter Olympics twice, in 1952 and 1994.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Winter_Olympic_Games"
+      },
+      {
+        "category": "mekong",
+        "difficulty": 3,
+        "countries": [
+          "kh",
+          "mm",
+          "vn",
+          "th"
+        ],
+        "fact": "From its headwaters on the Tibetan Plateau, the Mekong runs for an estimated 4,909 km.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mekong"
+      },
+      {
+        "category": "black-sea",
+        "difficulty": 4,
+        "countries": [
+          "bg",
+          "tr",
+          "ro",
+          "ua"
+        ],
+        "fact": "The Black Sea lies between Europe and Asia, east of the Balkans and north of Anatolia.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Black_Sea"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "mediterranean",
+        "countries": [
+          "cy",
+          "tr",
+          "ma",
+          "tn"
+        ],
+        "difficulty": 1,
+        "fact": "The Mediterranean is almost closed off. It meets the Atlantic only at the Strait of Gibraltar, just 14 km wide.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
+      },
+      {
+        "category": "four-letter-name",
+        "countries": [
+          "cu",
+          "la",
+          "iq",
+          "ml"
+        ],
+        "difficulty": 2,
+        "fact": "Mali is named after an ancient West African kingdom, and in the Malinke and Bambara languages the word means \"hippopotamus\".",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+      },
+      {
+        "category": "cur-crown",
+        "countries": [
+          "cz",
+          "dk",
+          "is",
+          "se"
+        ],
+        "difficulty": 3,
+        "fact": "Krone, krona and koruna all mean \"crown\". Denmark and Sweden set up a shared crown currency in 1873, and Norway joined in 1875.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Scandinavian_Monetary_Union"
+      },
+      {
+        "category": "bird-flag",
+        "countries": [
+          "zw",
+          "zm",
+          "rs",
+          "mx"
+        ],
+        "difficulty": 4,
+        "fact": "The bird on Zimbabwe's flag is based on soapstone carvings found at the ancient ruins of Great Zimbabwe.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Zimbabwe"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "nordic-cross",
+        "countries": [
+          "is",
+          "fi",
+          "se",
+          "no"
+        ],
+        "difficulty": 1,
+        "fact": "Denmark's flag was the first Nordic cross. Iceland adopted its version in 1915 and Finland in 1918.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Nordic_cross_flag"
+      },
+      {
+        "category": "former-yugoslavia",
+        "countries": [
+          "ba",
+          "me",
+          "si",
+          "hr"
+        ],
+        "difficulty": 2,
+        "fact": "The name Yugoslavia joined the Slavic words for \"south\" and \"Slavs\", so it meant land of the South Slavs.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Yugoslavia"
+      },
+      {
+        "category": "cur-yuan",
+        "countries": [
+          "kp",
+          "kr",
+          "cn",
+          "jp"
+        ],
+        "difficulty": 3,
+        "fact": "The Japanese yen and the Korean won are both related to the Chinese yuan, a word meaning \"round\", as in a round coin.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Yuan_(currency)"
+      },
+      {
+        "category": "capital-saint",
+        "countries": [
+          "sm",
+          "gd",
+          "ag",
+          "cl"
+        ],
+        "difficulty": 4,
+        "fact": "Chile's capital, Santiago, honours Saint James the Great. Grenada's St. George's and Antigua's St. John's also carry a saint's name.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Santiago"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "former-ussr",
+        "difficulty": 1,
+        "countries": [
+          "ua",
+          "uz",
+          "by",
+          "md"
+        ],
+        "fact": "Belarus and Moldova, along with Ukraine, make up the Eastern Europe subregion of the post-Soviet states.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Post-Soviet_states"
+      },
+      {
+        "category": "world-cup-winner",
+        "difficulty": 2,
+        "countries": [
+          "uy",
+          "es",
+          "it",
+          "fr"
+        ],
+        "fact": "Uruguay hosted the first World Cup in 1930, the year it celebrated 100 years of independence.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup"
+      },
+      {
+        "category": "tropic-capricorn",
+        "difficulty": 3,
+        "countries": [
+          "mg",
+          "cl",
+          "au",
+          "za"
+        ],
+        "fact": "In Australia, the Tropic of Capricorn crosses Western Australia, the Northern Territory and Queensland.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Capricorn"
+      },
+      {
+        "category": "borders-china",
+        "difficulty": 4,
+        "countries": [
+          "af",
+          "np",
+          "mm",
+          "in"
+        ],
+        "fact": "Mount Everest, Earth's highest mountain, sits on the border between Nepal and China.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mount_Everest"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "g7",
+        "countries": [
+          "it",
+          "gb",
+          "us",
+          "ca"
+        ],
+        "difficulty": 1,
+        "fact": "The group began as the G6 at a 1975 summit in France. Canada joined in 1976, making it the G7.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/G7"
+      },
+      {
+        "category": "ancient-wonders",
+        "countries": [
+          "tr",
+          "gr",
+          "eg",
+          "iq"
+        ],
+        "difficulty": 2,
+        "fact": "Of the Seven Wonders of the Ancient World, only the Great Pyramid of Giza still stands.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Seven_Wonders_of_the_Ancient_World"
+      },
+      {
+        "category": "compass-name",
+        "countries": [
+          "kr",
+          "kp",
+          "za",
+          "ss"
+        ],
+        "difficulty": 3,
+        "fact": "South Sudan is the world's newest country. It became independent on 9 July 2011.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/South_Sudan"
+      },
+      {
+        "category": "rhine",
+        "countries": [
+          "li",
+          "ch",
+          "at",
+          "nl"
+        ],
+        "difficulty": 4,
+        "fact": "The Rhine starts in the Swiss Alps, passes through Lake Constance and flows about 1,230 km to the North Sea in the Netherlands.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Rhine"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "andes",
+        "difficulty": 1,
+        "countries": [
+          "cl",
+          "bo",
+          "pe",
+          "ec"
+        ],
+        "fact": "The Andes have an average height of about 4,000 metres.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Andes"
+      },
+      {
+        "category": "french-official",
+        "difficulty": 2,
+        "countries": [
+          "sn",
+          "cm",
+          "ca",
+          "mc"
+        ],
+        "fact": "Cameroon has both French and English as official languages.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language"
+      },
+      {
+        "category": "borders-germany",
+        "difficulty": 3,
+        "countries": [
+          "pl",
+          "at",
+          "dk",
+          "cz"
+        ],
+        "fact": "On its eastern side, Germany borders Poland and the Czech Republic.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Germany"
+      },
+      {
+        "category": "no-land-border",
+        "difficulty": 4,
+        "countries": [
+          "au",
+          "pw",
+          "jm",
+          "is"
+        ],
+        "fact": "The Republic of Palau is made up of about 340 islands in the western Pacific.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Palau"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "eu",
+        "difficulty": 1,
+        "countries": [
+          "gr",
+          "mt",
+          "hr",
+          "hu"
+        ],
+        "fact": "The European Union has 27 member states, all party to its founding treaties.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Member_state_of_the_European_Union"
+      },
+      {
+        "category": "asean",
+        "difficulty": 2,
+        "countries": [
+          "th",
+          "my",
+          "kh",
+          "sg"
+        ],
+        "fact": "Cambodia joined ASEAN on 30 April 1999, after a 1997 coup had delayed its entry.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/ASEAN"
+      },
+      {
+        "category": "borders-south-africa",
+        "difficulty": 3,
+        "countries": [
+          "ls",
+          "sz",
+          "zw",
+          "bw"
+        ],
+        "fact": "Botswana's border with Zambia is only about 150 metres long.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders"
+      },
+      {
+        "category": "tropic-cancer",
+        "difficulty": 4,
+        "countries": [
+          "mx",
+          "in",
+          "sa",
+          "dz"
+        ],
+        "fact": "In India, the Tropic of Cancer crosses several states, including Gujarat, Rajasthan and West Bengal.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Cancer"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "largest",
+        "countries": [
+          "au",
+          "ca",
+          "br",
+          "cn"
+        ],
+        "difficulty": 1,
+        "fact": "Russia is the largest country on Earth and spans eleven time zones.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Russia"
+      },
+      {
+        "category": "adriatic",
+        "countries": [
+          "al",
+          "it",
+          "me",
+          "si"
+        ],
+        "difficulty": 2,
+        "fact": "The Adriatic Sea holds more than 1,300 islands, most of them along its eastern shore.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Adriatic_Sea"
+      },
+      {
+        "category": "cur-peso",
+        "countries": [
+          "ph",
+          "cu",
+          "co",
+          "uy"
+        ],
+        "difficulty": 3,
+        "fact": "Peso means \"weight\" in Spanish. The old silver peso was the famous \"piece of eight\" traded around the world.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Peso"
+      },
+      {
+        "category": "weapon-flag",
+        "countries": [
+          "ao",
+          "mz",
+          "sa",
+          "ke"
+        ],
+        "difficulty": 4,
+        "fact": "Mozambique's flag shows a rifle crossed with a hoe on an open book. It is the only national flag with a modern firearm.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Mozambique"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "red-white-flag",
+        "countries": [
+          "jp",
+          "ch",
+          "lv",
+          "at"
+        ],
+        "difficulty": 1,
+        "fact": "Austria's red-white-red flag was first recorded in 1230, making it one of the oldest national symbols still in use.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Austria"
+      },
+      {
+        "category": "capital-port",
+        "countries": [
+          "pg",
+          "vu",
+          "tt",
+          "ht"
+        ],
+        "difficulty": 2,
+        "fact": "Port Louis, the capital of Mauritius, is named in honour of King Louis XV of France.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Port_Louis"
+      },
+      {
+        "category": "cur-rial",
+        "countries": [
+          "ir",
+          "om",
+          "sa",
+          "ye"
+        ],
+        "difficulty": 3,
+        "fact": "The Omani rial is split into 1,000 baisa and is the third most valuable currency unit in the world.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Omani_rial"
+      },
+      {
+        "category": "multiple-capitals",
+        "countries": [
+          "za",
+          "bo",
+          "nl",
+          "my"
+        ],
+        "difficulty": 4,
+        "fact": "South Africa has three capitals: Pretoria for the government, Cape Town for parliament and Bloemfontein for the top courts.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_multiple_capitals"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "german-official",
+        "difficulty": 1,
+        "countries": [
+          "ch",
+          "li",
+          "lu",
+          "at"
+        ],
+        "fact": "German is the sole nationwide official language in both Austria and Liechtenstein.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_territorial_entities_where_German_is_an_official_language"
+      },
+      {
+        "category": "mediterranean",
+        "difficulty": 2,
+        "countries": [
+          "fr",
+          "sy",
+          "tr",
+          "gr"
+        ],
+        "fact": "The Nile, the Rhône and the Po are the only rivers flowing into the Mediterranean with an average discharge of over 1,000 cubic metres per second.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
+      },
+      {
+        "category": "drive-left",
+        "difficulty": 3,
+        "countries": [
+          "gb",
+          "ke",
+          "lk",
+          "tz"
+        ],
+        "fact": "Countries that drive on the left cover about a sixth of the world's land area and a quarter of its roads.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic"
+      },
+      {
+        "category": "arctic-circle",
+        "difficulty": 4,
+        "countries": [
+          "ru",
+          "ca",
+          "se",
+          "is"
+        ],
+        "fact": "In Canada, the Arctic Circle passes through Great Bear Lake in the Northwest Territories.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Arctic_Circle"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "world-cup-winner",
+        "countries": [
+          "ar",
+          "fr",
+          "it",
+          "es"
+        ],
+        "difficulty": 1,
+        "fact": "Argentina won its first World Cup at home in 1978. Italy has won four titles.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup"
+      },
+      {
+        "category": "cur-rupee",
+        "countries": [
+          "np",
+          "lk",
+          "pk",
+          "sc"
+        ],
+        "difficulty": 2,
+        "fact": "Rupee is the name of the money in six countries, including the island nations of Sri Lanka and Seychelles.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Rupee"
+      },
+      {
+        "category": "black-sea",
+        "countries": [
+          "bg",
+          "ge",
+          "ua",
+          "tr"
+        ],
+        "difficulty": 3,
+        "fact": "Over 90 percent of the deep Black Sea has no oxygen, which has kept ancient shipwrecks remarkably well preserved.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Black_Sea"
+      },
+      {
+        "category": "hidden-country",
+        "countries": [
+          "pg",
+          "ss",
+          "gq",
+          "so"
+        ],
+        "difficulty": 4,
+        "fact": "Papua New Guinea hides Guinea. A Spanish explorer named the island New Guinea because he thought its people looked like those of Africa's Guinea coast.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "borders-china",
+        "difficulty": 1,
+        "countries": [
+          "mn",
+          "af",
+          "pk",
+          "np"
+        ],
+        "fact": "Afghanistan's border with China is very short, only about 92 km long.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders"
+      },
+      {
+        "category": "euro",
+        "difficulty": 2,
+        "countries": [
+          "va",
+          "at",
+          "pt",
+          "me"
+        ],
+        "fact": "Montenegro uses the euro even though it is not in the EU and has no formal monetary agreement with it.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Montenegro_and_the_euro"
+      },
+      {
+        "category": "charles-head",
+        "difficulty": 3,
+        "countries": [
+          "nz",
+          "jm",
+          "au",
+          "ca"
+        ],
+        "fact": "As well as reigning over the 15 realms, King Charles III is Head of the Commonwealth, a ceremonial role.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Commonwealth_realm"
+      },
+      {
+        "category": "prime-meridian",
+        "difficulty": 4,
+        "countries": [
+          "dz",
+          "gh",
+          "bf",
+          "tg"
+        ],
+        "fact": "Today's official prime meridian, the IERS Reference Meridian, lies slightly east of the historic Greenwich line.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/IERS_Reference_Meridian"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
         "category": "spanish",
         "countries": [
           "ar",
@@ -4422,52 +4266,52 @@
   {
     "groups": [
       {
-        "category": "mediterranean",
+        "category": "cur-dollar",
         "countries": [
-          "mc",
-          "al",
-          "tn",
-          "sy"
+          "jm",
+          "sg",
+          "nz",
+          "na"
         ],
         "difficulty": 1,
-        "fact": "Mediterranean comes from Latin words meaning \"in the middle of the land\".",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Mediterranean_Sea"
+        "fact": "More than 25 currencies are called dollars, from the Jamaican dollar to the Singapore dollar.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Dollar"
       },
       {
-        "category": "eu",
+        "category": "hosted-world-cup",
         "countries": [
-          "bg",
-          "sk",
-          "lu",
-          "hu"
+          "qa",
+          "es",
+          "za",
+          "ar"
         ],
         "difficulty": 2,
-        "fact": "The EU has 27 member states. The most recent to join was Croatia, in 2013.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Member_state_of_the_European_Union"
+        "fact": "South Africa 2010 was the first World Cup held in Africa, and Qatar 2022 the first in the Arab world.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_hosts"
       },
       {
-        "category": "and-name",
+        "category": "baltic",
         "countries": [
-          "ag",
-          "vc",
-          "kn",
-          "st"
+          "lt",
+          "ee",
+          "lv",
+          "pl"
         ],
         "difficulty": 3,
-        "fact": "Saint Kitts honours Saint Christopher. Nevis comes from Spanish for \"Our Lady of the Snows\", after the white clouds on its peak.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+        "fact": "The Baltic is the world's largest body of brackish water, a mix of salt and fresh water. It has frozen over completely 20 times since 1720.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Baltic_Sea"
       },
       {
-        "category": "capital-not-largest",
+        "category": "winter-olympics",
         "countries": [
-          "tz",
-          "vn",
-          "pk",
-          "lk"
+          "ba",
+          "cn",
+          "at",
+          "no"
         ],
         "difficulty": 4,
-        "fact": "Dodoma became Tanzania's official capital in 1996, but Dar es Salaam is still its largest city.",
-        "sourceUrl": "https://en.wikipedia.org/wiki/Dodoma"
+        "fact": "The first Winter Olympics were held in Chamonix, France, in 1924. Norway has won more Winter Olympic medals than any other country.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Winter_Olympic_Games"
       }
     ]
   },
@@ -4520,6 +4364,162 @@
         ],
         "fact": "Today the Danube connects ten European countries, running through them or marking their borders.",
         "sourceUrl": "https://en.wikipedia.org/wiki/Danube"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "central-america",
+        "countries": [
+          "bz",
+          "ni",
+          "sv",
+          "pa"
+        ],
+        "difficulty": 1,
+        "fact": "Belize is the only Central American country where English is the official language.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Belize"
+      },
+      {
+        "category": "polar-bear",
+        "countries": [
+          "us",
+          "no",
+          "ca",
+          "dk"
+        ],
+        "difficulty": 2,
+        "fact": "Polar bears are the largest land carnivores, yet they rely on the ocean so much that they count as marine mammals. Under the white fur their skin is black.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Polar_bear"
+      },
+      {
+        "category": "caspian",
+        "countries": [
+          "az",
+          "kz",
+          "tm",
+          "ir"
+        ],
+        "difficulty": 3,
+        "fact": "The Caspian Sea is the world's largest inland body of water. It is salty, but only about a third as salty as the ocean.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Caspian_Sea"
+      },
+      {
+        "category": "cur-dinar",
+        "countries": [
+          "kw",
+          "dz",
+          "tn",
+          "rs"
+        ],
+        "difficulty": 4,
+        "fact": "The Kuwaiti dinar is the most valuable currency unit in the world, worth over 3 US dollars.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Kuwaiti_dinar"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "andes",
+        "countries": [
+          "ve",
+          "bo",
+          "ec",
+          "ar"
+        ],
+        "difficulty": 1,
+        "fact": "The Andes are the longest continental mountain range in the world. Their highest peak, Aconcagua in Argentina, is about 6,961 m tall.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Andes"
+      },
+      {
+        "category": "and-name",
+        "countries": [
+          "ba",
+          "tt",
+          "kn",
+          "ag"
+        ],
+        "difficulty": 2,
+        "fact": "Trinidad means \"Holy Trinity\" in Spanish, a name given by Columbus. Tobago probably comes from the tobacco grown there.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/List_of_country-name_etymologies"
+      },
+      {
+        "category": "womens-world-cup",
+        "countries": [
+          "es",
+          "us",
+          "de",
+          "jp"
+        ],
+        "difficulty": 3,
+        "fact": "The United States has won the Women's World Cup four times, more than any other country.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_Women%27s_World_Cup"
+      },
+      {
+        "category": "cur-pound",
+        "countries": [
+          "eg",
+          "sy",
+          "lb",
+          "gb"
+        ],
+        "difficulty": 4,
+        "fact": "The pound sign is a fancy letter L, for the Latin libra, meaning scales. A pound of silver once made 240 pennies.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Pound_(currency)"
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "category": "former-ussr",
+        "countries": [
+          "lv",
+          "uz",
+          "by",
+          "ua"
+        ],
+        "difficulty": 1,
+        "fact": "Ukraine had the second biggest population of the 15 Soviet republics, after Russia. Uzbekistan came third.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Republics_of_the_Soviet_Union"
+      },
+      {
+        "category": "grand-slam",
+        "countries": [
+          "us",
+          "au",
+          "fr",
+          "gb"
+        ],
+        "difficulty": 2,
+        "fact": "Wimbledon, first played in 1877, is the oldest Grand Slam and the only one still played on grass.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Grand_Slam_(tennis)"
+      },
+      {
+        "category": "sun-flag",
+        "countries": [
+          "mn",
+          "rw",
+          "bd",
+          "ne"
+        ],
+        "difficulty": 3,
+        "fact": "The orange disc in the middle of Niger's flag is thought to stand for the sun.",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Flag_of_Niger"
+      },
+      {
+        "category": "native-name",
+        "countries": [
+          "hu",
+          "gr",
+          "eg",
+          "kp"
+        ],
+        "difficulty": 4,
+        "fact": "Hungarians call their country Magyarország, from magyar (Hungarian) and ország (country).",
+        "sourceUrl": "https://en.wikipedia.org/wiki/Hungary"
       }
     ]
   }

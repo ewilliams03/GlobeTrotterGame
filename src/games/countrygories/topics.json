@@ -336,9 +336,9 @@
    "theme": "sky",
    "level": 2,
    "idea": "lines",
-   "answers": ["mx","bs","mr","ml","dz","ne","ly","eg","sa","ae","om","in","bd","mm","cn"],
+   "answers": ["mx","bs","mr","ml","dz","ne","ly","eg","sa","ae","om","in","bd","mm","cn","td"],
    "sourceUrl": "https://en.wikipedia.org/wiki/Tropic_of_Cancer",
-   "note": "Counts land only, and UN member states only."
+   "note": "It touches the northern tip of Chad, where an 1899 border line was drawn to meet it. Counts UN member states only, so its stretches across Western Sahara and Taiwan are not counted."
   },
   {
    "id": "hippo",
@@ -346,9 +346,9 @@
    "theme": "nature",
    "level": 1,
    "idea": "animals",
-   "answers": ["ao","bj","bw","bf","bi","cm","cf","td","ci","cd","gq","sz","et","ga","gm","gh","gn","gw","ke","mw","ml","mz","na","ne","ng","cg","rw","sn","sl","so","za","ss","sd","tz","tg","ug","zm","zw"],
+   "answers": ["ao","bj","bw","bf","bi","cm","cf","td","ci","cd","gq","sz","et","ga","gm","gh","gn","gw","ke","mw","ml","mz","na","ne","ng","cg","rw","sn","sl","so","za","ss","sd","tz","tg","ug","zm","zw","lr","co"],
    "sourceUrl": "https://www.mammaldiversity.org/taxon/1006390",
-   "note": "Hippos live wild in 38 African countries. They once lived all along the Nile to its delta, but have died out in Egypt."
+   "note": "Common hippos live wild in 38 African countries. Liberia counts for the rare pygmy hippo, and Colombia for about 200 feral hippos descended from four brought to a private zoo in 1981."
   },
   {
    "id": "lion",
@@ -485,7 +485,7 @@
    "level": 3,
    "answers": ["bs","bh","dk","gm","ki","mv","mh","mc","nr","qa","sg","tv","va"],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_elevation_extremes_by_country",
-   "note": "The Maldives tops out at about 5 m and Tuvalu at 4.5 m. Denmark counts without Greenland."
+   "note": "The Maldives tops out at about 5 m and Tuvalu under 5 m. Denmark counts without Greenland."
   },
   {
    "id": "danube",
@@ -662,13 +662,13 @@
    "theme": "people",
    "level": 3,
    "idea": "capitals",
-   "answers": ["ng","tr","kz","bz","br","au","gq","tz","bw","pk","mm","in","pw","mr","fm","my","ci"],
+   "answers": ["ng","tr","kz","bz","br","au","gq","tz","bw","pk","mm","in","pw","mr","fm","ci"],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_purpose-built_national_capitals",
-   "note": "Brasília, Canberra and Abuja were all built to be capitals. Equatorial Guinea moved to its new Ciudad de la Paz in 2026."
+   "note": "Brasília, Canberra and Abuja were all built to be capitals; Ankara, Astana, Dodoma and Yamoussoukro grew from older towns. Equatorial Guinea moved to its new Ciudad de la Paz in 2026."
   },
   {
    "id": "highcap",
-   "title": "Capital is higher than 1,500 m",
+   "title": "Capital is 1,500 m or higher",
    "theme": "people",
    "level": 2,
    "idea": "capitals",
@@ -769,9 +769,9 @@
    "theme": "culture",
    "level": 2,
    "idea": "festivals",
-   "answers": ["my","sg","bn","id","cn","mm","ph","kr","vn","sr","mu"],
-   "sourceUrl": "https://en.wikipedia.org/wiki/Chinese_New_Year",
-   "note": "Mauritius is the only African country where it is a public holiday, and Suriname the only one in the Americas."
+   "answers": ["my","sg","bn","id","cn","mm","ph","kr","vn","sr","mu","kp","mn","bt","np"],
+   "sourceUrl": "https://en.wikipedia.org/wiki/Lunar_New_Year",
+   "note": "Mongolia (Tsagaan Sar), Bhutan and Nepal (Losar) keep their own lunar new years. Mauritius is the only African country where it is a public holiday, and Suriname the only one in the Americas."
   },
   {
    "id": "nowruz",
@@ -884,12 +884,12 @@
   },
   {
    "id": "coast10k",
-   "title": "More than 10,000 km of coastline",
+   "title": "More than 10,000 km of coastline (CIA figures)",
    "theme": "records",
    "level": 2,
    "answers": ["ca","no","id","ru","ph","jp","au","us","nz","cn","gr","gb","in"],
    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_length_of_coastline",
-   "note": "Canada's coastline is over 200,000 km, more than twice as long as Norway's in second place."
+   "note": "CIA World Factbook figures; other methods give very different totals. Canada's coastline is over 200,000 km, more than twice Norway's in second place."
   },
   {
    "id": "tiny",
@@ -906,8 +906,8 @@
    "theme": "records",
    "level": 3,
    "answers": ["ru","bw","ao","ca","cd","za","zw","na","ls","sl"],
-   "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_by_diamond_production",
-   "note": "2024 figures. Lesotho mines few stones, but on this list they are worth the most per carat."
+   "sourceUrl": "https://kimberleyprocessstatistics.org/static/pdfs/public_statistics/2024/2024GlobalSummary.pdf",
+   "note": "2024 figures. Namibia mines only about 2.3 million carats, but at about 417 US dollars a carat its stones are worth the most on this list."
   },
   {
    "id": "renew95",

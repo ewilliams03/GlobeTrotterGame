@@ -189,6 +189,8 @@ outline.days.forEach((codes, d) => {
     if (!worldCodes.has(c)) errors.push(`${at}: "${c}" not in src/data/world.ts`);
     if (!countryCodes.has(c)) errors.push(`${at}: "${c}" missing from src/data/countries.ts (needed for the hint and globe)`);
     if (DISPUTED_SHAPES.includes(c)) errors.push(`${at}: "${c}" has a disputed or sensitive border; leave it out`);
+    // Fiji straddles the 180th meridian (the shape breaks) and Malta is a featureless blob at map scale.
+    if (['fj', 'mt'].includes(c)) errors.push(`${at}: "${c}" does not draw as a recognisable outline; leave it out`);
     if (!osReplay(d) && osLast[c] !== undefined && d - osLast[c] < COOLDOWN['outline-sketch']) errors.push(`${at}: "${c}" back after only ${d - osLast[c]} days (cooldown ${COOLDOWN['outline-sketch']})`);
     if (codes.filter((x) => x === c).length > 1) errors.push(`${at}: "${c}" appears twice in one day`);
     osLast[c] = d;
