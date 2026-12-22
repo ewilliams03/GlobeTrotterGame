@@ -207,7 +207,9 @@ test('14 Dec: the first day with the new categories plays through to the best bu
     // tap again until the next country is up (Next ignores a tap while the card is changing).
     if (i < 7) {
       await expect(async () => {
-        await page.locator('#next').click();
+        // On a slow machine the last tap can land late: Next is then rightly hidden, so don't tap again.
+        const step = await page.locator('#card-step').textContent();
+        if (!step?.includes(`${i + 2} of 8`)) await page.locator('#next').click({ timeout: 2000 });
         await expect(page.locator('#card-step')).toContainText(`${i + 2} of 8`, { timeout: 1000 });
       }).toPass({ timeout: 10_000 });
     } else await page.locator('#next').click();

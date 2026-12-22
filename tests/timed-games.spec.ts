@@ -46,7 +46,9 @@ test('Country Craft: place all eight countries, results', async ({ page, problem
     // A tap that lands while the card is still scrolling can miss Next: tap again until the next country is up.
     if (i < 7) {
       await expect(async () => {
-        await page.locator('#next').click();
+        // On a slow machine the last tap can land late: Next is then rightly hidden, so don't tap again.
+        const step = await page.locator('#card-step').textContent();
+        if (!step?.includes(`${i + 2} of 8`)) await page.locator('#next').click({ timeout: 2000 });
         await expect(page.locator('#card-step')).toContainText(`${i + 2} of 8`, { timeout: 1000 });
       }).toPass({ timeout: 10_000 });
     } else await page.locator('#next').click();
