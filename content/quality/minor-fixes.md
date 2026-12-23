@@ -8,11 +8,11 @@ Format: `- [ ] what is wrong, where (file or page), how to tell it's fixed` . Th
 
 ## Open
 
-- [ ] tests/board-sizes.spec.ts "Rank the World, touch, a quick swipe on a row scrolls instead of picking it up" is flaky on iphone (21 Dec: failed 1 of 8 runs on unchanged main, and blocked a push under heavy load). Work out whether the wait before the swipe can outlast the press-and-hold time on a slow machine, and make the test immune to that without weakening what it checks. Fixed when `--repeat-each=20 --retries=0` passes on iphone.
 - [ ] Flag Forge on phones: the Layout / Colours / Symbol tabs (games/flag-forge/index.html, #tool-tabs) can be tapped before the day's puzzle is in, and the tap does nothing. Ship them disabled and enable them next to Start over and Forge flag in src/games/flag-forge/main.ts. Fixed when the three tabs are in waitingButtons in tests/minor-fixes.spec.ts and it passes.
 
 ## Done
 
+- [x] tests/board-sizes.spec.ts "Rank the World, touch, a quick swipe on a row scrolls instead of picking it up" is flaky on iphone (21 Dec: failed 1 of 8 runs on unchanged main, and blocked a push under heavy load). Work out whether the wait before the swipe can outlast the press-and-hold time on a slow machine, and make the test immune to that without weakening what it checks. Fixed when `--repeat-each=20 --retries=0` passes on iphone. (commit 26942c7)
 - [x] Seven games wait for the day's puzzle before attaching listeners (country-craft, fact-or-fib, flag-forge, globe-links, mystery-passport, outline-sketch, rank-the-world). Check each games/<game>/index.html for buttons that are tappable before main.ts attaches their click handler; if any, ship them disabled and enable them after load, as Countrygories Start does now. Fixed when a test that holds the day's data shows those buttons disabled, then working. (commit 795ca3e)
 - [x] Profile "fun fact" box counts emoji as two characters, so the limit cuts some facts short (src/account/*, maxLength). Fixed when an emoji-heavy fact can use the full stated limit and the server still accepts it. (commit bcda0f0)
 - [x] tests/timed-games.spec.ts:46 taps #next once and can time out on a slow iPhone run (seen flaky twice). Give it the same "tap Next until the next country is up" retry that tests/country-craft.spec.ts got in 6c1f6ef. Fixed when `--repeat-each=5 --retries=0` passes on iphone. (commit 8b41d2e)
