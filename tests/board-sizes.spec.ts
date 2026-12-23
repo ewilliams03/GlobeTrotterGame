@@ -62,36 +62,39 @@ test.describe('Rank the World', () => {
     test.skip(({ isMobile }) => !isMobile, 'touch only');
 
     /** Touch pointer events (and touch-shaped plain events, as WebKit can't build Touch objects) on a row. */
-    const touch = (page: Page) => ({
-      fire: (type: string, x: number, y: number) =>
+    const touch = (page: Page) => {
+      /** Fire several events back to back inside the page, so no slow round trip can come between them. */
+      const fireAll = (steps: [type: string, x: number, y: number][]) =>
         page.evaluate(
-          ([type, x, y]) => {
-            const target = document.elementFromPoint(x as number, y as number) ?? document.body;
-            if (type.startsWith('touch')) {
-              const t = { identifier: 7, target, clientX: x, clientY: y };
-              const ev = new Event(type as string, { bubbles: true, cancelable: true });
-              const list = type === 'touchend' ? [] : [t];
-              Object.defineProperties(ev, { touches: { value: list }, targetTouches: { value: list }, changedTouches: { value: [t] } });
+          (steps) =>
+            steps.map(([type, x, y]) => {
+              const target = document.elementFromPoint(x, y) ?? document.body;
+              if (type.startsWith('touch')) {
+                const t = { identifier: 7, target, clientX: x, clientY: y };
+                const ev = new Event(type, { bubbles: true, cancelable: true });
+                const list = type === 'touchend' ? [] : [t];
+                Object.defineProperties(ev, { touches: { value: list }, targetTouches: { value: list }, changedTouches: { value: [t] } });
+                target.dispatchEvent(ev);
+                return ev.defaultPrevented;
+              }
+              const ev = new PointerEvent(type, {
+                bubbles: true,
+                cancelable: true,
+                pointerId: 7,
+                pointerType: 'touch',
+                isPrimary: true,
+                button: type === 'pointermove' ? -1 : 0,
+                buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1,
+                clientX: x,
+                clientY: y,
+              });
               target.dispatchEvent(ev);
               return ev.defaultPrevented;
-            }
-            const ev = new PointerEvent(type as string, {
-              bubbles: true,
-              cancelable: true,
-              pointerId: 7,
-              pointerType: 'touch',
-              isPrimary: true,
-              button: type === 'pointermove' ? -1 : 0,
-              buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1,
-              clientX: x as number,
-              clientY: y as number,
-            });
-            target.dispatchEvent(ev);
-            return ev.defaultPrevented;
-          },
-          [type, x, y] as const,
-        ),
-    });
+            }),
+          steps,
+        );
+      return { fireAll, fire: async (type: string, x: number, y: number) => (await fireAll([[type, x, y]]))[0] };
+    };
     const order = (page: Page) => page.locator('#ranks .rank').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.code));
     /** The middle of a row's name, where a thumb would press. */
     const nameAt = async (page: Page, i: number) => {
@@ -132,14 +135,19 @@ test.describe('Rank the World', () => {
       const start = await order(page);
       const { x, y } = await nameAt(page, 1);
       const t = touch(page);
-      await t.fire('pointerdown', x, y);
-      await t.fire('touchstart', x, y);
-      await page.waitForTimeout(40);
-      expect(await t.fire('touchmove', x, y - 40), 'a swipe is left to the browser to scroll').toBe(false);
-      await t.fire('pointermove', x, y - 40);
+      // In one go: on a slow machine, separate steps can take longer than the press-and-hold time.
+      const [, , touchmove] = await t.fireAll([
+        ['pointerdown', x, y],
+        ['touchstart', x, y],
+        ['touchmove', x, y - 40],
+        ['pointermove', x, y - 40],
+      ]);
+      expect(touchmove, 'a swipe is left to the browser to scroll').toBe(false);
+      // Well past the press-and-hold time, the row is still not picked up.
+      await page.waitForTimeout(400);
+      await expect(page.locator('#ranks .rank.is-dragging')).toHaveCount(0);
       // The browser takes the swipe over for scrolling.
       await t.fire('pointercancel', x, y - 40);
-      await page.waitForTimeout(400);
       await expect(page.locator('#ranks .rank.is-dragging')).toHaveCount(0);
       expect(await order(page)).toEqual(start);
       expect(problems).toEqual([]);

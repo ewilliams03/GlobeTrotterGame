@@ -51,7 +51,13 @@ test('Country Craft: place all eight countries, results', async ({ page, problem
         if (!step?.includes(`${i + 2} of 8`)) await page.locator('#next').click({ timeout: 2000 });
         await expect(page.locator('#card-step')).toContainText(`${i + 2} of 8`, { timeout: 1000 });
       }).toPass({ timeout: 10_000 });
-    } else await page.locator('#next').click();
+    } else {
+      // The last tap can miss mid-scroll too: tap again until the result is up.
+      await expect(async () => {
+        if (!(await page.locator('#result').isVisible())) await page.locator('#next').click({ timeout: 2000 });
+        await expect(page.locator('#result')).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
+    }
   }
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator('.grade-letter')).toBeVisible();

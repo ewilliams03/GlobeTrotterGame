@@ -201,7 +201,7 @@ const waitingButtons: Record<string, string[]> = {
   'rank-the-world': ['#hint', '#lock'],
 };
 for (const [game, ids] of Object.entries(waitingButtons)) {
-  test(`${game}: buttons wait for the day's puzzle, then work`, async ({ page, problems }) => {
+  test(`${game}: buttons wait for the day's puzzle, then turn on`, async ({ page, problems }) => {
     // Hold the day's puzzle back, as on a slow connection.
     let release!: () => void;
     const held = new Promise<void>((r) => (release = r));

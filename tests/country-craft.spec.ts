@@ -185,6 +185,8 @@ const WORDING: Record<string, RegExp> = {
 };
 
 test('14 Dec: the first day with the new categories plays through to the best build', async ({ page, problems }) => {
+  // This test is about the content; timed-games.spec.ts plays the same game with its animations on.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.setFixedTime(new Date(2026, 11, 14, 12));
   const res = page.waitForResponse((r) => /\/data\/country-craft\/\d+\.json/.test(r.url()));
   await page.goto('/games/country-craft');
@@ -212,7 +214,13 @@ test('14 Dec: the first day with the new categories plays through to the best bu
         if (!step?.includes(`${i + 2} of 8`)) await page.locator('#next').click({ timeout: 2000 });
         await expect(page.locator('#card-step')).toContainText(`${i + 2} of 8`, { timeout: 1000 });
       }).toPass({ timeout: 10_000 });
-    } else await page.locator('#next').click();
+    } else {
+      // The last tap can miss mid-scroll too: tap again until the result is up.
+      await expect(async () => {
+        if (!(await page.locator('#result').isVisible())) await page.locator('#next').click({ timeout: 2000 });
+        await expect(page.locator('#result')).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 10_000 });
+    }
   }
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator('.cc-recap > li')).toHaveCount(8);
