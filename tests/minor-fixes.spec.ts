@@ -194,7 +194,7 @@ test.describe('phones with the keyboard up', () => {
 // Each game's buttons wait in the page, disabled, until the day's puzzle is in, so an early tap is never lost.
 const waitingButtons: Record<string, string[]> = {
   'fact-or-fib': ['#hint'],
-  'flag-forge': ['#hint', '#reset', '#submit'],
+  'flag-forge': ['#hint', '#reset', '#submit', '#tab-layout', '#tab-colours', '#tab-symbol'],
   'globe-links': ['#hint', '#shuffle', '#hard-toggle'],
   'mystery-passport': ['#hint', '#guess-input', '#guess-btn'],
   'outline-sketch': ['#hint'],

@@ -602,6 +602,7 @@ hintBtn.addEventListener('click', useHint);
 // Shipped disabled in the page until the day's puzzle is in, so an early tap is never lost.
 $<HTMLButtonElement>('submit').disabled = false;
 $<HTMLButtonElement>('reset').disabled = false;
+$('tool-tabs').querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((t) => (t.disabled = false));
 $('next').addEventListener('click', () => void next());
 $('share').addEventListener('click', async () => {
   haptic.tap();

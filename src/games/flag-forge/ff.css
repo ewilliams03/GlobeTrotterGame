@@ -295,7 +295,9 @@
     touch-action: manipulation;
     transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out);
   }
-  .is-game .tool-tabs button:active { transform: scale(0.97); }
+  .is-game .tool-tabs button:active:not(:disabled) { transform: scale(0.97); }
+  /* Wait disabled until the day's puzzle is in. */
+  .is-game .tool-tabs button:disabled { opacity: 0.55; cursor: default; }
   .is-game .tool-tabs button[aria-selected='true'] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
   .is-game .tool-tabs { position: relative; }
   .is-game .tool-tabs button::after { content: ''; position: absolute; inset: -2px 0; }
